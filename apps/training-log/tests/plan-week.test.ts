@@ -37,7 +37,7 @@ test("each planned day is attended, skipped, due or upcoming", () => {
 
   assert.deepEqual(
     rows.map(row => row.state),
-    ["attended", "skipped", "due", "upcoming"],
+    ["done", "skipped", "due", "upcoming"],
   );
   assert.deepEqual(
     rows.map(row => row.notePath),

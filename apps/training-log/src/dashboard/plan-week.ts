@@ -3,7 +3,7 @@ import type { IsoDate } from "activity/iso-date";
 import type { FieldType, PlannedVisit } from "activity/schedule";
 import type { Skip, Visit } from "activity/visit";
 
-export type PlanState = "attended" | "skipped" | "due" | "upcoming";
+export type PlanState = "done" | "skipped" | "due" | "upcoming";
 
 export type PlanRow = {
   date: IsoDate;
@@ -21,7 +21,7 @@ const recordedOf = (visit: Visit | undefined, fields: readonly FieldType[]): str
 
 const stateOf = (visit: Visit | undefined, skip: Skip | undefined, date: IsoDate, today: IsoDate): PlanState => {
   if (visit) {
-    return "attended";
+    return "done";
   }
   if (skip) {
     return "skipped";

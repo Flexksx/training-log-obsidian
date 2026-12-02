@@ -1,24 +1,25 @@
 <script lang="ts">
+  import type { SessionStatus } from "activity/visit";
   import Chip from "design-system/Chip";
+  import Link from "design-system/Link";
   import ListRow from "design-system/ListRow";
   import Section from "design-system/Section";
   import Text from "design-system/Text";
   import { formatShortDate } from "../format.ts";
+  import { interceptLink } from "./open-note.ts";
   import type { PlanRow } from "./plan-week.ts";
 
   let {
     rows,
-    onAttend,
-    onSkip,
+    onStatus,
     onOpen,
   }: {
     rows: readonly PlanRow[];
-    onAttend: (row: PlanRow) => void;
-    onSkip: (row: PlanRow) => void;
+    onStatus: (row: PlanRow, status: SessionStatus) => void;
     onOpen: (notePath: string) => void;
   } = $props();
 
-  const done = $derived(rows.filter(row => row.state === "attended").length);
+  const done = $derived(rows.filter(row => row.state === "done").length);
 </script>
 
 
@@ -29,17 +30,23 @@
         <div class="row">
           <span class="when"><Text variant="emphasis">{formatShortDate(row.date)}</Text></span>
           <span class="what">
-            <Text variant="body">{row.activity.label}</Text>
+            {#if row.notePath}
+              <Link href={row.notePath} onclick={event => interceptLink(event, () => onOpen(row.notePath))}>
+                <Text variant="body">{row.activity.label}</Text>
+              </Link>
+            {:else}
+              <Text variant="body">{row.activity.label}</Text>
+            {/if}
             {#if row.recorded}<Text variant="caption">{row.recorded}</Text>{/if}
           </span>
           <span class="actions">
-            {#if row.state === "due"}
-              <Chip variant="default" onclick={() => onAttend(row)}>Did it</Chip>
-              <Chip variant="default" onclick={() => onSkip(row)}>Skipped</Chip>
-            {:else if row.state === "attended"}
-              <Chip variant="default" onclick={() => onOpen(row.notePath)}>Done</Chip>
-            {:else if row.state === "skipped"}
-              <Chip variant="default" onclick={() => onOpen(row.notePath)}>Skipped</Chip>
+            {#if row.state !== "upcoming"}
+              <Chip variant={row.state === "done" ? "primary" : "default"} onclick={() => onStatus(row, "done")}>
+                Done
+              </Chip>
+              <Chip variant={row.state === "skipped" ? "primary" : "default"} onclick={() => onStatus(row, "skipped")}>
+                Skip
+              </Chip>
             {/if}
           </span>
         </div>

@@ -2,11 +2,12 @@
   import { GYM } from "activity/activities";
   import type { IsoDate } from "activity/iso-date";
   import type { FieldType } from "activity/schedule";
+  import type { SessionStatus } from "activity/visit";
   import Button from "design-system/Button";
   import Text from "design-system/Text";
   import Theme from "design-system/Theme";
   import { type App, debounce, Notice, Platform } from "obsidian";
-  import { createSkipNote, ensureActivityNote } from "../notes.ts";
+  import { ensureActivityNote, setNoteStatus } from "../notes.ts";
   import type { TrainingLogSettings } from "../settings.svelte.ts";
   import ConsistencyHeatmap from "./ConsistencyHeatmap.svelte";
   import ExerciseProgressList from "./ExerciseProgressList.svelte";
@@ -56,16 +57,16 @@
   const notify = (error: Error) => new Notice(`Training Log: ${error.message}`);
 
   const startWorkout = (today: IsoDate) =>
-    void ensureActivityNote(app, settings.activityFolder, today, GYM, WORKOUT_NOTE_FIELDS).then(
+    void ensureActivityNote(app, settings.activityFolder, today, GYM, WORKOUT_NOTE_FIELDS, "done").then(
       note => app.workspace.getLeaf("tab").openFile(note),
       notify,
     );
 
-  const logPlanned = (row: PlanRow) =>
-    void ensureActivityNote(app, settings.activityFolder, row.date, row.activity, row.fields).then(refresh, notify);
-
-  const skipPlanned = (row: PlanRow) =>
-    void createSkipNote(app, settings.activityFolder, row.date, row.activity, row.fields).then(refresh, notify);
+  const answerPlanned = (row: PlanRow, status: SessionStatus) =>
+    void (row.notePath
+      ? setNoteStatus(app, row.notePath, status)
+      : ensureActivityNote(app, settings.activityFolder, row.date, row.activity, row.fields, status)
+    ).then(refresh, notify);
 </script>
 
 <Theme>
@@ -82,7 +83,7 @@
       {/if}
       {#if dashboard.planned.length}
         {@const plan = planRows(dashboard.planned, dashboard.visits, dashboard.skips, dashboard.today)}
-        <PlanWeek rows={plan} onAttend={logPlanned} onSkip={skipPlanned} onOpen={openNote} />
+        <PlanWeek rows={plan} onStatus={answerPlanned} onOpen={openNote} />
       {/if}
       <SummaryTiles days={dashboard.days} today={dashboard.today} visits={dashboard.visits} />
       <ConsistencyHeatmap

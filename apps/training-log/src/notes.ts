@@ -10,7 +10,7 @@ import {
   Schedule,
   ScheduleEntry,
 } from "activity/schedule";
-import { type Skip, Visit } from "activity/visit";
+import { parseSessionStatus, type SessionStatus, type Skip, Visit } from "activity/visit";
 import { type App, type FrontMatterCache, normalizePath, TFile, TFolder, Vault } from "obsidian";
 import { appendExercise, appendSet, deleteSet, parseSession } from "workout/adapter/markdown-session";
 import type { Workout } from "workout/application/workout";
@@ -36,6 +36,8 @@ export class NoteDateError extends Error {
 
 const frontmatterOf = (app: App, file: TFile): FrontMatterCache =>
   app.metadataCache.getFileCache(file)?.frontmatter ?? {};
+
+const isSkipped = (frontmatter: FrontMatterCache): boolean => parseSessionStatus(frontmatter.status) === "skipped";
 
 const notesIn = (app: App, folderPath: string): TFile[] => {
   const folder = app.vault.getAbstractFileByPath(normalizePath(folderPath));
@@ -70,7 +72,7 @@ export const loadActivityLog = (app: App, activityFolder: string): ActivityLog =
       continue;
     }
     const day = { date: noteDate(app, file), activity, notePath: file.path };
-    if (frontmatter.skipped === true) {
+    if (isSkipped(frontmatter)) {
       log.skips.push(day);
       continue;
     }
@@ -104,7 +106,7 @@ export const loadSchedule = (app: App, activityFolder: string): Schedule =>
 export const loadWorkoutsNewestFirst = async (app: App, activityFolder: string): Promise<Workout[]> => {
   const workoutFiles = notesIn(app, activityFolder).filter(file => {
     const frontmatter = frontmatterOf(app, file);
-    return frontmatter.type === GYM.noteType && frontmatter.skipped !== true;
+    return frontmatter.type === GYM.noteType && !isSkipped(frontmatter);
   });
   const workouts = await Promise.all(
     workoutFiles.map(async file => ({
@@ -116,16 +118,28 @@ export const loadWorkoutsNewestFirst = async (app: App, activityFolder: string):
   return workouts.toSorted((a, b) => b.date.localeCompare(a.date));
 };
 
-const activityNoteText = (activity: Activity, date: IsoDate, fields: readonly FieldType[]): string =>
+const activityNoteText = (
+  activity: Activity,
+  date: IsoDate,
+  fields: readonly FieldType[],
+  status: SessionStatus,
+): string =>
   [
     FRONTMATTER_FENCE,
     `type: ${activity.noteType}`,
     `date: ${date}`,
+    `status: ${status}`,
     ...fields.map(field => `${field}:`),
     FRONTMATTER_FENCE,
     ...(activity.key === GYM.key ? [`${CODE_FENCE}${WORKOUT_LOGGER_BLOCK}`, CODE_FENCE] : []),
     "",
   ].join("\n");
+
+export class NoteNotFoundError extends Error {
+  constructor(notePath: string) {
+    super(`${notePath} is not a note in this vault`);
+  }
+}
 
 export const ensureActivityNote = async (
   app: App,
@@ -133,22 +147,22 @@ export const ensureActivityNote = async (
   date: IsoDate,
   activity: Activity,
   fields: readonly FieldType[],
+  status: SessionStatus,
 ): Promise<TFile> => {
   const notePath = normalizePath(`${activityFolder}/${date} ${activity.noteTitle}.${MARKDOWN_EXTENSION}`);
   const existing = app.vault.getAbstractFileByPath(notePath);
-  return existing instanceof TFile ? existing : app.vault.create(notePath, activityNoteText(activity, date, fields));
+  return existing instanceof TFile
+    ? existing
+    : app.vault.create(notePath, activityNoteText(activity, date, fields, status));
 };
 
-export const createSkipNote = async (
-  app: App,
-  activityFolder: string,
-  date: IsoDate,
-  activity: Activity,
-  fields: readonly FieldType[],
-): Promise<void> => {
-  const note = await ensureActivityNote(app, activityFolder, date, activity, fields);
+export const setNoteStatus = async (app: App, notePath: string, status: SessionStatus): Promise<void> => {
+  const note = app.vault.getAbstractFileByPath(notePath);
+  if (!(note instanceof TFile)) {
+    throw new NoteNotFoundError(notePath);
+  }
   await app.fileManager.processFrontMatter(note, frontmatter => {
-    frontmatter.skipped = true;
+    frontmatter.status = status;
   });
 };
 

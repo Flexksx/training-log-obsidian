@@ -31,9 +31,11 @@ fields: duration, kcal
 `activity` is `gym` or `capoeira`. `weekdays` takes day names in any case and either a comma separated string or a
 YAML list. `fields` lists the properties a session records: `duration` and `kcal` are supported today.
 
-The dashboard then lists this week's planned sessions. **Did it** creates that day's note with an empty property for
-each declared field, and **Skipped** creates it with `skipped: true`, which keeps the day out of the charts. Open the
-note to fill in its time and calories. Several schedule notes are allowed, one per activity and weekday set.
+The dashboard then lists this week's planned sessions. **Done** and **Skip** write `status: done` or
+`status: skipped` into that day's note, creating the note first when it does not exist yet, with an empty property for
+each declared field. A skipped day stays out of the charts, and the activity name opens the note to fill in its time
+and calories. A note with no `status` counts as done. Several schedule notes are allowed, one per activity and weekday
+set.
 
 ## Development
 

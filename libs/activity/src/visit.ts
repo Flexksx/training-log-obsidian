@@ -4,6 +4,16 @@ import type { IsoDate } from "./iso-date.ts";
 import type { Kilocalories } from "./kilocalories.ts";
 import type { FieldType } from "./schedule.ts";
 
+export const SESSION_STATUSES = ["done", "skipped"] as const;
+export type SessionStatus = (typeof SESSION_STATUSES)[number];
+
+export const parseSessionStatus = (value: unknown): SessionStatus | undefined => {
+  const status = String(value ?? "")
+    .trim()
+    .toLowerCase();
+  return SESSION_STATUSES.find(candidate => candidate === status);
+};
+
 export type Skip = {
   date: IsoDate;
   activity: Activity;
