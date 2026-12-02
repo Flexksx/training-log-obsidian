@@ -1,7 +1,6 @@
 import { type ExerciseCatalog, exerciseKey, muscleGroupOf } from "../domain/catalog.ts";
 import type { MuscleGroup } from "../domain/catalog-entry.ts";
 import type { ExerciseSet, SetKind } from "../domain/exercise-set.ts";
-import type { Session } from "../domain/session.ts";
 import type { Workout } from "./workout.ts";
 
 export type Effort = {
@@ -37,7 +36,9 @@ export const estimatedOneRepMax = (reps: number, kilograms: number): number =>
 
 const dominantKind = (sets: readonly ExerciseSet[]): SetKind => {
   const counts = new Map<SetKind, number>();
-  for (const set of sets) counts.set(set.kind, (counts.get(set.kind) ?? 0) + 1);
+  for (const set of sets) {
+    counts.set(set.kind, (counts.get(set.kind) ?? 0) + 1);
+  }
   return [...counts].toSorted((a, b) => b[1] - a[1])[0]?.[0] ?? "weight";
 };
 
@@ -68,7 +69,7 @@ type Run = { date: string; notePath: string; sets: readonly ExerciseSet[] };
 export const exerciseProgress = (catalog: ExerciseCatalog, workouts: readonly Workout[]): ExerciseProgress[] => {
   const runsByKey = new Map<string, { name: string; runs: Run[] }>();
   for (const { date, notePath, session } of workouts.toSorted((a, b) => a.date.localeCompare(b.date))) {
-    for (const exercise of session.exercises.filter(candidate => candidate.sets.length)) {
+    for (const exercise of session.exercises.filter(exercise => exercise.hasSets)) {
       const key = exerciseKey(exercise.name);
       const entry = runsByKey.get(key) ?? { name: exercise.name, runs: [] };
       entry.runs.push({ date, notePath, sets: exercise.sets });
@@ -81,7 +82,9 @@ export const exerciseProgress = (catalog: ExerciseCatalog, workouts: readonly Wo
       .filter(run => run.sets.some(set => set.kind === kind))
       .map(run => ({ ...run, ...effortOf(kind, run.sets) }));
     const last = efforts.at(-1);
-    if (!last) return [];
+    if (!last) {
+      return [];
+    }
     const previous = efforts.at(-2);
     return [
       {
@@ -107,7 +110,9 @@ export const setsPerMuscleGroup = (
     const sets = exercise.efforts
       .filter(effort => effort.date >= from && effort.date <= to)
       .reduce((total, effort) => total + effort.sets.length, 0);
-    if (sets) counts.set(exercise.group, (counts.get(exercise.group) ?? 0) + sets);
+    if (sets) {
+      counts.set(exercise.group, (counts.get(exercise.group) ?? 0) + sets);
+    }
   });
   return counts;
 };
@@ -118,31 +123,29 @@ export const volumeGroups = (counts: ReadonlyMap<MuscleGroup, number>): MuscleGr
 ];
 
 export const volumeStatus = (sets: number): VolumeStatus => {
-  if (sets === 0) return "none";
-  if (sets < WEEKLY_SET_RANGE.minimum) return "under";
+  if (sets === 0) {
+    return "none";
+  }
+  if (sets < WEEKLY_SET_RANGE.minimum) {
+    return "under";
+  }
   return sets > WEEKLY_SET_RANGE.maximum ? "over" : "in";
-};
-
-export const workoutTotals = (session: Session) => {
-  const exercises = session.exercises.filter(exercise => exercise.sets.length);
-  const sets = exercises.flatMap(exercise => exercise.sets);
-  return {
-    exerciseNames: exercises.map(exercise => exercise.name),
-    setCount: sets.length,
-    volumeKilograms: sets.reduce((total, set) => total + (set.kind === "weight" ? set.reps * set.kilograms : 0), 0),
-  };
 };
 
 export const lastPerformance = (
   workoutsNewestFirst: readonly Workout[],
   exerciseName: string,
   beforeDate: string,
-): { date: string; sets: ExerciseSet[] } | undefined => {
+): { date: string; sets: readonly ExerciseSet[] } | undefined => {
   const key = exerciseKey(exerciseName);
   for (const workout of workoutsNewestFirst) {
-    if (workout.date >= beforeDate) continue;
+    if (workout.date >= beforeDate) {
+      continue;
+    }
     const exercise = workout.session.exercises.find(candidate => exerciseKey(candidate.name) === key);
-    if (exercise?.sets.length) return { date: workout.date, sets: exercise.sets };
+    if (exercise?.sets.length) {
+      return { date: workout.date, sets: exercise.sets };
+    }
   }
   return undefined;
 };

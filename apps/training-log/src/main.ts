@@ -133,7 +133,9 @@ export default class WorkoutTrackerPlugin extends Plugin {
   async #openDashboard(): Promise<void> {
     const { workspace } = this.app;
     const [openDashboard] = workspace.getLeavesOfType(DASHBOARD_VIEW_TYPE);
-    if (openDashboard) return workspace.revealLeaf(openDashboard);
+    if (openDashboard) {
+      return workspace.revealLeaf(openDashboard);
+    }
     return workspace.getLeaf("tab").setViewState({ type: DASHBOARD_VIEW_TYPE, active: true });
   }
 

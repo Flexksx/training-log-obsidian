@@ -24,7 +24,7 @@
   } from "./draft.ts";
   import { summarizeSets } from "./set-summary.ts";
 
-  type PreviousSets = { date: string; sets: ExerciseSet[] };
+  type PreviousSets = { date: string; sets: readonly ExerciseSet[] };
 
   let {
     exercise,
@@ -46,15 +46,18 @@
     onDeleteSet: (setIndex: number) => void;
   } = $props();
 
-  const draft = $derived(savedDraft ?? seedDraft(exercise.name, exercise.sets.at(-1), previous?.sets[0]));
+  const draft = $derived(savedDraft ?? seedDraft(exercise.name, exercise.lastSet(), previous?.sets[0]));
   const fields = $derived(KIND_FIELDS[draft.kind]);
 
   const setField = (field: DraftField, value: number | null) => onSaveDraft(withField(draft, field, value));
 
   const logSet = () => {
     const set = setFromDraft(draft);
-    if (set) onLogSet(set);
-    else new Notice(missingInputMessage(draft.kind));
+    if (set) {
+      onLogSet(set);
+      return;
+    }
+    new Notice(missingInputMessage(draft.kind));
   };
 </script>
 
@@ -72,7 +75,7 @@
         </Text>
       {/if}
 
-      {#if exercise.sets.length}
+      {#if exercise.hasSets}
         <div>
           {#each exercise.sets as set, index (index)}
             <ListRow variant="compact">

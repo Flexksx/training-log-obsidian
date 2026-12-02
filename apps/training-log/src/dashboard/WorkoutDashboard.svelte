@@ -1,15 +1,19 @@
 <script lang="ts">
+  import { GYM } from "activity/activities";
   import type { IsoDate } from "activity/iso-date";
+  import type { FieldType } from "activity/schedule";
   import Button from "design-system/Button";
   import Text from "design-system/Text";
   import Theme from "design-system/Theme";
   import { type App, debounce, Notice, Platform } from "obsidian";
-  import { createWorkoutNote } from "../notes.ts";
+  import { createSkipNote, ensureActivityNote } from "../notes.ts";
   import type { TrainingLogSettings } from "../settings.svelte.ts";
   import ConsistencyHeatmap from "./ConsistencyHeatmap.svelte";
   import ExerciseProgressList from "./ExerciseProgressList.svelte";
   import { type Dashboard, loadDashboard } from "./load-dashboard.ts";
   import MuscleVolume from "./MuscleVolume.svelte";
+  import PlanWeek from "./PlanWeek.svelte";
+  import { type PlanRow, planRows } from "./plan-week.ts";
   import RecentSessions from "./RecentSessions.svelte";
   import SummaryTiles from "./SummaryTiles.svelte";
   import WeeklyEnergy from "./WeeklyEnergy.svelte";
@@ -20,34 +24,48 @@
   const HEATMAP_WEEKS_DESKTOP = 26;
   const HEATMAP_WEEKS_MOBILE = 15;
   const NO_SOURCE_NOTE = "";
+  const WORKOUT_NOTE_FIELDS: FieldType[] = ["duration", "kcal"];
 
   let dashboard = $state<Dashboard>();
   let loadError = $state<Error>();
 
+  const reload = (activityFolder: string) =>
+    loadDashboard(app, activityFolder).then(
+      loaded => {
+        dashboard = loaded;
+        loadError = undefined;
+      },
+      (error: Error) => {
+        loadError = error;
+      },
+    );
+
   $effect(() => {
     const activityFolder = settings.activityFolder;
-    const reload = () =>
-      loadDashboard(app, activityFolder).then(
-        loaded => {
-          dashboard = loaded;
-          loadError = undefined;
-        },
-        (error: Error) => {
-          loadError = error;
-        },
-      );
-    void reload();
-    const reference = app.metadataCache.on("changed", debounce(reload, RELOAD_DELAY_MILLISECONDS, true));
+    void reload(activityFolder);
+    const reference = app.metadataCache.on(
+      "changed",
+      debounce(() => reload(activityFolder), RELOAD_DELAY_MILLISECONDS, true),
+    );
     return () => app.metadataCache.offref(reference);
   });
 
   const openNote = (notePath: string) => void app.workspace.openLinkText(notePath, NO_SOURCE_NOTE, "tab");
 
+  const refresh = () => void reload(settings.activityFolder);
+  const notify = (error: Error) => new Notice(`Training Log: ${error.message}`);
+
   const startWorkout = (today: IsoDate) =>
-    void createWorkoutNote(app, settings.activityFolder, today).then(
+    void ensureActivityNote(app, settings.activityFolder, today, GYM, WORKOUT_NOTE_FIELDS).then(
       note => app.workspace.getLeaf("tab").openFile(note),
-      (error: Error) => new Notice(`Training Log: ${error.message}`),
+      notify,
     );
+
+  const logPlanned = (row: PlanRow) =>
+    void ensureActivityNote(app, settings.activityFolder, row.date, row.activity, row.fields).then(refresh, notify);
+
+  const skipPlanned = (row: PlanRow) =>
+    void createSkipNote(app, settings.activityFolder, row.date, row.activity, row.fields).then(refresh, notify);
 </script>
 
 <Theme>
@@ -61,6 +79,10 @@
       {:else}
         {@const today = dashboard.today}
         <Button variant="primary" onclick={() => startWorkout(today)}>Start today's workout</Button>
+      {/if}
+      {#if dashboard.planned.length}
+        {@const plan = planRows(dashboard.planned, dashboard.visits, dashboard.skips, dashboard.today)}
+        <PlanWeek rows={plan} onAttend={logPlanned} onSkip={skipPlanned} onOpen={openNote} />
       {/if}
       <SummaryTiles days={dashboard.days} today={dashboard.today} visits={dashboard.visits} />
       <ConsistencyHeatmap

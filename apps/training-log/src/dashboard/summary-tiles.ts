@@ -7,9 +7,10 @@ import {
   WEEKLY_TARGET,
   weekStreaks,
 } from "activity/consistency";
+import { Duration } from "activity/duration";
 import { addDays, addWeeks, type IsoDate, weekStart } from "activity/iso-date";
 import type { Visit } from "activity/visit";
-import { formatDate, formatHours, formatRelativeDay, pluralize } from "../format.ts";
+import { formatDate, formatRelativeDay, pluralize } from "../format.ts";
 
 const LOOKBACK_WEEKS = 4;
 const AVERAGE_DECIMALS = 1;
@@ -25,11 +26,11 @@ export type SummaryTiles = {
 };
 
 const describeLast = (visits: readonly Visit[], date: IsoDate, activities: readonly ActivityKey[]): string => {
-  const seconds = visits.filter(visit => visit.date === date).reduce((total, visit) => total + (visit.seconds ?? 0), 0);
+  const duration = Duration.total(visits.filter(visit => visit.date === date).map(visit => visit.duration));
   return [
     activities.map(activityLabel).join(" + "),
     formatDate(date, { weekday: "short" }),
-    ...(seconds ? [formatHours(seconds)] : []),
+    ...(duration.seconds ? [duration.format()] : []),
   ].join(" · ");
 };
 

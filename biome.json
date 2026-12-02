@@ -4,5 +4,11 @@
   "formatter": { "indentStyle": "space", "lineWidth": 120 },
   "javascript": { "formatter": { "arrowParentheses": "asNeeded" } },
   "html": { "experimentalFullSupportEnabled": true },
+  "linter": {
+    "rules": {
+      "complexity": { "useArrowFunction": "error" },
+      "style": { "useBlockStatements": "error" }
+    }
+  },
   "assist": { "actions": { "source": { "organizeImports": "on" } } }
 }

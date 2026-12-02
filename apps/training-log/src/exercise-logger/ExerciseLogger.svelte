@@ -9,7 +9,6 @@
   import { recentExerciseNames, type Workout } from "workout/application/workout";
   import { BUILT_IN_CATALOG } from "workout/data/built-in-catalog";
   import type { ExerciseSet } from "workout/domain/exercise-set";
-  import { findExercise } from "workout/domain/session";
   import { loadWorkoutsNewestFirst, noteDate, workoutNote } from "../notes.ts";
   import type { TrainingLogSettings } from "../settings.svelte.ts";
   import AddExercise from "./AddExercise.svelte";
@@ -49,7 +48,9 @@
       history = loaded;
     }, fail);
     const reference = app.vault.on("modify", changed => {
-      if (changed === note) void readNote();
+      if (changed === note) {
+        void readNote();
+      }
     });
     return () => app.vault.offref(reference);
   });
@@ -57,7 +58,7 @@
   const session = $derived(parseSession(noteText ?? ""));
   const takenNames = $derived(session.exercises.map(exercise => exercise.name));
   const catalog = $derived(mergeCatalog(BUILT_IN_CATALOG, recentExerciseNames(history?.pastWorkouts ?? [])));
-  const active = $derived(findExercise(session, ui.value.activeExercise ?? "") ?? session.exercises.at(-1));
+  const active = $derived(session.exerciseNamed(ui.value.activeExercise ?? "") ?? session.exercises.at(-1));
   const previous = $derived(active && history && lastPerformance(history.pastWorkouts, active.name, history.sessionDate));
 
   const log = $derived(workoutNote(app, file));

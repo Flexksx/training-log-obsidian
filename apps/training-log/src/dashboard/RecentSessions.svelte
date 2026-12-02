@@ -26,7 +26,7 @@
       <ListRow variant="roomy" href={visit.notePath} onclick={event => interceptLink(event, () => onOpen(visit.notePath))}>
         <div class="session">
           <span class="date">
-            <Text variant="emphasis"><Dot series={SERIES_OF_ACTIVITY[visit.activity]} />{formatShortDate(visit.date)}</Text>
+            <Text variant="emphasis"><Dot series={SERIES_OF_ACTIVITY[visit.activity.key]} />{formatShortDate(visit.date)}</Text>
           </span>
           <Text variant="truncate">{title}</Text>
           <Text variant="caption">{numbers.join(" · ") || "No details"}</Text>

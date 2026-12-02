@@ -1,12 +1,12 @@
 <script lang="ts">
   import { ACTIVITIES } from "activity/activities";
-  import { totalSeconds, weeklyEnergy } from "activity/energy";
+  import { totalDuration, weeklyEnergy } from "activity/energy";
   import type { IsoDate } from "activity/iso-date";
   import type { Visit } from "activity/visit";
   import Section from "design-system/Section";
   import StackedColumn from "design-system/StackedColumn";
   import Text from "design-system/Text";
-  import { formatCount, formatDayMonth, formatHours } from "../format.ts";
+  import { formatCount, formatDayMonth } from "../format.ts";
   import { SERIES_OF_ACTIVITY } from "../series.ts";
   import Legend from "./Legend.svelte";
   import { describeWeek, scaleOf, segmentsOf, summarizeWeek, WEEK_COUNT } from "./weekly-energy.ts";
@@ -31,11 +31,11 @@
     </div>
     <div class="columns" style:--columns={WEEK_COUNT}>
       {#each weeks as week (week.weekStart)}
-        {@const total = totalSeconds(week)}
+        {@const total = totalDuration(week)}
         <div class="column" role="img" title={describeWeek(week)} aria-label={describeWeek(week)}>
-          <Text variant="readout">{total ? formatHours(total) : "–"}</Text>
-          <StackedColumn fraction={total / scale} segments={segmentsOf(week)} />
-          <span class="kilocalories"><Text variant="axis-muted">{week.kilocalories ? formatCount(week.kilocalories) : ""}</Text></span>
+          <Text variant="readout">{total.seconds ? total.format() : "–"}</Text>
+          <StackedColumn fraction={total.seconds / scale} segments={segmentsOf(week)} />
+          <span class="kilocalories"><Text variant="axis-muted">{week.kilocalories.amount ? formatCount(week.kilocalories.amount) : ""}</Text></span>
           <Text variant="axis">{formatDayMonth(week.weekStart)}</Text>
         </div>
       {/each}

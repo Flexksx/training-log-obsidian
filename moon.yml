@@ -37,11 +37,28 @@ tasks:
     options:
       runFromWorkspaceRoot: true
 
+  lint-arrows:
+    script: |
+      if grep -rnE '^[[:space:]]*(export[[:space:]]+)?(default[[:space:]]+)?(async[[:space:]]+)?function[[:space:]]' \
+        --include='*.ts' --include='*.svelte' --exclude-dir=node_modules --exclude-dir=dist apps libs; then
+        echo 'Use an arrow function instead of a function declaration.' >&2
+        exit 1
+      fi
+    toolchains: 'system'
+    inputs:
+      - 'apps/*/src/**/*'
+      - 'libs/*/src/**/*'
+      - 'apps/*/tests/**/*'
+      - 'libs/*/tests/**/*'
+    options:
+      runFromWorkspaceRoot: true
+
   lint:
     script: 'rumdl check . && alejandra --check .'
     toolchains: 'system'
     deps:
       - 'lint-dependencies'
+      - 'lint-arrows'
     inputs:
       - '**/*.md'
       - '**/*.nix'

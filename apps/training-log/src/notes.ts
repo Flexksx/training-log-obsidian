@@ -1,14 +1,22 @@
-import { activityOfNoteType, GYM } from "activity/activities";
-import { type IsoDate, isIsoDate } from "activity/iso-date";
-import { parseDuration, parseKilocalories, type Visit } from "activity/visit";
+import { type Activity, activityOfName, activityOfNoteType, GYM } from "activity/activities";
+import { Duration } from "activity/duration";
+import { type IsoDate, isoDateOf } from "activity/iso-date";
+import { Kilocalories } from "activity/kilocalories";
+import {
+  type FieldType,
+  parseFields,
+  parseWeekdays,
+  SCHEDULE_NOTE_TYPE,
+  Schedule,
+  ScheduleEntry,
+} from "activity/schedule";
+import { type Skip, Visit } from "activity/visit";
 import { type App, type FrontMatterCache, normalizePath, TFile, TFolder, Vault } from "obsidian";
 import { appendExercise, appendSet, deleteSet, parseSession } from "workout/adapter/markdown-session";
 import type { Workout } from "workout/application/workout";
 import type { WorkoutLogPort } from "workout/application/workout-log-port";
 
-const ISO_DATE_LENGTH = 10;
 const MARKDOWN_EXTENSION = "md";
-const WORKOUT_NOTE_TITLE = "Workout";
 const FRONTMATTER_FENCE = "---";
 const CODE_FENCE = "```";
 
@@ -31,41 +39,73 @@ const frontmatterOf = (app: App, file: TFile): FrontMatterCache =>
 
 const notesIn = (app: App, folderPath: string): TFile[] => {
   const folder = app.vault.getAbstractFileByPath(normalizePath(folderPath));
-  if (!(folder instanceof TFolder)) throw new ActivityFolderNotFoundError(folderPath);
+  if (!(folder instanceof TFolder)) {
+    throw new ActivityFolderNotFoundError(folderPath);
+  }
   const notes: TFile[] = [];
   Vault.recurseChildren(folder, file => {
-    if (file instanceof TFile && file.extension === MARKDOWN_EXTENSION) notes.push(file);
+    if (file instanceof TFile && file.extension === MARKDOWN_EXTENSION) {
+      notes.push(file);
+    }
   });
   return notes;
 };
 
 export const noteDate = (app: App, file: TFile): IsoDate => {
-  const candidates = [frontmatterOf(app, file).date, file.basename].map(value =>
-    String(value ?? "").slice(0, ISO_DATE_LENGTH),
-  );
-  const date = candidates.find(isIsoDate);
-  if (!date) throw new NoteDateError(file.path);
+  const date = isoDateOf(frontmatterOf(app, file).date, file.basename);
+  if (!date) {
+    throw new NoteDateError(file.path);
+  }
   return date;
 };
 
-export const loadVisits = (app: App, activityFolder: string): Visit[] =>
-  notesIn(app, activityFolder).flatMap(file => {
+export type ActivityLog = { visits: Visit[]; skips: Skip[] };
+
+export const loadActivityLog = (app: App, activityFolder: string): ActivityLog => {
+  const log: ActivityLog = { visits: [], skips: [] };
+  for (const file of notesIn(app, activityFolder)) {
     const frontmatter = frontmatterOf(app, file);
     const activity = activityOfNoteType(frontmatter.type);
-    if (!activity) return [];
-    return [
-      {
-        date: noteDate(app, file),
-        activity: activity.key,
-        notePath: file.path,
-        seconds: parseDuration(frontmatter.duration),
-        kilocalories: parseKilocalories(frontmatter.kcal),
-      },
-    ];
-  });
+    if (!activity) {
+      continue;
+    }
+    const day = { date: noteDate(app, file), activity, notePath: file.path };
+    if (frontmatter.skipped === true) {
+      log.skips.push(day);
+      continue;
+    }
+    log.visits.push(
+      Visit.of({
+        ...day,
+        duration: Duration.parse(frontmatter.duration),
+        kilocalories: Kilocalories.parse(frontmatter.kcal),
+      }),
+    );
+  }
+  return log;
+};
+
+export const loadSchedule = (app: App, activityFolder: string): Schedule =>
+  Schedule.of(
+    notesIn(app, activityFolder).flatMap(file => {
+      const frontmatter = frontmatterOf(app, file);
+      if (frontmatter.type !== SCHEDULE_NOTE_TYPE) {
+        return [];
+      }
+      const activity = activityOfName(frontmatter.activity);
+      if (!activity) {
+        return [];
+      }
+      const entry = ScheduleEntry.of(activity, parseWeekdays(frontmatter.weekdays), parseFields(frontmatter.fields));
+      return entry ? [entry] : [];
+    }),
+  );
 
 export const loadWorkoutsNewestFirst = async (app: App, activityFolder: string): Promise<Workout[]> => {
-  const workoutFiles = notesIn(app, activityFolder).filter(file => frontmatterOf(app, file).type === GYM.noteType);
+  const workoutFiles = notesIn(app, activityFolder).filter(file => {
+    const frontmatter = frontmatterOf(app, file);
+    return frontmatter.type === GYM.noteType && frontmatter.skipped !== true;
+  });
   const workouts = await Promise.all(
     workoutFiles.map(async file => ({
       date: noteDate(app, file),
@@ -76,33 +116,59 @@ export const loadWorkoutsNewestFirst = async (app: App, activityFolder: string):
   return workouts.toSorted((a, b) => b.date.localeCompare(a.date));
 };
 
-const workoutNoteText = (date: IsoDate): string =>
+const activityNoteText = (activity: Activity, date: IsoDate, fields: readonly FieldType[]): string =>
   [
     FRONTMATTER_FENCE,
-    `type: ${GYM.noteType}`,
+    `type: ${activity.noteType}`,
     `date: ${date}`,
-    "duration:",
-    "kcal:",
+    ...fields.map(field => `${field}:`),
     FRONTMATTER_FENCE,
-    `${CODE_FENCE}${WORKOUT_LOGGER_BLOCK}`,
-    CODE_FENCE,
+    ...(activity.key === GYM.key ? [`${CODE_FENCE}${WORKOUT_LOGGER_BLOCK}`, CODE_FENCE] : []),
     "",
   ].join("\n");
 
-export const createWorkoutNote = (app: App, activityFolder: string, date: IsoDate): Promise<TFile> =>
-  app.vault.create(
-    normalizePath(`${activityFolder}/${date} ${WORKOUT_NOTE_TITLE}.${MARKDOWN_EXTENSION}`),
-    workoutNoteText(date),
-  );
+export const ensureActivityNote = async (
+  app: App,
+  activityFolder: string,
+  date: IsoDate,
+  activity: Activity,
+  fields: readonly FieldType[],
+): Promise<TFile> => {
+  const notePath = normalizePath(`${activityFolder}/${date} ${activity.noteTitle}.${MARKDOWN_EXTENSION}`);
+  const existing = app.vault.getAbstractFileByPath(notePath);
+  return existing instanceof TFile ? existing : app.vault.create(notePath, activityNoteText(activity, date, fields));
+};
+
+export const createSkipNote = async (
+  app: App,
+  activityFolder: string,
+  date: IsoDate,
+  activity: Activity,
+  fields: readonly FieldType[],
+): Promise<void> => {
+  const note = await ensureActivityNote(app, activityFolder, date, activity, fields);
+  await app.fileManager.processFrontMatter(note, frontmatter => {
+    frontmatter.skipped = true;
+  });
+};
 
 export const workoutNote = (app: App, file: TFile): WorkoutLogPort => ({
   addExercise: async exerciseName => {
-    await app.vault.process(file, text => appendExercise(text, exerciseName));
+    await app.vault.process(file, text => {
+      parseSession(text).addExercise(exerciseName);
+      return appendExercise(text, exerciseName);
+    });
   },
   addSet: async (exerciseName, set) => {
-    await app.vault.process(file, text => appendSet(text, exerciseName, set));
+    await app.vault.process(file, text => {
+      parseSession(text).addSet(exerciseName, set);
+      return appendSet(text, exerciseName, set);
+    });
   },
   deleteSet: async (exerciseName, setIndex) => {
-    await app.vault.process(file, text => deleteSet(text, exerciseName, setIndex));
+    await app.vault.process(file, text => {
+      parseSession(text).removeSet(exerciseName, setIndex);
+      return deleteSet(text, exerciseName, setIndex);
+    });
   },
 });

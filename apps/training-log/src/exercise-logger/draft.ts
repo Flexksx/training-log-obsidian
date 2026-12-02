@@ -1,7 +1,7 @@
 import { joinMinutes, splitMinutes } from "workout/adapter/set-format";
 import { BUILT_IN_CATALOG } from "workout/data/built-in-catalog";
 import { catalogEntryOf } from "workout/domain/catalog";
-import type { ExerciseSet, SetKind } from "workout/domain/exercise-set";
+import { bodySet, type ExerciseSet, type SetKind, timedSet, weightSet } from "workout/domain/exercise-set";
 
 export type Draft = {
   kind: SetKind;
@@ -61,17 +61,20 @@ export const withField = (draft: Draft, field: DraftField, value: number | null)
 };
 
 export const setFromDraft = (draft: Draft): ExerciseSet | undefined => {
-  const reps = Math.round(draft.reps ?? 0);
   switch (draft.kind) {
     case "weight":
-      return reps > 0 && draft.kilograms !== null ? { kind: "weight", reps, kilograms: draft.kilograms } : undefined;
+      return weightSet(Math.round(draft.reps ?? 0), draft.kilograms ?? 0);
     case "body":
-      return reps > 0 ? { kind: "body", reps } : undefined;
-    case "time": {
-      const seconds = joinMinutes(Math.round(draft.minutes ?? 0), Math.round(draft.seconds ?? 0));
-      return seconds > 0 ? { kind: "time", seconds } : undefined;
-    }
+      return bodySet(Math.round(draft.reps ?? 0));
+    case "time":
+      return timedSet(joinMinutes(Math.round(draft.minutes ?? 0), Math.round(draft.seconds ?? 0)));
   }
 };
 
-export const missingInputMessage = (kind: SetKind): string => (kind === "time" ? "Enter a time" : "Enter reps");
+const MISSING_INPUT: Record<SetKind, string> = {
+  weight: "Enter reps and weight",
+  body: "Enter reps",
+  time: "Enter a time",
+};
+
+export const missingInputMessage = (kind: SetKind): string => MISSING_INPUT[kind];

@@ -48,7 +48,9 @@ test("formatSet output parses back to the same set", () => {
     { kind: "body", reps: 12 },
     { kind: "time", seconds: 95 },
   ] as const;
-  for (const set of sets) assert.deepEqual(parseSet(`- ${formatSet(set)}`), set);
+  for (const set of sets) {
+    assert.deepEqual(parseSet(`- ${formatSet(set)}`), set);
+  }
 });
 
 test("parseSession groups sets under headings", () => {

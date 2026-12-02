@@ -1,8 +1,8 @@
 import type { ExerciseSet } from "../domain/exercise-set.ts";
-import type { Exercise, Session } from "../domain/session.ts";
+import { Exercise, Session } from "../domain/session.ts";
 import { formatSet, parseSet } from "./set-format.ts";
 
-type NoteExercise = { exercise: Exercise; setLines: number[]; lastLine: number };
+type NoteExercise = { name: string; sets: ExerciseSet[]; setLines: number[]; lastLine: number };
 
 export class ExerciseNotFoundError extends Error {
   constructor(exerciseName: string) {
@@ -23,28 +23,33 @@ const noteExercises = (text: string): NoteExercise[] => {
   text.split("\n").forEach((line, index) => {
     const heading = line.match(EXERCISE_HEADING);
     if (heading?.[1]) {
-      exercises.push({ exercise: { name: heading[1].trim(), sets: [] }, setLines: [], lastLine: index });
+      exercises.push({ name: heading[1].trim(), sets: [], setLines: [], lastLine: index });
       return;
     }
     const current = exercises.at(-1);
-    if (!current) return;
+    if (!current) {
+      return;
+    }
     const set = parseSet(line);
     if (set) {
-      current.exercise.sets.push(set);
+      current.sets.push(set);
       current.setLines.push(index);
     }
-    if (line.trim()) current.lastLine = index;
+    if (line.trim()) {
+      current.lastLine = index;
+    }
   });
   return exercises;
 };
 
-export const parseSession = (text: string): Session => ({
-  exercises: noteExercises(text).map(({ exercise }) => exercise),
-});
+export const parseSession = (text: string): Session =>
+  Session.of(noteExercises(text).map(({ name, sets }) => Exercise.of(name, sets)));
 
 const requireExercise = (text: string, exerciseName: string): NoteExercise => {
-  const exercise = noteExercises(text).find(candidate => candidate.exercise.name === exerciseName);
-  if (!exercise) throw new ExerciseNotFoundError(exerciseName);
+  const exercise = noteExercises(text).find(candidate => candidate.name === exerciseName);
+  if (!exercise) {
+    throw new ExerciseNotFoundError(exerciseName);
+  }
   return exercise;
 };
 
@@ -56,7 +61,9 @@ export const appendSet = (text: string, exerciseName: string, set: ExerciseSet):
 
 export const deleteSet = (text: string, exerciseName: string, setIndex: number): string => {
   const line = requireExercise(text, exerciseName).setLines[setIndex];
-  if (line === undefined) throw new SetNotFoundError(exerciseName, setIndex);
+  if (line === undefined) {
+    throw new SetNotFoundError(exerciseName, setIndex);
+  }
   return text
     .split("\n")
     .filter((_, index) => index !== line)
@@ -64,6 +71,6 @@ export const deleteSet = (text: string, exerciseName: string, setIndex: number):
 };
 
 export const appendExercise = (text: string, exerciseName: string): string =>
-  noteExercises(text).some(candidate => candidate.exercise.name === exerciseName)
+  noteExercises(text).some(candidate => candidate.name === exerciseName)
     ? text
     : `${text.trimEnd()}\n\n## ${exerciseName}\n`;

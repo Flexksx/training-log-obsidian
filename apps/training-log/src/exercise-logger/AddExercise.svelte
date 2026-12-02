@@ -35,7 +35,9 @@
   const canCreate = $derived(canCreateExercise(catalog, takenNames, typed));
 
   const addTopResult = (event: KeyboardEvent) => {
-    if (event.key !== "Enter" || !typed) return;
+    if (event.key !== "Enter" || !typed) {
+      return;
+    }
     onAdd(exerciseToAdd(results, catalog, typed));
   };
 </script>

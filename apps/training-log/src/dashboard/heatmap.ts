@@ -15,7 +15,9 @@ const firstWeekOf = (today: IsoDate, weekCount: number): IsoDate => addWeeks(wee
 
 export const cellVariant = (activities: ReadonlySet<ActivityKey> | undefined): SwatchVariant => {
   const done = [...(activities ?? [])];
-  if (done.length > 1) return "mixed";
+  if (done.length > 1) {
+    return "mixed";
+  }
   const [only] = done;
   return only ? SERIES_OF_ACTIVITY[only] : "empty";
 };

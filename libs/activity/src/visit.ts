@@ -1,31 +1,55 @@
-import type { ActivityKey } from "./activities.ts";
+import type { Activity } from "./activities.ts";
+import type { Duration } from "./duration.ts";
 import type { IsoDate } from "./iso-date.ts";
+import type { Kilocalories } from "./kilocalories.ts";
+import type { FieldType } from "./schedule.ts";
 
-export type Visit = {
+export type Skip = {
   date: IsoDate;
-  activity: ActivityKey;
+  activity: Activity;
   notePath: string;
-  seconds?: number;
-  kilocalories?: number;
 };
 
-const SECONDS_PER_MINUTE = 60;
-const SECONDS_PER_HOUR = 3600;
-const PLAIN_NUMBER = /^\d+(\.\d+)?$/;
-
-export const parseDuration = (value: unknown): number | undefined => {
-  if (value == null || value === "") return undefined;
-  if (typeof value === "number") return value * SECONDS_PER_MINUTE;
-  const text = String(value).trim();
-  if (PLAIN_NUMBER.test(text)) return Number(text) * SECONDS_PER_MINUTE;
-  const part = (pattern: RegExp): number => Number(text.match(pattern)?.[1] ?? 0);
-  const seconds =
-    part(/(\d+)\s*h/i) * SECONDS_PER_HOUR + part(/(\d+)\s*m(?!o)/i) * SECONDS_PER_MINUTE + part(/(\d+)\s*s/i);
-  return seconds || undefined;
+type VisitFields = {
+  date: IsoDate;
+  activity: Activity;
+  notePath: string;
+  duration?: Duration;
+  kilocalories?: Kilocalories;
 };
 
-export const parseKilocalories = (value: unknown): number | undefined => {
-  if (value == null || value === "") return undefined;
-  const number = Number(value);
-  return Number.isFinite(number) ? number : undefined;
-};
+export class Visit {
+  readonly date: IsoDate;
+  readonly activity: Activity;
+  readonly notePath: string;
+  readonly duration?: Duration;
+  readonly kilocalories?: Kilocalories;
+
+  private constructor(fields: VisitFields) {
+    this.date = fields.date;
+    this.activity = fields.activity;
+    this.notePath = fields.notePath;
+    this.duration = fields.duration;
+    this.kilocalories = fields.kilocalories;
+  }
+
+  static of(fields: VisitFields): Visit {
+    return new Visit(fields);
+  }
+
+  recordedText(fields: readonly FieldType[]): string {
+    return fields
+      .map(field => this.fieldText(field))
+      .filter(Boolean)
+      .join(" · ");
+  }
+
+  private fieldText(field: FieldType): string {
+    switch (field) {
+      case "duration":
+        return this.duration?.format() ?? "";
+      case "kcal":
+        return this.kilocalories?.format() ?? "";
+    }
+  }
+}

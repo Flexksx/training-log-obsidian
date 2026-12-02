@@ -15,10 +15,17 @@ truth. The plugin reads them and writes sets back into them.
   the exercise catalog, fuzzy search and progress stats.
 - `libs/activity`: attendance across activities (gym, capoeira). Activity
   notes become active days, week streaks, and weekly time and calories.
+  Schedule notes name the weekdays an activity is planned on, and the plan
+  turns those weekdays into the dates of a week.
 
 ## Boundaries
 
 - Libs do not import each other. The app composes them.
+- Domain values are classes with a private constructor and a factory that
+  returns `undefined` for bad input or throws when the invariant is already
+  known: `Duration`, `Kilocalories`, `Weekday`, `Visit`, `Schedule` in
+  `libs/activity`, and `Session` and `Exercise` in `libs/workout`. A method
+  returns a new object. Free functions stay pure and run over them.
 - Libs ship TypeScript source with no build step. The app imports a module by
   its subpath, for example `workout/session`. Imports inside a lib keep the
   `.ts` extension, so `node --test` runs the tests with type stripping.

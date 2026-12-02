@@ -18,7 +18,9 @@ export const mergeCatalog = (catalog: ExerciseCatalog, recentNames: readonly str
   recentNames.forEach((name, recentRank) => {
     const key = exerciseKey(name);
     const known = byKey.get(key);
-    if (known?.recentRank !== undefined) return;
+    if (known?.recentRank !== undefined) {
+      return;
+    }
     byKey.set(key, { group: muscleGroupOf(catalog, name), ...known, name, recentRank });
   });
   return [...byKey.values()];
@@ -35,7 +37,9 @@ const scoreFrom = (token: string, target: string, start: number): number | undef
   let previous = -2;
   for (const letter of token) {
     const index = target.indexOf(letter, from);
-    if (index < 0) return undefined;
+    if (index < 0) {
+      return undefined;
+    }
     score +=
       (index === previous + 1 ? CONSECUTIVE_SCORE : LETTER_SCORE) + (isWordStart(target, index) ? WORD_START_BONUS : 0);
     from = index + 1;
@@ -55,7 +59,9 @@ const fuzzyScore = (query: string, name: string): number | undefined => {
   const scores = searchText(query)
     .split(" ")
     .map(token => scoreToken(token, target));
-  if (scores.some(score => score === undefined)) return undefined;
+  if (scores.some(score => score === undefined)) {
+    return undefined;
+  }
   return scores.reduce<number>((total, score) => total + (score ?? 0), 0) - target.length * LENGTH_PENALTY;
 };
 

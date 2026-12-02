@@ -1,7 +1,8 @@
 import type { IsoDate } from "activity/iso-date";
+import { formatTopSet } from "workout/adapter/set-format";
 import type { ExerciseProgress } from "workout/application/progress";
 import { MUSCLE_GROUPS } from "workout/domain/catalog-entry";
-import { formatCount, formatRelativeDay, formatTopSet, pluralize } from "../format.ts";
+import { formatCount, formatRelativeDay, pluralize } from "../format.ts";
 
 const PERCENT = 100;
 
@@ -27,10 +28,16 @@ export const metricOf = (exercise: ExerciseProgress): string => {
 };
 
 export const trendOf = (change: number | undefined): Trend => {
-  if (change === undefined) return { text: "baseline", variant: "delta" };
+  if (change === undefined) {
+    return { text: "baseline", variant: "delta" };
+  }
   const percent = Math.round(change * PERCENT);
-  if (percent > 0) return { text: `▲ ${percent}%`, variant: "delta-active" };
-  if (percent < 0) return { text: `▼ ${-percent}%`, variant: "delta-active" };
+  if (percent > 0) {
+    return { text: `▲ ${percent}%`, variant: "delta-active" };
+  }
+  if (percent < 0) {
+    return { text: `▼ ${-percent}%`, variant: "delta-active" };
+  }
   return { text: "■ 0%", variant: "delta" };
 };
 

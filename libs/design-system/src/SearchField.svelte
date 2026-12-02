@@ -12,7 +12,9 @@
   } = $props();
 
   const focusWhenRequested = (input: HTMLInputElement) => {
-    if (focusOnMount) input.focus();
+    if (focusOnMount) {
+      input.focus();
+    }
   };
 </script>
 
