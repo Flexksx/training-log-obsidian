@@ -1,0 +1,14 @@
+lint:
+    pnpm run lint
+
+format:
+    pnpm run format
+
+test:
+    pnpm run test
+
+build:
+    pnpm run build
+
+start:
+    pnpm run dev

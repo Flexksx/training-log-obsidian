@@ -1,3 +1,0 @@
-# Lint and type-check
-lint *FLAGS:
-    moon run :lint {{FLAGS}}

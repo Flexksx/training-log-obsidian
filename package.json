@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "nix develop --command just build all"
+    "build": "pnpm --recursive run build"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

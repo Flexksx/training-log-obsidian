@@ -45,20 +45,20 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
 
-  apps/training-log:
+  training-log/extension:
     dependencies:
       activity:
         specifier: workspace:*
-        version: link:../../libs/activity
+        version: link:../core/activity
       design-system:
         specifier: workspace:*
-        version: link:../../libs/design-system
+        version: link:../design-system
       svelte:
         specifier: 'catalog:'
         version: 5.57.2(@typescript-eslint/types@8.72.0)
       workout:
         specifier: workspace:*
-        version: link:../../libs/workout
+        version: link:../core/workout
     devDependencies:
       '@biomejs/biome':
         specifier: 'catalog:'
@@ -88,7 +88,7 @@ importers:
         specifier: 'catalog:'
         version: 8.72.0(eslint@10.13.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
 
-  libs/activity:
+  training-log/core/activity:
     devDependencies:
       '@biomejs/biome':
         specifier: 'catalog:'
@@ -100,7 +100,7 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
 
-  libs/design-system:
+  training-log/design-system:
     devDependencies:
       '@biomejs/biome':
         specifier: 'catalog:'
@@ -124,7 +124,7 @@ importers:
         specifier: 'catalog:'
         version: 8.72.0(eslint@10.13.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
 
-  libs/workout:
+  training-log/core/workout:
     devDependencies:
       '@biomejs/biome':
         specifier: 'catalog:'

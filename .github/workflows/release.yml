@@ -6,8 +6,7 @@ on:
     branches:
       - main
     paths:
-      - 'apps/training-log/**'
-      - 'libs/**'
+      - 'training-log/**'
       - 'manifest.json'
 
 permissions:
@@ -52,6 +51,8 @@ jobs:
       - if: env.SKIP != 'true'
         uses: cachix/install-nix-action@v31.11.1
       - if: env.SKIP != 'true'
+        run: nix develop --command pnpm install --frozen-lockfile
+      - if: env.SKIP != 'true'
         run: nix develop --command just lint
       - if: env.SKIP != 'true'
         run: nix develop --command just test all
@@ -62,8 +63,8 @@ jobs:
         uses: actions/attest@v4
         with:
           subject-path: |
-            apps/training-log/dist/main.js
-            apps/training-log/dist/styles.css
+            training-log/extension/dist/main.js
+            training-log/extension/dist/styles.css
       - name: Push the version
         if: env.SKIP != 'true'
         run: git push origin HEAD:main
@@ -71,8 +72,8 @@ jobs:
         if: env.SKIP != 'true'
         run: >-
           gh release create "$VERSION" --target "$(git rev-parse HEAD)" --title "$VERSION" --generate-notes
-          apps/training-log/dist/main.js
-          apps/training-log/dist/manifest.json
-          apps/training-log/dist/styles.css
+          training-log/extension/dist/main.js
+          training-log/extension/dist/manifest.json
+          training-log/extension/dist/styles.css
         env:
           GH_TOKEN: ${{ github.token }}

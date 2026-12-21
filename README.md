@@ -39,5 +39,6 @@ set.
 
 ## Development
 
-Install Nix and enter the project environment with `nix develop`. Run `just lint`, `just test all`, and
-`just build all` to check and build the plugin. Run `just start training-log` to rebuild on changes.
+Install Nix, enter the project environment with `nix develop`, and run `pnpm install`. Run `just lint`,
+`just test all`, and `just build all` to check and build the plugin. Run `just start training-log` to rebuild
+on changes.

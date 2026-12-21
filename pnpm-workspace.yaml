@@ -1,6 +1,6 @@
 packages:
-  - 'apps/*'
-  - 'libs/*'
+  - 'training-log/*'
+  - 'training-log/core/*'
 
 allowBuilds:
   esbuild: true

@@ -1,7 +1,12 @@
 const base = require('./config/dependency-cruiser.base.cjs');
 
-const APP_SOURCE = '^apps/training-log/src/';
-const VAULT_ADAPTERS = '^apps/training-log/src/(main|notes|dashboard/load-dashboard)\\.ts$';
+const EXTENSION = '^training-log/extension/';
+const LIBRARIES = '^training-log/(core/[^/]+|design-system)/';
+const CORE = '^training-log/core/';
+const WORKOUT_SOURCE = `${CORE}workout/src/`;
+const APP_SOURCE = `${EXTENSION}src/`;
+const PLUGIN_ENTRY = `${APP_SOURCE}main\\.ts$`;
+const VAULT_ADAPTERS = `${APP_SOURCE}(main|notes|dashboard/load-dashboard)\\.ts$`;
 const OBSIDIAN = '(^|node_modules/)obsidian(/|$)';
 const SVELTE = 'node_modules/svelte/';
 const CONFIG_FILES = '\\.config\\.(js|mjs|cjs)$';
@@ -20,7 +25,7 @@ const baseRules = base.forbidden.map(rule => {
     return { ...rule, to: { ...rule.to, pathNot: SVELTE } };
   }
   if (rule.name === 'no-orphans') {
-    return { ...rule, from: { ...rule.from, pathNot: [...rule.from.pathNot, '^apps/training-log/src/main\\.ts$', CONFIG_FILES] } };
+    return { ...rule, from: { ...rule.from, pathNot: [...rule.from.pathNot, PLUGIN_ENTRY, CONFIG_FILES] } };
   }
   return rule;
 });
@@ -40,39 +45,39 @@ module.exports = {
       name: 'libs-do-not-import-each-other',
       comment: 'The app composes libs. A lib never depends on a sibling lib.',
       severity: 'error',
-      from: { path: '^libs/([^/]+)/' },
-      to: { path: '^libs/', pathNot: '^libs/$1/' },
+      from: { path: LIBRARIES },
+      to: { path: LIBRARIES, pathNot: '^training-log/$1/' },
     },
     {
       name: 'libs-do-not-import-apps',
       severity: 'error',
-      from: { path: '^libs/' },
-      to: { path: '^apps/' },
+      from: { path: LIBRARIES },
+      to: { path: EXTENSION },
     },
     {
       name: 'workout-domain-does-not-import-outer-layers',
       severity: 'error',
-      from: { path: '^libs/workout/src/domain/' },
-      to: { path: '^libs/workout/src/(application|adapter|data)/' },
+      from: { path: `${WORKOUT_SOURCE}domain/` },
+      to: { path: `${WORKOUT_SOURCE}(application|adapter|data)/` },
     },
     {
       name: 'workout-application-does-not-import-adapters-or-data',
       severity: 'error',
-      from: { path: '^libs/workout/src/application/' },
-      to: { path: '^libs/workout/src/(adapter|data)/' },
+      from: { path: `${WORKOUT_SOURCE}application/` },
+      to: { path: `${WORKOUT_SOURCE}(adapter|data)/` },
     },
     {
       name: 'libs-do-not-import-obsidian',
       comment: 'Only the app talks to Obsidian.',
       severity: 'error',
-      from: { path: '^libs/' },
+      from: { path: LIBRARIES },
       to: { path: OBSIDIAN },
     },
     {
       name: 'domain-libs-do-not-import-svelte',
       comment: 'workout and activity are plain TypeScript. Only design-system uses Svelte.',
       severity: 'error',
-      from: { path: '^libs/(workout|activity)/' },
+      from: { path: CORE },
       to: { path: SVELTE },
     },
     {
@@ -86,7 +91,7 @@ module.exports = {
       name: 'view-logic-does-not-import-components',
       comment: 'Plain .ts modules hold view logic. They never depend on a component.',
       severity: 'error',
-      from: { path: APP_SOURCE, pathNot: [COMPONENT_OR_STATE, '^apps/training-log/src/main\\.ts$'] },
+      from: { path: APP_SOURCE, pathNot: [COMPONENT_OR_STATE, PLUGIN_ENTRY] },
       to: { path: COMPONENTS },
     },
   ],
