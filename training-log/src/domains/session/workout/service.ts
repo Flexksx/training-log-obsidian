@@ -16,35 +16,64 @@ export type WorkoutUpdated = {
   readonly session: WorkoutSession;
 };
 
+export type SetFound = {
+  readonly status: "found";
+  readonly set: ExerciseSet;
+};
+
 export type WorkoutUpdateResult = WorkoutUpdated | ExerciseNotFound | SetNotFound;
 
-const findExercise = (
+export type SetLookupResult = SetFound | ExerciseNotFound | SetNotFound;
+
+const updateExercise = (
   session: WorkoutSession,
   exerciseName: string,
-): ExerciseLog | ExerciseNotFound =>
-  session.exercises.find(exercise => exercise.name === exerciseName) ?? {
-    status: "exercise-not-found",
-    exerciseName,
-  };
-
-const findSet = (exercise: ExerciseLog, setIndex: number): ExerciseSet | SetNotFound =>
-  exercise.sets[setIndex] ?? {
-    status: "set-not-found",
-    exerciseName: exercise.name,
-    setIndex,
-  };
-
-const changeExercise = (
-  session: WorkoutSession,
-  exerciseName: string,
-  change: (exercise: ExerciseLog) => ExerciseLog,
-): WorkoutSession => {
+  update: (exercise: ExerciseLog) => ExerciseLog,
+): WorkoutUpdated | ExerciseNotFound => {
   const index = session.exercises.findIndex(exercise => exercise.name === exerciseName);
+  const exercise = session.exercises[index];
+  if (exercise === undefined) {
+    return { status: "exercise-not-found", exerciseName };
+  }
+
+  const updated = update(exercise);
   return {
-    ...session,
-    exercises: session.exercises.map((exercise, position) =>
-      position === index ? change(exercise) : exercise,
-    ),
+    status: "success",
+    session: {
+      ...session,
+      exercises: session.exercises.map((current, position) =>
+        position === index ? updated : current,
+      ),
+    },
+  };
+};
+
+const updateSets = (
+  session: WorkoutSession,
+  exerciseName: string,
+  setIndex: number,
+  update: (sets: readonly ExerciseSet[]) => readonly ExerciseSet[],
+): WorkoutUpdateResult => {
+  const exerciseIndex = session.exercises.findIndex(
+    exercise => exercise.name === exerciseName,
+  );
+  const exercise = session.exercises[exerciseIndex];
+  if (exercise === undefined) {
+    return { status: "exercise-not-found", exerciseName };
+  }
+  if (exercise.sets[setIndex] === undefined) {
+    return { status: "set-not-found", exerciseName, setIndex };
+  }
+
+  const updated = { ...exercise, sets: update(exercise.sets) };
+  return {
+    status: "success",
+    session: {
+      ...session,
+      exercises: session.exercises.map((current, position) =>
+        position === exerciseIndex ? updated : current,
+      ),
+    },
   };
 };
 
@@ -52,61 +81,37 @@ export const findSetInSession = (
   session: WorkoutSession,
   exerciseName: string,
   setIndex: number,
-): ExerciseSet | ExerciseNotFound | SetNotFound => {
-  const exercise = findExercise(session, exerciseName);
-  if ("status" in exercise) {
-    return exercise;
+): SetLookupResult => {
+  const exercise = session.exercises.find(item => item.name === exerciseName);
+  if (exercise === undefined) {
+    return { status: "exercise-not-found", exerciseName };
   }
-  return findSet(exercise, setIndex);
-};
 
-const changeSet = (
-  session: WorkoutSession,
-  exerciseName: string,
-  setIndex: number,
-  change: (sets: readonly ExerciseSet[]) => readonly ExerciseSet[],
-): WorkoutUpdateResult => {
-  const set = findSetInSession(session, exerciseName, setIndex);
-  if ("status" in set) {
-    return set;
+  const set = exercise.sets[setIndex];
+  if (set === undefined) {
+    return { status: "set-not-found", exerciseName, setIndex };
   }
-  return {
-    status: "success",
-    session: changeExercise(session, exerciseName, exercise => ({
-      ...exercise,
-      sets: change(exercise.sets),
-    })),
-  };
+
+  return { status: "found", set };
 };
 
 export const logExercise = (
   session: WorkoutSession,
   exerciseName: string,
-): WorkoutUpdateResult => ({
-  status: "success",
-  session: {
-    ...session,
-    exercises: [...session.exercises, { name: exerciseName, sets: [] }],
-  },
+): WorkoutSession => ({
+  ...session,
+  exercises: [...session.exercises, { name: exerciseName, sets: [] }],
 });
 
 export const logSet = (
   session: WorkoutSession,
   exerciseName: string,
   set: ExerciseSet,
-): WorkoutUpdateResult => {
-  const exercise = findExercise(session, exerciseName);
-  if ("status" in exercise) {
-    return exercise;
-  }
-  return {
-    status: "success",
-    session: changeExercise(session, exerciseName, found => ({
-      ...found,
-      sets: [...found.sets, set],
-    })),
-  };
-};
+): WorkoutUpdated | ExerciseNotFound =>
+  updateExercise(session, exerciseName, exercise => ({
+    ...exercise,
+    sets: [...exercise.sets, set],
+  }));
 
 export const editSet = (
   session: WorkoutSession,
@@ -114,7 +119,7 @@ export const editSet = (
   setIndex: number,
   set: ExerciseSet,
 ): WorkoutUpdateResult =>
-  changeSet(session, exerciseName, setIndex, sets =>
+  updateSets(session, exerciseName, setIndex, sets =>
     sets.map((current, position) => (position === setIndex ? set : current)),
   );
 
@@ -123,6 +128,6 @@ export const removeSet = (
   exerciseName: string,
   setIndex: number,
 ): WorkoutUpdateResult =>
-  changeSet(session, exerciseName, setIndex, sets =>
+  updateSets(session, exerciseName, setIndex, sets =>
     sets.filter((_, position) => position !== setIndex),
   );

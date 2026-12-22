@@ -48,12 +48,12 @@ const updatedSession = (result: WorkoutUpdateResult): WorkoutSession => {
 test("logExercise appends an exercise with no sets", () => {
   const result = logExercise(session(), "Deadlift");
 
-  assert.deepEqual(updatedSession(result).exercises, [{ name: "Deadlift", sets: [] }]);
+  assert.deepEqual(result.exercises, [{ name: "Deadlift", sets: [] }]);
 });
 
 test("logExercise appends another exercise when the name is taken", () => {
-  const once = updatedSession(logExercise(session(), "Deadlift"));
-  const twice = updatedSession(logExercise(once, "Deadlift"));
+  const once = logExercise(session(), "Deadlift");
+  const twice = logExercise(once, "Deadlift");
 
   assert.notEqual(twice, once);
   assert.deepEqual(twice.exercises, [
@@ -65,7 +65,7 @@ test("logExercise appends another exercise when the name is taken", () => {
 test("logSet appends the set to the end of the exercise list", () => {
   const first = weighted(5, 100);
   const second = bodyweight(8);
-  const start = updatedSession(logExercise(session(), "Deadlift"));
+  const start = logExercise(session(), "Deadlift");
   const withFirst = updatedSession(logSet(start, "Deadlift", first));
   const result = updatedSession(logSet(withFirst, "Deadlift", second));
 
@@ -73,7 +73,7 @@ test("logSet appends the set to the end of the exercise list", () => {
 });
 
 test("logSet leaves the original session untouched", () => {
-  const start = updatedSession(logExercise(session(), "Deadlift"));
+  const start = logExercise(session(), "Deadlift");
   const result = updatedSession(logSet(start, "Deadlift", weighted(5, 100)));
 
   assert.equal(setsOf(start, "Deadlift")?.length, 0);
@@ -91,7 +91,7 @@ test("removeSet drops the set at the given index", () => {
   const first = weighted(5, 100);
   const second = weighted(5, 110);
   const third = weighted(5, 120);
-  const start = updatedSession(logExercise(session(), "Deadlift"));
+  const start = logExercise(session(), "Deadlift");
   const withFirst = updatedSession(logSet(start, "Deadlift", first));
   const withSecond = updatedSession(logSet(withFirst, "Deadlift", second));
   const logged = updatedSession(logSet(withSecond, "Deadlift", third));
@@ -101,7 +101,7 @@ test("removeSet drops the set at the given index", () => {
 });
 
 test("removeSet reports an index without a set", () => {
-  const start = updatedSession(logExercise(session(), "Deadlift"));
+  const start = logExercise(session(), "Deadlift");
   const logged = updatedSession(logSet(start, "Deadlift", weighted(5, 100)));
 
   assert.deepEqual(removeSet(logged, "Deadlift", 1), {
@@ -128,7 +128,7 @@ test("editSet replaces the set at the given index", () => {
   const second = weighted(5, 110);
   const third = weighted(5, 120);
   const edited = bodyweight(8);
-  const start = updatedSession(logExercise(session(), "Deadlift"));
+  const start = logExercise(session(), "Deadlift");
   const withFirst = updatedSession(logSet(start, "Deadlift", first));
   const withSecond = updatedSession(logSet(withFirst, "Deadlift", second));
   const logged = updatedSession(logSet(withSecond, "Deadlift", third));
@@ -138,7 +138,7 @@ test("editSet replaces the set at the given index", () => {
 });
 
 test("editSet reports an index without a set", () => {
-  const start = updatedSession(logExercise(session(), "Deadlift"));
+  const start = logExercise(session(), "Deadlift");
   const logged = updatedSession(logSet(start, "Deadlift", weighted(5, 100)));
 
   assert.deepEqual(editSet(logged, "Deadlift", 1, bodyweight(8)), {
@@ -155,18 +155,32 @@ test("editSet reports an exercise the session lacks", () => {
   });
 });
 
+test("editSet rejects a fractional set index", () => {
+  const start = logExercise(session(), "Deadlift");
+  const logged = updatedSession(logSet(start, "Deadlift", weighted(5, 100)));
+
+  assert.deepEqual(editSet(logged, "Deadlift", 0.5, bodyweight(8)), {
+    status: "set-not-found",
+    exerciseName: "Deadlift",
+    setIndex: 0.5,
+  });
+});
+
 test("findSetInSession returns the set at the given index", () => {
   const first = weighted(5, 100);
   const second = bodyweight(8);
-  const start = updatedSession(logExercise(session(), "Deadlift"));
+  const start = logExercise(session(), "Deadlift");
   const withFirst = updatedSession(logSet(start, "Deadlift", first));
   const logged = updatedSession(logSet(withFirst, "Deadlift", second));
 
-  assert.deepEqual(findSetInSession(logged, "Deadlift", 1), second);
+  assert.deepEqual(findSetInSession(logged, "Deadlift", 1), {
+    status: "found",
+    set: second,
+  });
 });
 
 test("findSetInSession reports an index without a set", () => {
-  const start = updatedSession(logExercise(session(), "Deadlift"));
+  const start = logExercise(session(), "Deadlift");
   const logged = updatedSession(logSet(start, "Deadlift", weighted(5, 100)));
 
   assert.deepEqual(findSetInSession(logged, "Deadlift", 1), {
