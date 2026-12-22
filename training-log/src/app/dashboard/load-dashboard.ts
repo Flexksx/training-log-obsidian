@@ -3,14 +3,14 @@ import {
   type ActivityDays,
   buildActivityDays,
 } from "../../domains/activity/consistency.ts";
+import type { PlannedVisit } from "../../domains/activity/schedule.ts";
+import type { Skip, Visit } from "../../domains/activity/visit.ts";
 import {
   type IsoDate,
   toIsoDate,
   weekEnd,
   weekStart,
-} from "../../domains/activity/iso-date.ts";
-import type { PlannedVisit } from "../../domains/activity/schedule.ts";
-import type { Skip, Visit } from "../../domains/activity/visit.ts";
+} from "../../domains/shared/iso-date.ts";
 import {
   type ExerciseProgress,
   exerciseProgress,

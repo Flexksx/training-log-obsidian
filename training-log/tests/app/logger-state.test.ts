@@ -23,7 +23,7 @@ test("adding an exercise selects it and closes and clears the search", () => {
 
 test("saving a draft keeps other drafts and does not retain a mutable input", () => {
   const draft = {
-    kind: "body" as const,
+    kind: "bodyweight" as const,
     reps: 8,
     kilograms: null,
     minutes: null,

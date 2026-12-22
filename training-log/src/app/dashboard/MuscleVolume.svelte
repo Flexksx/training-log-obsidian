@@ -2,7 +2,7 @@
   import RangeBar from "../../design-system/RangeBar.svelte";
   import Section from "../../design-system/Section.svelte";
   import Text from "../../design-system/Text.svelte";
-  import type { IsoDate } from "../../domains/activity/iso-date.ts";
+  import type { IsoDate } from "../../domains/shared/iso-date.ts";
   import { type ExerciseProgress, VOLUME_DAYS, WEEKLY_SET_RANGE } from "../../domains/workout/application/progress.ts";
   import { pluralize } from "../format.ts";
   import { muscleVolume } from "./muscle-volume.ts";

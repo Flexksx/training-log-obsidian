@@ -11,14 +11,14 @@ import {
   WEEKLY_TARGET,
   weekStreaks,
 } from "../../domains/activity/consistency.ts";
-import { Duration } from "../../domains/activity/duration.ts";
+import type { Visit } from "../../domains/activity/visit.ts";
+import { Duration } from "../../domains/shared/duration.ts";
 import {
   addDays,
   addWeeks,
   type IsoDate,
   weekStart,
-} from "../../domains/activity/iso-date.ts";
-import type { Visit } from "../../domains/activity/visit.ts";
+} from "../../domains/shared/iso-date.ts";
 import { formatDate, formatRelativeDay, pluralize } from "../format.ts";
 
 const LOOKBACK_WEEKS = 4;

@@ -4,8 +4,8 @@
   import Text from "../../design-system/Text.svelte";
   import { ACTIVITIES } from "../../domains/activity/activities.ts";
   import { totalDuration, weeklyEnergy } from "../../domains/activity/energy.ts";
-  import type { IsoDate } from "../../domains/activity/iso-date.ts";
   import type { Visit } from "../../domains/activity/visit.ts";
+  import type { IsoDate } from "../../domains/shared/iso-date.ts";
   import { formatCount, formatDayMonth } from "../format.ts";
   import { SERIES_OF_ACTIVITY } from "../series.ts";
   import Legend from "./Legend.svelte";

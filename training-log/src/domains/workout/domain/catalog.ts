@@ -1,8 +1,8 @@
 import type { CatalogEntry, MuscleGroup } from "./catalog-entry.ts";
 
 export type ExerciseCatalog = {
-  entries: readonly CatalogEntry[];
-  groupRules: readonly (readonly [MuscleGroup, RegExp])[];
+  readonly entries: readonly CatalogEntry[];
+  readonly groupRules: readonly (readonly [MuscleGroup, RegExp])[];
 };
 
 export const exerciseKey = (name: string): string =>

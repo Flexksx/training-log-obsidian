@@ -2,14 +2,25 @@
   import { type App, Notice, type TFile } from "obsidian";
   import Text from "../../design-system/Text.svelte";
   import Theme from "../../design-system/Theme.svelte";
-  import type { IsoDate } from "../../domains/activity/iso-date.ts";
-  import { parseSession } from "../../domains/workout/adapter/markdown-session.ts";
+  import type { IsoDate } from "../../domains/shared/iso-date.ts";
+  import {
+    parseNote,
+    sessionOf,
+  } from "../../domains/workout/adapter/markdown-session.ts";
   import { lastPerformance } from "../../domains/workout/application/progress.ts";
   import { mergeCatalog } from "../../domains/workout/application/search.ts";
-  import { recentExerciseNames, type Workout } from "../../domains/workout/application/workout.ts";
+  import { logExercise, logSet } from "../../domains/workout/application/use-cases.ts";
+  import {
+    recentExerciseNames,
+    type Workout,
+  } from "../../domains/workout/application/workout.ts";
   import { BUILT_IN_CATALOG } from "../../domains/workout/data/built-in-catalog.ts";
-  import type { ExerciseSet } from "../../domains/workout/domain/exercise-set.ts";
-  import { loadWorkoutsNewestFirst, noteDate, workoutNote } from "../notes.ts";
+  import type { ExerciseSet } from "../../domains/workout/domain/workout.ts";
+  import {
+    loadWorkoutsNewestFirst,
+    noteDate,
+    updateWorkoutSession,
+  } from "../notes.ts";
   import type { TrainingLogSettings } from "../settings.svelte.ts";
   import AddExercise from "./AddExercise.svelte";
   import ExerciseCard from "./ExerciseCard.svelte";
@@ -55,23 +66,33 @@
     return () => app.vault.offref(reference);
   });
 
-  const session = $derived(parseSession(noteText ?? ""));
-  const takenNames = $derived(session.exercises.map(exercise => exercise.name));
+  const session = $derived(
+    history === undefined
+      ? undefined
+      : sessionOf(history.sessionDate, parseNote(noteText ?? "")),
+  );
+  const takenNames = $derived(session?.exercises.map(exercise => exercise.name) ?? []);
   const catalog = $derived(mergeCatalog(BUILT_IN_CATALOG, recentExerciseNames(history?.pastWorkouts ?? [])));
-  const active = $derived(session.exerciseNamed(ui.value.activeExercise ?? "") ?? session.exercises.at(-1));
+  const active = $derived(
+    session?.exercises.find(exercise => exercise.name === ui.value.activeExercise) ??
+      session?.exercises.at(-1),
+  );
   const previous = $derived(active && history && lastPerformance(history.pastWorkouts, active.name, history.sessionDate));
 
-  const log = $derived(workoutNote(app, file));
+  const updateSession = $derived(updateWorkoutSession(app, file));
   const showError = (error: Error) => new Notice(`Exercise logger: ${error.message}`);
 
   const addExercise = (exerciseName: string) =>
-    void log.addExercise(exerciseName).then(() => ui.dispatch({ type: "exerciseAdded", name: exerciseName }), showError);
+    void logExercise(exerciseName, updateSession).then(
+      () => ui.dispatch({ type: "exerciseAdded", name: exerciseName }),
+      showError,
+    );
 </script>
 
 <Theme>
   {#if loadError}
     <Text variant="error">Exercise logger error: {loadError.message}</Text>
-  {:else if noteText !== undefined && history}
+  {:else if noteText !== undefined && history && session}
     <div class="exercise-logger">
       {#each session.exercises as exercise, index (index)}
         <ExerciseCard
@@ -81,8 +102,7 @@
           onSelect={() => ui.dispatch({ type: "select", name: exercise.name })}
           isActive={exercise === active}
           previous={exercise === active ? previous : undefined}
-          onLogSet={(set: ExerciseSet) => void log.addSet(exercise.name, set).catch(showError)}
-          onDeleteSet={(setIndex: number) => void log.deleteSet(exercise.name, setIndex).catch(showError)}
+          onLogSet={(set: ExerciseSet) => void logSet(exercise.name, set, updateSession).catch(showError)}
         />
       {/each}
       <AddExercise

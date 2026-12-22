@@ -1,100 +1,114 @@
-import type { ExerciseSet } from "../domain/exercise-set.ts";
-import { Exercise, Session } from "../domain/session.ts";
+import type { IsoDate } from "../../shared/iso-date.ts";
+import type { SessionAddition } from "../application/ports.ts";
+import type { ExerciseLog, ExerciseSet, WorkoutSession } from "../domain/workout.ts";
+import * as workout from "../domain/workout.ts";
 import { formatSet, parseSet } from "./set-format.ts";
 
-type NoteExercise = {
-  name: string;
-  sets: ExerciseSet[];
-  setLines: number[];
-  lastLine: number;
+export type NoteSection = {
+  readonly name: string;
+  readonly startLine: number;
+  readonly endLine: number;
+  readonly sets: readonly ExerciseSet[];
 };
 
-export class ExerciseNotFoundError extends Error {
-  constructor(exerciseName: string) {
-    super(`No "## ${exerciseName}" heading in this note`);
-  }
-}
+export type NoteDocument = {
+  readonly lines: readonly string[];
+  readonly sections: readonly NoteSection[];
+};
 
-export class SetNotFoundError extends Error {
-  constructor(exerciseName: string, setIndex: number) {
-    super(`${exerciseName} has no set ${setIndex + 1}`);
-  }
-}
+type NoteHeading = {
+  readonly name: string;
+  readonly lineIndex: number;
+};
 
 const EXERCISE_HEADING = /^## (.+)$/;
 
-const noteExercises = (text: string): NoteExercise[] => {
-  const exercises: NoteExercise[] = [];
-  text.split("\n").forEach((line, index) => {
+const noteHeadings = (lines: readonly string[]): NoteHeading[] =>
+  lines.flatMap((line, lineIndex) => {
     const heading = line.match(EXERCISE_HEADING);
-    if (heading?.[1]) {
-      exercises.push({
-        name: heading[1].trim(),
-        sets: [],
-        setLines: [],
-        lastLine: index,
-      });
-      return;
-    }
-    const current = exercises.at(-1);
-    if (!current) {
-      return;
-    }
-    const set = parseSet(line);
-    if (set) {
-      current.sets.push(set);
-      current.setLines.push(index);
-    }
-    if (line.trim()) {
-      current.lastLine = index;
-    }
+    const name = heading?.[1];
+    return name === undefined ? [] : [{ name: name.trim(), lineIndex }];
   });
-  return exercises;
+
+const setsInLines = (lines: readonly string[]): ExerciseSet[] =>
+  lines.flatMap(line => {
+    const set = parseSet(line);
+    return set === undefined ? [] : [set];
+  });
+
+export const parseNote = (text: string): NoteDocument => {
+  const lines = text.split("\n");
+  const headings = noteHeadings(lines);
+  const sections = headings.map((heading, index): NoteSection => {
+    const nextHeading = headings[index + 1];
+    const endLine = nextHeading?.lineIndex ?? lines.length;
+    return {
+      name: heading.name,
+      startLine: heading.lineIndex,
+      endLine,
+      sets: setsInLines(lines.slice(heading.lineIndex + 1, endLine)),
+    };
+  });
+  return { lines, sections };
 };
 
-export const parseSession = (text: string): Session =>
-  Session.of(noteExercises(text).map(({ name, sets }) => Exercise.of(name, sets)));
+export const sessionOf = (date: IsoDate, note: NoteDocument): WorkoutSession => ({
+  kind: "workout",
+  date,
+  exercises: note.sections.map(({ name, sets }): ExerciseLog => ({ name, sets })),
+});
 
-const requireExercise = (text: string, exerciseName: string): NoteExercise => {
-  const exercise = noteExercises(text).find(
-    candidate => candidate.name === exerciseName,
-  );
-  if (!exercise) {
-    throw new ExerciseNotFoundError(exerciseName);
+const validateAddition = (session: WorkoutSession, addition: SessionAddition): void => {
+  switch (addition.kind) {
+    case "exercise":
+      workout.logExercise(session, addition.exerciseName);
+      return;
+    case "set":
+      workout.logSet(session, addition.exerciseName, addition.set);
+      return;
   }
-  return exercise;
 };
 
-export const appendSet = (
-  text: string,
+const lastContentLine = (lines: readonly string[], section: NoteSection): number => {
+  let last = section.startLine;
+  for (let index = section.startLine; index < section.endLine; index += 1) {
+    if (lines[index]?.trim()) {
+      last = index;
+    }
+  }
+  return last;
+};
+
+const appendExercise = (text: string, exerciseName: string): string => {
+  const trimmed = text.trimEnd();
+  return `${trimmed.length > 0 ? `${trimmed}\n\n` : ""}## ${exerciseName}\n`;
+};
+
+const appendSet = (
+  note: NoteDocument,
   exerciseName: string,
   set: ExerciseSet,
 ): string => {
-  const lines = text.split("\n");
-  lines.splice(
-    requireExercise(text, exerciseName).lastLine + 1,
-    0,
-    `- ${formatSet(set)}`,
-  );
+  const section = note.sections.find(section => section.name === exerciseName);
+  if (section === undefined) {
+    throw new workout.ExerciseNotFoundError(exerciseName);
+  }
+  const lines = [...note.lines];
+  lines.splice(lastContentLine(note.lines, section) + 1, 0, `- ${formatSet(set)}`);
   return lines.join("\n");
 };
 
-export const deleteSet = (
+export const applySessionAddition = (
+  date: IsoDate,
   text: string,
-  exerciseName: string,
-  setIndex: number,
+  addition: SessionAddition,
 ): string => {
-  const line = requireExercise(text, exerciseName).setLines[setIndex];
-  if (line === undefined) {
-    throw new SetNotFoundError(exerciseName, setIndex);
+  const note = parseNote(text);
+  validateAddition(sessionOf(date, note), addition);
+  switch (addition.kind) {
+    case "exercise":
+      return appendExercise(text, addition.exerciseName);
+    case "set":
+      return appendSet(note, addition.exerciseName, addition.set);
   }
-  return text
-    .split("\n")
-    .filter((_, index) => index !== line)
-    .join("\n");
 };
-
-export const appendExercise = (text: string, exerciseName: string): string =>
-  noteExercises(text).some(candidate => candidate.name === exerciseName)
-    ? text
-    : `${text.trimEnd()}\n\n## ${exerciseName}\n`;

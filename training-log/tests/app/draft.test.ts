@@ -6,6 +6,15 @@ import {
   setFromDraft,
   withField,
 } from "../../src/app/exercise-logger/draft.ts";
+import { Duration } from "../../src/domains/shared/duration.ts";
+import { RepsCount } from "../../src/domains/shared/reps-count.ts";
+import { Weight } from "../../src/domains/shared/weight.ts";
+
+const duration = (text: string): Duration => {
+  const parsed = Duration.parse(text);
+  assert.ok(parsed);
+  return parsed;
+};
 
 test("a draft becomes a set only when the fields its kind needs are filled", () => {
   assert.deepEqual(
@@ -18,8 +27,8 @@ test("a draft becomes a set only when the fields its kind needs are filled", () 
     }),
     {
       kind: "weight",
-      reps: 8,
-      kilograms: 40,
+      repCount: RepsCount.of(8),
+      weight: Weight.of(40),
     },
   );
   assert.equal(
@@ -44,7 +53,7 @@ test("a draft becomes a set only when the fields its kind needs are filled", () 
   );
   assert.equal(
     setFromDraft({
-      kind: "body",
+      kind: "bodyweight",
       reps: 0,
       kilograms: null,
       minutes: null,
@@ -54,42 +63,48 @@ test("a draft becomes a set only when the fields its kind needs are filled", () 
   );
   assert.deepEqual(
     setFromDraft({
-      kind: "time",
+      kind: "timed",
       reps: null,
       kilograms: null,
       minutes: 1,
       seconds: 30,
     }),
     {
-      kind: "time",
-      seconds: 90,
+      kind: "timed",
+      duration: duration("90 s"),
     },
   );
   assert.equal(
-    setFromDraft({ kind: "time", reps: null, kilograms: null, minutes: 0, seconds: 0 }),
+    setFromDraft({
+      kind: "timed",
+      reps: null,
+      kilograms: null,
+      minutes: 0,
+      seconds: 0,
+    }),
     undefined,
   );
 });
 
 test("a seeded draft keeps the last set and its kind", () => {
-  const seeded = seedDraft("Plank", { kind: "time", seconds: 125 });
-  assert.equal(seeded.kind, "time");
-  assert.equal(setFromDraft(seeded)?.kind, "time");
+  const seeded = seedDraft("Plank", { kind: "timed", duration: duration("125 s") });
+  assert.equal(seeded.kind, "timed");
+  assert.equal(setFromDraft(seeded)?.kind, "timed");
 });
 
 test("editing one field keeps the rest and asks for the right input", () => {
   const draft = withField(
-    { kind: "body", reps: 8, kilograms: null, minutes: null, seconds: null },
+    { kind: "bodyweight", reps: 8, kilograms: null, minutes: null, seconds: null },
     "reps",
     12,
   );
   assert.deepEqual(draft, {
-    kind: "body",
+    kind: "bodyweight",
     reps: 12,
     kilograms: null,
     minutes: null,
     seconds: null,
   });
   assert.equal(missingInputMessage("weight"), "Enter reps and weight");
-  assert.equal(missingInputMessage("time"), "Enter a time");
+  assert.equal(missingInputMessage("timed"), "Enter a time");
 });

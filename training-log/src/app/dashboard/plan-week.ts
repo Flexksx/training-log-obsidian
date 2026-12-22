@@ -1,7 +1,7 @@
 import type { Activity } from "../../domains/activity/activities.ts";
-import type { IsoDate } from "../../domains/activity/iso-date.ts";
 import type { FieldType, PlannedVisit } from "../../domains/activity/schedule.ts";
 import type { Skip, Visit } from "../../domains/activity/visit.ts";
+import type { IsoDate } from "../../domains/shared/iso-date.ts";
 
 export type PlanState = "done" | "skipped" | "due" | "upcoming";
 

@@ -1,10 +1,15 @@
+import type { IsoDate } from "../../shared/iso-date.ts";
 import { type ExerciseCatalog, exerciseKey, muscleGroupOf } from "../domain/catalog.ts";
 import type { MuscleGroup } from "../domain/catalog-entry.ts";
-import type { ExerciseSet, SetKind } from "../domain/exercise-set.ts";
+import type {
+  ExerciseSet,
+  ExerciseSetKind,
+  WorkoutSession,
+} from "../domain/workout.ts";
 import type { Workout } from "./workout.ts";
 
 export type Effort = {
-  date: string;
+  date: IsoDate;
   notePath: string;
   sets: readonly ExerciseSet[];
   value: number;
@@ -13,7 +18,7 @@ export type Effort = {
 
 export type ExerciseProgress = {
   name: string;
-  kind: SetKind;
+  kind: ExerciseSetKind;
   group: MuscleGroup;
   efforts: Effort[];
   last: Effort;
@@ -41,8 +46,8 @@ const KILOGRAMS_WEIGHT_OVER_REPS = 1000;
 export const estimatedOneRepMax = (reps: number, kilograms: number): number =>
   reps === 1 ? kilograms : kilograms * (1 + reps / EPLEY_REPS_DIVISOR);
 
-const dominantKind = (sets: readonly ExerciseSet[]): SetKind => {
-  const counts = new Map<SetKind, number>();
+const dominantKind = (sets: readonly ExerciseSet[]): ExerciseSetKind => {
+  const counts = new Map<ExerciseSetKind, number>();
   for (const set of sets) {
     counts.set(set.kind, (counts.get(set.kind) ?? 0) + 1);
   }
@@ -55,21 +60,27 @@ const bestBy = <T>(items: readonly T[], score: (item: T) => number): T =>
 const comparableValue = (set: ExerciseSet): number => {
   switch (set.kind) {
     case "weight":
-      return estimatedOneRepMax(set.reps, set.kilograms);
-    case "body":
-      return set.reps;
-    case "time":
-      return set.seconds;
+      return estimatedOneRepMax(set.repCount.value, set.weight.kilograms);
+    case "bodyweight":
+      return set.repCount.value;
+    case "timed":
+      return set.duration.seconds;
   }
 };
 
-const topSetRank = (set: ExerciseSet): number =>
-  set.kind === "weight"
-    ? set.kilograms * KILOGRAMS_WEIGHT_OVER_REPS + set.reps
-    : comparableValue(set);
+const topSetRank = (set: ExerciseSet): number => {
+  switch (set.kind) {
+    case "weight":
+      return set.weight.kilograms * KILOGRAMS_WEIGHT_OVER_REPS + set.repCount.value;
+    case "bodyweight":
+      return comparableValue(set);
+    case "timed":
+      return comparableValue(set);
+  }
+};
 
 const effortOf = (
-  kind: SetKind,
+  kind: ExerciseSetKind,
   sets: readonly ExerciseSet[],
 ): Pick<Effort, "value" | "topSet"> => {
   const same = sets.filter(set => set.kind === kind);
@@ -79,7 +90,10 @@ const effortOf = (
   };
 };
 
-type Run = { date: string; notePath: string; sets: readonly ExerciseSet[] };
+type Run = { date: IsoDate; notePath: string; sets: readonly ExerciseSet[] };
+
+const exercisesWithSets = (session: WorkoutSession) =>
+  session.exercises.filter(exercise => exercise.sets.length > 0);
 
 export const exerciseProgress = (
   catalog: ExerciseCatalog,
@@ -89,7 +103,7 @@ export const exerciseProgress = (
   for (const { date, notePath, session } of workouts.toSorted((a, b) =>
     a.date.localeCompare(b.date),
   )) {
-    for (const exercise of session.exercises.filter(exercise => exercise.hasSets)) {
+    for (const exercise of exercisesWithSets(session)) {
       const key = exerciseKey(exercise.name);
       const entry = runsByKey.get(key) ?? { name: exercise.name, runs: [] };
       entry.runs.push({ date, notePath, sets: exercise.sets });
@@ -124,8 +138,8 @@ export const exerciseProgress = (
 
 export const setsPerMuscleGroup = (
   progress: readonly ExerciseProgress[],
-  from: string,
-  to: string,
+  from: IsoDate,
+  to: IsoDate,
 ): Map<MuscleGroup, number> => {
   const counts = new Map<MuscleGroup, number>();
   progress.forEach(exercise => {
@@ -161,8 +175,8 @@ export const volumeStatus = (sets: number): VolumeStatus => {
 export const lastPerformance = (
   workoutsNewestFirst: readonly Workout[],
   exerciseName: string,
-  beforeDate: string,
-): { date: string; sets: readonly ExerciseSet[] } | undefined => {
+  beforeDate: IsoDate,
+): { date: IsoDate; sets: readonly ExerciseSet[] } | undefined => {
   const key = exerciseKey(exerciseName);
   for (const workout of workoutsNewestFirst) {
     if (workout.date >= beforeDate) {

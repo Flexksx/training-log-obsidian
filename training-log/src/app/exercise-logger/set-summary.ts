@@ -1,15 +1,23 @@
 import { formatClock } from "../../domains/workout/adapter/set-format.ts";
-import type { ExerciseSet } from "../../domains/workout/domain/exercise-set.ts";
+import type { ExerciseSet } from "../../domains/workout/domain/workout.ts";
 import { pluralize } from "../format.ts";
 
 const bestOfKind = (sets: readonly ExerciseSet[], last: ExerciseSet): string => {
   switch (last.kind) {
-    case "time":
-      return `best ${formatClock(Math.max(...sets.flatMap(set => (set.kind === "time" ? [set.seconds] : []))))}`;
-    case "body":
-      return `top ${Math.max(...sets.flatMap(set => (set.kind === "body" ? [set.reps] : [])))} reps`;
+    case "timed":
+      return `best ${formatClock(
+        Math.max(
+          ...sets.flatMap(set => (set.kind === "timed" ? [set.duration.seconds] : [])),
+        ),
+      )}`;
+    case "bodyweight":
+      return `top ${Math.max(
+        ...sets.flatMap(set => (set.kind === "bodyweight" ? [set.repCount.value] : [])),
+      )} reps`;
     case "weight":
-      return `top ${Math.max(...sets.flatMap(set => (set.kind === "weight" ? [set.kilograms] : [])))} kg`;
+      return `top ${Math.max(
+        ...sets.flatMap(set => (set.kind === "weight" ? [set.weight.kilograms] : [])),
+      )} kg`;
   }
 };
 

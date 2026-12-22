@@ -1,6 +1,9 @@
 import { GYM } from "../../domains/activity/activities.ts";
 import type { Visit } from "../../domains/activity/visit.ts";
-import type { Workout } from "../../domains/workout/application/workout.ts";
+import {
+  sessionTotals,
+  type Workout,
+} from "../../domains/workout/application/workout.ts";
 import { formatCount, pluralize } from "../format.ts";
 
 const RECENT_SESSION_COUNT = 6;
@@ -18,7 +21,7 @@ const describeVisit = (
   if (visit.activity.key !== GYM.key) {
     return { title: visit.activity.label, numbers: watch };
   }
-  const totals = workout?.session.totals();
+  const totals = workout ? sessionTotals(workout.session) : undefined;
   if (!totals?.exerciseNames.length) {
     return { title: "Gym · no sets logged", numbers: watch };
   }

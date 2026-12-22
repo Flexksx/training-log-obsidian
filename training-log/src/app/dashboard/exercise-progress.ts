@@ -1,4 +1,4 @@
-import type { IsoDate } from "../../domains/activity/iso-date.ts";
+import type { IsoDate } from "../../domains/shared/iso-date.ts";
 import { formatTopSet } from "../../domains/workout/adapter/set-format.ts";
 import type { ExerciseProgress } from "../../domains/workout/application/progress.ts";
 import { MUSCLE_GROUPS } from "../../domains/workout/domain/catalog-entry.ts";
@@ -25,9 +25,9 @@ export const metricOf = (exercise: ExerciseProgress): string => {
   switch (exercise.kind) {
     case "weight":
       return `${formatCount(exercise.best)} kg`;
-    case "body":
+    case "bodyweight":
       return `${exercise.best} reps`;
-    case "time":
+    case "timed":
       return formatTopSet(exercise.last.topSet);
   }
 };

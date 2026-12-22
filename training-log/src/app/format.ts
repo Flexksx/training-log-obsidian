@@ -1,8 +1,4 @@
-import {
-  daysBetween,
-  fromIsoDate,
-  type IsoDate,
-} from "../domains/activity/iso-date.ts";
+import { daysBetween, fromIsoDate, type IsoDate } from "../domains/shared/iso-date.ts";
 
 const LOCALE = "en-GB";
 const DAYS_SHOWN_AS_RELATIVE = 7;

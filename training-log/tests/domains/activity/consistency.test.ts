@@ -6,11 +6,11 @@ import {
   countActivities,
   weekStreaks,
 } from "../../../src/domains/activity/consistency.ts";
-import { Duration } from "../../../src/domains/activity/duration.ts";
 import { weeklyEnergy } from "../../../src/domains/activity/energy.ts";
-import { weekStart } from "../../../src/domains/activity/iso-date.ts";
 import { Kilocalories } from "../../../src/domains/activity/kilocalories.ts";
 import { Visit } from "../../../src/domains/activity/visit.ts";
+import { Duration } from "../../../src/domains/shared/duration.ts";
+import { weekStart } from "../../../src/domains/shared/iso-date.ts";
 
 const TODAY = "2026-10-22";
 

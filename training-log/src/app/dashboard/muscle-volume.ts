@@ -1,4 +1,4 @@
-import { addDays, type IsoDate } from "../../domains/activity/iso-date.ts";
+import { addDays, type IsoDate } from "../../domains/shared/iso-date.ts";
 import {
   type ExerciseProgress,
   setsPerMuscleGroup,

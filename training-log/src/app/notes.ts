@@ -12,8 +12,6 @@ import {
   activityOfNoteType,
   GYM,
 } from "../domains/activity/activities.ts";
-import { Duration } from "../domains/activity/duration.ts";
-import { type IsoDate, isoDateOf } from "../domains/activity/iso-date.ts";
 import { Kilocalories } from "../domains/activity/kilocalories.ts";
 import {
   type FieldType,
@@ -29,14 +27,19 @@ import {
   type Skip,
   Visit,
 } from "../domains/activity/visit.ts";
+import { Duration } from "../domains/shared/duration.ts";
+import { type IsoDate, isoDateOf } from "../domains/shared/iso-date.ts";
 import {
-  appendExercise,
-  appendSet,
-  deleteSet,
-  parseSession,
+  applySessionAddition,
+  parseNote,
+  sessionOf,
 } from "../domains/workout/adapter/markdown-session.ts";
+import type {
+  CreateWorkoutSession,
+  FindWorkoutSessionByDate,
+  UpdateWorkoutSession,
+} from "../domains/workout/application/ports.ts";
 import type { Workout } from "../domains/workout/application/workout.ts";
-import type { WorkoutLogPort } from "../domains/workout/application/workout-log-port.ts";
 
 const MARKDOWN_EXTENSION = "md";
 const FRONTMATTER_FENCE = "---";
@@ -143,11 +146,15 @@ export const loadWorkoutsNewestFirst = async (
     return frontmatter.type === GYM.noteType && !isSkipped(frontmatter);
   });
   const workouts = await Promise.all(
-    workoutFiles.map(async file => ({
-      date: noteDate(app, file),
-      notePath: file.path,
-      session: parseSession(await app.vault.cachedRead(file)),
-    })),
+    workoutFiles.map(async file => {
+      const date = noteDate(app, file);
+      const text = await app.vault.cachedRead(file);
+      return {
+        date,
+        notePath: file.path,
+        session: sessionOf(date, parseNote(text)),
+      };
+    }),
   );
   return workouts.toSorted((a, b) => b.date.localeCompare(a.date));
 };
@@ -208,23 +215,45 @@ export const setNoteStatus = async (
   });
 };
 
-export const workoutNote = (app: App, file: TFile): WorkoutLogPort => ({
-  addExercise: async exerciseName => {
-    await app.vault.process(file, text => {
-      parseSession(text).addExercise(exerciseName);
-      return appendExercise(text, exerciseName);
+const WORKOUT_NOTE_FIELDS: readonly FieldType[] = ["duration", "kcal"];
+
+export const createWorkoutSession =
+  (app: App, activityFolder: string): CreateWorkoutSession =>
+  async session => {
+    const note = await ensureActivityNote(
+      app,
+      activityFolder,
+      session.date,
+      GYM,
+      WORKOUT_NOTE_FIELDS,
+      "done",
+    );
+    return sessionOf(session.date, parseNote(await app.vault.read(note)));
+  };
+
+export const findWorkoutSessionByDate =
+  (app: App, activityFolder: string): FindWorkoutSessionByDate =>
+  async date => {
+    const file = notesIn(app, activityFolder).find(candidate => {
+      const frontmatter = frontmatterOf(app, candidate);
+      return (
+        frontmatter.type === GYM.noteType &&
+        !isSkipped(frontmatter) &&
+        noteDate(app, candidate) === date
+      );
     });
-  },
-  addSet: async (exerciseName, set) => {
-    await app.vault.process(file, text => {
-      parseSession(text).addSet(exerciseName, set);
-      return appendSet(text, exerciseName, set);
-    });
-  },
-  deleteSet: async (exerciseName, setIndex) => {
-    await app.vault.process(file, text => {
-      parseSession(text).removeSet(exerciseName, setIndex);
-      return deleteSet(text, exerciseName, setIndex);
-    });
-  },
-});
+    if (file === undefined) {
+      return undefined;
+    }
+    return sessionOf(date, parseNote(await app.vault.cachedRead(file)));
+  };
+
+export const updateWorkoutSession = (app: App, file: TFile): UpdateWorkoutSession => {
+  const date = noteDate(app, file);
+  return async addition => {
+    const text = await app.vault.process(file, current =>
+      applySessionAddition(date, current, addition),
+    );
+    return sessionOf(date, parseNote(text));
+  };
+};

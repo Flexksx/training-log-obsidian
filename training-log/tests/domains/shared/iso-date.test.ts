@@ -5,7 +5,7 @@ import {
   isIsoDate,
   isoDateOf,
   weekStart,
-} from "../../../src/domains/activity/iso-date.ts";
+} from "../../../src/domains/shared/iso-date.ts";
 
 test("only real calendar days count as dates", () => {
   assert.equal(isIsoDate("2026-10-21"), true);

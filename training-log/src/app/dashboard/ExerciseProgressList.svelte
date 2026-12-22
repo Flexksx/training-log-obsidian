@@ -4,7 +4,7 @@
   import Section from "../../design-system/Section.svelte";
   import Sparkline from "../../design-system/Sparkline.svelte";
   import Text from "../../design-system/Text.svelte";
-  import type { IsoDate } from "../../domains/activity/iso-date.ts";
+  import type { IsoDate } from "../../domains/shared/iso-date.ts";
   import type { ExerciseProgress } from "../../domains/workout/application/progress.ts";
   import { describeEfforts, describeLastSession, groupByMuscle, metricOf, trendOf } from "./exercise-progress.ts";
   import { interceptLink } from "./open-note.ts";

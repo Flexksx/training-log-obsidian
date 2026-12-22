@@ -8,7 +8,7 @@ import {
   fromIsoDate,
   type IsoDate,
   weekStart,
-} from "../../domains/activity/iso-date.ts";
+} from "../../domains/shared/iso-date.ts";
 import { formatDate, formatShortDate } from "../format.ts";
 import { SERIES_OF_ACTIVITY } from "../series.ts";
 

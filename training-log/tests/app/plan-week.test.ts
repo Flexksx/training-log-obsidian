@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { planRows } from "../../src/app/dashboard/plan-week.ts";
 import { CAPOEIRA } from "../../src/domains/activity/activities.ts";
-import { Duration } from "../../src/domains/activity/duration.ts";
 import { Kilocalories } from "../../src/domains/activity/kilocalories.ts";
 import type { FieldType, PlannedVisit } from "../../src/domains/activity/schedule.ts";
 import { type Skip, Visit } from "../../src/domains/activity/visit.ts";
+import { Duration } from "../../src/domains/shared/duration.ts";
 
 const TODAY = "2026-10-22";
 const FIELDS: FieldType[] = ["duration", "kcal"];

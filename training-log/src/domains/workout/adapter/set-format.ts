@@ -1,36 +1,59 @@
-import {
-  bodySet,
-  type ExerciseSet,
-  timedSet,
-  weightSet,
-} from "../domain/exercise-set.ts";
+import { Duration } from "../../shared/duration.ts";
+import { RepsCount } from "../../shared/reps-count.ts";
+import { Weight } from "../../shared/weight.ts";
+import type { ExerciseSet } from "../domain/workout.ts";
 
 const SECONDS_PER_MINUTE = 60;
 const WEIGHT_SET = /^- *(\d+) *reps? *[xX×]? *(\d+(?:\.\d+)?) *kg/i;
 const BODY_SET = /^- *(\d+) *reps? *$/i;
 const TIME_SET = /^- *(?:(\d+) *min)? *(?:(\d+) *s(?:ec)?)? *$/i;
 
-export const parseSet = (line: string): ExerciseSet | undefined => {
-  const weight = line.match(WEIGHT_SET);
-  if (weight) {
-    return (
-      weightSet(Number(weight[1]), Number(weight[2])) ?? bodySet(Number(weight[1]))
-    );
+const weightSet = (
+  reps: string | undefined,
+  kilograms: string | undefined,
+): ExerciseSet | undefined => {
+  const repCount = RepsCount.parse(reps);
+  if (repCount === undefined) {
+    return undefined;
   }
-  const body = line.match(BODY_SET);
-  if (body) {
-    return bodySet(Number(body[1]));
-  }
-  const time = line.match(TIME_SET);
-  const seconds = time
-    ? Number(time[1] ?? 0) * SECONDS_PER_MINUTE + Number(time[2] ?? 0)
-    : 0;
-  return timedSet(seconds);
+  const weight = Weight.parse(kilograms);
+  return weight === undefined
+    ? { kind: "bodyweight", repCount }
+    : { kind: "weight", repCount, weight };
 };
 
-export const splitMinutes = (seconds: number) => ({
-  minutes: Math.floor(seconds / SECONDS_PER_MINUTE),
-  seconds: seconds % SECONDS_PER_MINUTE,
+const bodyweightSet = (reps: string | undefined): ExerciseSet | undefined => {
+  const repCount = RepsCount.parse(reps);
+  return repCount === undefined ? undefined : { kind: "bodyweight", repCount };
+};
+
+const timedSet = (
+  minutes: string | undefined,
+  seconds: string | undefined,
+): ExerciseSet | undefined => {
+  if (minutes === undefined && seconds === undefined) {
+    return undefined;
+  }
+  const duration = Duration.parse(`${minutes ?? 0} min ${seconds ?? 0} s`);
+  return duration === undefined ? undefined : { kind: "timed", duration };
+};
+
+export const parseSet = (line: string): ExerciseSet | undefined => {
+  const weightMatch = line.match(WEIGHT_SET);
+  if (weightMatch) {
+    return weightSet(weightMatch[1], weightMatch[2]);
+  }
+  const bodyMatch = line.match(BODY_SET);
+  if (bodyMatch) {
+    return bodyweightSet(bodyMatch[1]);
+  }
+  const timeMatch = line.match(TIME_SET);
+  return timeMatch ? timedSet(timeMatch[1], timeMatch[2]) : undefined;
+};
+
+export const splitMinutes = (totalSeconds: number) => ({
+  minutes: Math.floor(totalSeconds / SECONDS_PER_MINUTE),
+  seconds: totalSeconds % SECONDS_PER_MINUTE,
 });
 
 export const joinMinutes = (minutes: number, seconds: number): number =>
@@ -41,9 +64,9 @@ export const formatClock = (totalSeconds: number): string => {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 };
 
-const formatDuration = (totalSeconds: number): string => {
-  const { minutes, seconds } = splitMinutes(totalSeconds);
-  return [minutes && `${minutes} min`, seconds && `${seconds} s`]
+const formatDuration = (duration: Duration): string => {
+  const { minutes, seconds } = splitMinutes(duration.seconds);
+  return [minutes > 0 && `${minutes} min`, seconds > 0 && `${seconds} s`]
     .filter(Boolean)
     .join(" ");
 };
@@ -51,32 +74,32 @@ const formatDuration = (totalSeconds: number): string => {
 export const formatSet = (set: ExerciseSet): string => {
   switch (set.kind) {
     case "weight":
-      return `${set.reps} reps × ${set.kilograms} kg`;
-    case "body":
-      return `${set.reps} reps`;
-    case "time":
-      return formatDuration(set.seconds);
+      return `${set.repCount.value} reps × ${set.weight.kilograms} kg`;
+    case "bodyweight":
+      return `${set.repCount.value} reps`;
+    case "timed":
+      return formatDuration(set.duration);
   }
 };
 
 export const formatTopSet = (set: ExerciseSet): string => {
   switch (set.kind) {
     case "weight":
-      return `${set.reps} × ${set.kilograms} kg`;
-    case "body":
-      return `${set.reps} reps`;
-    case "time":
-      return formatClock(set.seconds);
+      return `${set.repCount.value} × ${set.weight.kilograms} kg`;
+    case "bodyweight":
+      return `${set.repCount.value} reps`;
+    case "timed":
+      return formatClock(set.duration.seconds);
   }
 };
 
 export const formatShortSet = (set: ExerciseSet): string => {
   switch (set.kind) {
     case "weight":
-      return `${set.reps}×${set.kilograms}`;
-    case "body":
-      return `${set.reps}×BW`;
-    case "time":
-      return formatClock(set.seconds);
+      return `${set.repCount.value}×${set.weight.kilograms}`;
+    case "bodyweight":
+      return `${set.repCount.value}×BW`;
+    case "timed":
+      return formatClock(set.duration.seconds);
   }
 };

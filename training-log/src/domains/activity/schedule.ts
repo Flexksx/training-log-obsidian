@@ -1,5 +1,5 @@
+import { addDays, type IsoDate } from "../shared/iso-date.ts";
 import type { Activity } from "./activities.ts";
-import { addDays, type IsoDate } from "./iso-date.ts";
 import { Weekday } from "./weekday.ts";
 
 export const SCHEDULE_NOTE_TYPE = "training-schedule";

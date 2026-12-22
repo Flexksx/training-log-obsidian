@@ -1,6 +1,6 @@
+import { Duration } from "../shared/duration.ts";
+import { addWeeks, type IsoDate, weekStart } from "../shared/iso-date.ts";
 import { ACTIVITIES, type ActivityKey } from "./activities.ts";
-import { Duration } from "./duration.ts";
-import { addWeeks, type IsoDate, weekStart } from "./iso-date.ts";
 import { Kilocalories } from "./kilocalories.ts";
 import type { Visit } from "./visit.ts";
 

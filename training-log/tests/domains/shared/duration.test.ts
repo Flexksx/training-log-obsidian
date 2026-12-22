@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Duration } from "../../../src/domains/activity/duration.ts";
+import { Duration } from "../../../src/domains/shared/duration.ts";
 
 test("durations read the watch format, plain minutes and empty values", () => {
   assert.equal(Duration.parse("1h 50m")?.seconds, 6600);

@@ -9,8 +9,10 @@
   import Stepper from "../../design-system/Stepper.svelte";
   import Text from "../../design-system/Text.svelte";
   import { formatSet, formatShortSet } from "../../domains/workout/adapter/set-format.ts";
-  import type { ExerciseSet } from "../../domains/workout/domain/exercise-set.ts";
-  import type { Exercise } from "../../domains/workout/domain/session.ts";
+  import type {
+    ExerciseLog,
+    ExerciseSet,
+  } from "../../domains/workout/domain/workout.ts";
   import { formatDayMonth } from "../format.ts";
   import {
     type Draft,
@@ -34,19 +36,17 @@
     onSaveDraft,
     onSelect,
     onLogSet,
-    onDeleteSet,
   }: {
-    exercise: Exercise;
+    exercise: ExerciseLog;
     isActive: boolean;
     previous?: PreviousSets;
     savedDraft?: Readonly<Draft>;
     onSaveDraft: (draft: Readonly<Draft>) => void;
     onSelect: () => void;
     onLogSet: (set: ExerciseSet) => void;
-    onDeleteSet: (setIndex: number) => void;
   } = $props();
 
-  const draft = $derived(savedDraft ?? seedDraft(exercise.name, exercise.lastSet(), previous?.sets[0]));
+  const draft = $derived(savedDraft ?? seedDraft(exercise.name, exercise.sets.at(-1), previous?.sets[0]));
   const fields = $derived(KIND_FIELDS[draft.kind]);
 
   const setField = (field: DraftField, value: number | null) => onSaveDraft(withField(draft, field, value));
@@ -75,14 +75,13 @@
         </Text>
       {/if}
 
-      {#if exercise.hasSets}
+      {#if exercise.sets.length > 0}
         <div>
           {#each exercise.sets as set, index (index)}
             <ListRow variant="compact">
               <div class="set">
                 <span class="number"><Text variant="faint">{index + 1}</Text></span>
                 <span class="description">{formatSet(set)}</span>
-                <Button variant="icon" aria-label="Delete set" onclick={() => onDeleteSet(index)}>✕</Button>
               </div>
             </ListRow>
           {/each}

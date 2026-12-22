@@ -4,7 +4,7 @@
   import Text from "../../design-system/Text.svelte";
   import { ACTIVITIES } from "../../domains/activity/activities.ts";
   import type { ActivityDays } from "../../domains/activity/consistency.ts";
-  import type { IsoDate } from "../../domains/activity/iso-date.ts";
+  import type { IsoDate } from "../../domains/shared/iso-date.ts";
   import { SERIES_OF_ACTIVITY } from "../series.ts";
   import { cellVariant, DAY_LABELS, describeDay, heatmapDates, monthLabels } from "./heatmap.ts";
   import Legend from "./Legend.svelte";

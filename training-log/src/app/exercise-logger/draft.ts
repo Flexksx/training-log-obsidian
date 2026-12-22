@@ -1,16 +1,16 @@
+import { Duration } from "../../domains/shared/duration.ts";
+import { RepsCount } from "../../domains/shared/reps-count.ts";
+import { Weight } from "../../domains/shared/weight.ts";
 import { joinMinutes, splitMinutes } from "../../domains/workout/adapter/set-format.ts";
 import { BUILT_IN_CATALOG } from "../../domains/workout/data/built-in-catalog.ts";
 import { catalogEntryOf } from "../../domains/workout/domain/catalog.ts";
-import {
-  bodySet,
-  type ExerciseSet,
-  type SetKind,
-  timedSet,
-  weightSet,
-} from "../../domains/workout/domain/exercise-set.ts";
+import type {
+  ExerciseSet,
+  ExerciseSetKind,
+} from "../../domains/workout/domain/workout.ts";
 
 export type Draft = {
-  kind: SetKind;
+  kind: ExerciseSetKind;
   reps: number | null;
   kilograms: number | null;
   minutes: number | null;
@@ -33,33 +33,56 @@ const SECOND_STEP = 5;
 
 export const KIND_OPTIONS = [
   { value: "weight", label: "Weight" },
-  { value: "body", label: "Body weight" },
-  { value: "time", label: "Time" },
-] as const satisfies readonly { value: SetKind; label: string }[];
+  { value: "bodyweight", label: "Body weight" },
+  { value: "timed", label: "Time" },
+] as const satisfies readonly { value: ExerciseSetKind; label: string }[];
 
 export const KIND_FIELDS: Record<
-  SetKind,
+  ExerciseSetKind,
   readonly { label: string; field: DraftField; step: number }[]
 > = {
   weight: [
     { label: "Reps", field: "reps", step: REP_STEP },
     { label: "Weight (kg)", field: "kilograms", step: KILOGRAM_STEP },
   ],
-  body: [{ label: "Reps", field: "reps", step: REP_STEP }],
-  time: [
+  bodyweight: [{ label: "Reps", field: "reps", step: REP_STEP }],
+  timed: [
     { label: "Min", field: "minutes", step: MINUTE_STEP },
     { label: "Sec", field: "seconds", step: SECOND_STEP },
   ],
 };
 
+const weightSet = (reps: number, kilograms: number): ExerciseSet | undefined => {
+  const repCount = RepsCount.parse(reps);
+  const weight = Weight.parse(kilograms);
+  if (repCount === undefined || weight === undefined) {
+    return undefined;
+  }
+  return { kind: "weight", repCount, weight };
+};
+
+const bodyweightSet = (reps: number): ExerciseSet | undefined => {
+  const repCount = RepsCount.parse(reps);
+  return repCount === undefined ? undefined : { kind: "bodyweight", repCount };
+};
+
+const timedSet = (seconds: number): ExerciseSet | undefined => {
+  const duration = Duration.parse(`${Math.round(seconds)} s`);
+  return duration === undefined ? undefined : { kind: "timed", duration };
+};
+
 const draftFieldsOf = (set: ExerciseSet): Partial<Draft> => {
   switch (set.kind) {
     case "weight":
-      return { kind: set.kind, reps: set.reps, kilograms: set.kilograms };
-    case "body":
-      return { kind: set.kind, reps: set.reps };
-    case "time":
-      return { kind: set.kind, ...splitMinutes(set.seconds) };
+      return {
+        kind: set.kind,
+        reps: set.repCount.value,
+        kilograms: set.weight.kilograms,
+      };
+    case "bodyweight":
+      return { kind: set.kind, reps: set.repCount.value };
+    case "timed":
+      return { kind: set.kind, ...splitMinutes(set.duration.seconds) };
   }
 };
 
@@ -87,19 +110,20 @@ export const setFromDraft = (draft: Draft): ExerciseSet | undefined => {
   switch (draft.kind) {
     case "weight":
       return weightSet(Math.round(draft.reps ?? 0), draft.kilograms ?? 0);
-    case "body":
-      return bodySet(Math.round(draft.reps ?? 0));
-    case "time":
+    case "bodyweight":
+      return bodyweightSet(Math.round(draft.reps ?? 0));
+    case "timed":
       return timedSet(
         joinMinutes(Math.round(draft.minutes ?? 0), Math.round(draft.seconds ?? 0)),
       );
   }
 };
 
-const MISSING_INPUT: Record<SetKind, string> = {
+const MISSING_INPUT: Record<ExerciseSetKind, string> = {
   weight: "Enter reps and weight",
-  body: "Enter reps",
-  time: "Enter a time",
+  bodyweight: "Enter reps",
+  timed: "Enter a time",
 };
 
-export const missingInputMessage = (kind: SetKind): string => MISSING_INPUT[kind];
+export const missingInputMessage = (kind: ExerciseSetKind): string =>
+  MISSING_INPUT[kind];

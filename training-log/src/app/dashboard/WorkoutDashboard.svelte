@@ -4,9 +4,9 @@
   import Text from "../../design-system/Text.svelte";
   import Theme from "../../design-system/Theme.svelte";
   import { GYM } from "../../domains/activity/activities.ts";
-  import type { IsoDate } from "../../domains/activity/iso-date.ts";
   import type { FieldType } from "../../domains/activity/schedule.ts";
   import type { SessionStatus } from "../../domains/activity/visit.ts";
+  import type { IsoDate } from "../../domains/shared/iso-date.ts";
   import { ensureActivityNote, setNoteStatus } from "../notes.ts";
   import type { TrainingLogSettings } from "../settings.svelte.ts";
   import ConsistencyHeatmap from "./ConsistencyHeatmap.svelte";
