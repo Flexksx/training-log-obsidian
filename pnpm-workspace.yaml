@@ -5,7 +5,7 @@ allowBuilds:
   esbuild: true
 
 catalog:
-  '@biomejs/biome': 2.5.15
+  '@biomejs/biome': 2.6.11
   eslint: ^10.13.0
   eslint-plugin-svelte: ^3.23.1
   svelte: ^5.57.2

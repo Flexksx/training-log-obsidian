@@ -9,11 +9,16 @@ const PERCENT = 100;
 export type Trend = { text: string; variant: "delta" | "delta-active" };
 
 export const groupByMuscle = (progress: readonly ExerciseProgress[]) =>
-  MUSCLE_GROUPS.filter(group => progress.some(exercise => exercise.group === group)).map(group => ({
+  MUSCLE_GROUPS.filter(group =>
+    progress.some(exercise => exercise.group === group),
+  ).map(group => ({
     group,
     exercises: progress
       .filter(exercise => exercise.group === group)
-      .toSorted((a, b) => b.last.date.localeCompare(a.last.date) || a.name.localeCompare(b.name)),
+      .toSorted(
+        (a, b) =>
+          b.last.date.localeCompare(a.last.date) || a.name.localeCompare(b.name),
+      ),
   }));
 
 export const metricOf = (exercise: ExerciseProgress): string => {
@@ -42,7 +47,12 @@ export const trendOf = (change: number | undefined): Trend => {
 };
 
 export const describeEfforts = (exercise: ExerciseProgress): string =>
-  exercise.efforts.map(effort => `${effort.date}: ${formatTopSet(effort.topSet)}`).join("\n");
+  exercise.efforts
+    .map(effort => `${effort.date}: ${formatTopSet(effort.topSet)}`)
+    .join("\n");
 
-export const describeLastSession = (exercise: ExerciseProgress, today: IsoDate): string =>
+export const describeLastSession = (
+  exercise: ExerciseProgress,
+  today: IsoDate,
+): string =>
   `Last top set ${formatTopSet(exercise.last.topSet)} · ${pluralize(exercise.efforts.length, "session")} · ${formatRelativeDay(exercise.last.date, today)}`;

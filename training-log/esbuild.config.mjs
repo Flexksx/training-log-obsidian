@@ -8,7 +8,9 @@ const outputDirectory = process.env.OBSIDIAN_PLUGIN_DIR ?? "dist";
 const renameStylesheet = {
   name: "rename-stylesheet",
   setup(build) {
-    build.onEnd(() => rename(`${outputDirectory}/main.css`, `${outputDirectory}/styles.css`));
+    build.onEnd(() =>
+      rename(`${outputDirectory}/main.css`, `${outputDirectory}/styles.css`),
+    );
   },
 };
 

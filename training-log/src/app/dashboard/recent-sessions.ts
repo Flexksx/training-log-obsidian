@@ -7,8 +7,14 @@ const RECENT_SESSION_COUNT = 6;
 
 export type SessionRow = { visit: Visit; title: string; numbers: string[] };
 
-const describeVisit = (visit: Visit, workout: Workout | undefined): { title: string; numbers: string[] } => {
-  const watch = [visit.duration?.format() ?? "", visit.kilocalories?.format() ?? ""].filter(Boolean);
+const describeVisit = (
+  visit: Visit,
+  workout: Workout | undefined,
+): { title: string; numbers: string[] } => {
+  const watch = [
+    visit.duration?.format() ?? "",
+    visit.kilocalories?.format() ?? "",
+  ].filter(Boolean);
   if (visit.activity.key !== GYM.key) {
     return { title: visit.activity.label, numbers: watch };
   }
@@ -27,10 +33,16 @@ const describeVisit = (visit: Visit, workout: Workout | undefined): { title: str
   };
 };
 
-export const recentSessionRows = (visits: readonly Visit[], workouts: readonly Workout[]): SessionRow[] => {
+export const recentSessionRows = (
+  visits: readonly Visit[],
+  workouts: readonly Workout[],
+): SessionRow[] => {
   const workoutsByPath = new Map(workouts.map(workout => [workout.notePath, workout]));
   return visits
     .toSorted((a, b) => b.date.localeCompare(a.date))
     .slice(0, RECENT_SESSION_COUNT)
-    .map(visit => ({ visit, ...describeVisit(visit, workoutsByPath.get(visit.notePath)) }));
+    .map(visit => ({
+      visit,
+      ...describeVisit(visit, workoutsByPath.get(visit.notePath)),
+    }));
 };

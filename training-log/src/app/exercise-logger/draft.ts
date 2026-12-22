@@ -19,7 +19,13 @@ export type Draft = {
 
 export type DraftField = Exclude<keyof Draft, "kind">;
 
-const DEFAULT_DRAFT: Draft = { kind: "weight", reps: 8, kilograms: 20, minutes: 1, seconds: 0 };
+const DEFAULT_DRAFT: Draft = {
+  kind: "weight",
+  reps: 8,
+  kilograms: 20,
+  minutes: 1,
+  seconds: 0,
+};
 const REP_STEP = 1;
 const KILOGRAM_STEP = 2.5;
 const MINUTE_STEP = 1;
@@ -31,7 +37,10 @@ export const KIND_OPTIONS = [
   { value: "time", label: "Time" },
 ] as const satisfies readonly { value: SetKind; label: string }[];
 
-export const KIND_FIELDS: Record<SetKind, readonly { label: string; field: DraftField; step: number }[]> = {
+export const KIND_FIELDS: Record<
+  SetKind,
+  readonly { label: string; field: DraftField; step: number }[]
+> = {
   weight: [
     { label: "Reps", field: "reps", step: REP_STEP },
     { label: "Weight (kg)", field: "kilograms", step: KILOGRAM_STEP },
@@ -54,13 +63,21 @@ const draftFieldsOf = (set: ExerciseSet): Partial<Draft> => {
   }
 };
 
-export const seedDraft = (exerciseName: string, lastSetToday?: ExerciseSet, firstSetLastTime?: ExerciseSet): Draft => {
+export const seedDraft = (
+  exerciseName: string,
+  lastSetToday?: ExerciseSet,
+  firstSetLastTime?: ExerciseSet,
+): Draft => {
   const seed = lastSetToday ?? firstSetLastTime;
   const kind = catalogEntryOf(BUILT_IN_CATALOG, exerciseName)?.kind;
   return { ...DEFAULT_DRAFT, ...(kind && { kind }), ...(seed && draftFieldsOf(seed)) };
 };
 
-export const withField = (draft: Draft, field: DraftField, value: number | null): Draft => {
+export const withField = (
+  draft: Draft,
+  field: DraftField,
+  value: number | null,
+): Draft => {
   const next = { ...draft };
   next[field] = value;
   return next;
@@ -73,7 +90,9 @@ export const setFromDraft = (draft: Draft): ExerciseSet | undefined => {
     case "body":
       return bodySet(Math.round(draft.reps ?? 0));
     case "time":
-      return timedSet(joinMinutes(Math.round(draft.minutes ?? 0), Math.round(draft.seconds ?? 0)));
+      return timedSet(
+        joinMinutes(Math.round(draft.minutes ?? 0), Math.round(draft.seconds ?? 0)),
+      );
   }
 };
 

@@ -13,8 +13,13 @@ const MIN_SCORE_PER_LETTER = 2;
 const LENGTH_PENALTY = 0.01;
 const WORD_SEPARATORS = " -(";
 
-export const mergeCatalog = (catalog: ExerciseCatalog, recentNames: readonly string[]): SearchEntry[] => {
-  const byKey = new Map<string, SearchEntry>(catalog.entries.map(entry => [exerciseKey(entry.name), entry]));
+export const mergeCatalog = (
+  catalog: ExerciseCatalog,
+  recentNames: readonly string[],
+): SearchEntry[] => {
+  const byKey = new Map<string, SearchEntry>(
+    catalog.entries.map(entry => [exerciseKey(entry.name), entry]),
+  );
   recentNames.forEach((name, recentRank) => {
     const key = exerciseKey(name);
     const known = byKey.get(key);
@@ -26,12 +31,17 @@ export const mergeCatalog = (catalog: ExerciseCatalog, recentNames: readonly str
   return [...byKey.values()];
 };
 
-const searchText = (text: string): string => text.trim().toLowerCase().replace(/\s+/g, " ");
+const searchText = (text: string): string =>
+  text.trim().toLowerCase().replace(/\s+/g, " ");
 
 const isWordStart = (target: string, index: number): boolean =>
   index === 0 || WORD_SEPARATORS.includes(target[index - 1] ?? "");
 
-const scoreFrom = (token: string, target: string, start: number): number | undefined => {
+const scoreFrom = (
+  token: string,
+  target: string,
+  start: number,
+): number | undefined => {
   let score = 0;
   let from = start;
   let previous = -2;
@@ -41,7 +51,8 @@ const scoreFrom = (token: string, target: string, start: number): number | undef
       return undefined;
     }
     score +=
-      (index === previous + 1 ? CONSECUTIVE_SCORE : LETTER_SCORE) + (isWordStart(target, index) ? WORD_START_BONUS : 0);
+      (index === previous + 1 ? CONSECUTIVE_SCORE : LETTER_SCORE) +
+      (isWordStart(target, index) ? WORD_START_BONUS : 0);
     from = index + 1;
     previous = index;
   }
@@ -49,8 +60,13 @@ const scoreFrom = (token: string, target: string, start: number): number | undef
 };
 
 const scoreToken = (token: string, target: string): number | undefined => {
-  const starts = [...target].flatMap((letter, index) => (letter === token[0] ? [index] : []));
-  const best = Math.max(-1, ...starts.map(start => scoreFrom(token, target, start) ?? -1));
+  const starts = [...target].flatMap((letter, index) =>
+    letter === token[0] ? [index] : [],
+  );
+  const best = Math.max(
+    -1,
+    ...starts.map(start => scoreFrom(token, target, start) ?? -1),
+  );
   return best >= token.length * MIN_SCORE_PER_LETTER ? best : undefined;
 };
 
@@ -62,10 +78,14 @@ const fuzzyScore = (query: string, name: string): number | undefined => {
   if (scores.some(score => score === undefined)) {
     return undefined;
   }
-  return scores.reduce<number>((total, score) => total + (score ?? 0), 0) - target.length * LENGTH_PENALTY;
+  return (
+    scores.reduce<number>((total, score) => total + (score ?? 0), 0) -
+    target.length * LENGTH_PENALTY
+  );
 };
 
-const isRecent = (entry: SearchEntry): entry is SearchEntry & { recentRank: number } => entry.recentRank !== undefined;
+const isRecent = (entry: SearchEntry): entry is SearchEntry & { recentRank: number } =>
+  entry.recentRank !== undefined;
 
 export const searchCatalog = (
   catalog: readonly SearchEntry[],
@@ -75,13 +95,17 @@ export const searchCatalog = (
   const excluded = new Set(excludedNames.map(exerciseKey));
   const pool = catalog.filter(entry => !excluded.has(exerciseKey(entry.name)));
   if (!searchText(query)) {
-    const recent = pool.filter(isRecent).toSorted((a, b) => a.recentRank - b.recentRank);
+    const recent = pool
+      .filter(isRecent)
+      .toSorted((a, b) => a.recentRank - b.recentRank);
     return (recent.length ? recent : pool).slice(0, RECENT_LIMIT);
   }
   return pool
     .flatMap(entry => {
       const score = fuzzyScore(query, entry.name);
-      return score === undefined ? [] : [{ entry, score: score + (isRecent(entry) ? RECENT_BONUS : 0) }];
+      return score === undefined
+        ? []
+        : [{ entry, score: score + (isRecent(entry) ? RECENT_BONUS : 0) }];
     })
     .toSorted((a, b) => b.score - a.score)
     .slice(0, MAX_RESULTS)
@@ -92,4 +116,5 @@ export const isKnownName = (names: readonly string[], name: string): boolean =>
   names.some(known => exerciseKey(known) === exerciseKey(name));
 
 export const resolveName = (catalog: readonly SearchEntry[], typed: string): string =>
-  catalog.find(entry => exerciseKey(entry.name) === exerciseKey(typed))?.name ?? typed.trim();
+  catalog.find(entry => exerciseKey(entry.name) === exerciseKey(typed))?.name ??
+  typed.trim();

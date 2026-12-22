@@ -6,13 +6,18 @@ const HOURS = /(\d+)\s*h/i;
 const MINUTES = /(\d+)\s*m(?!o)/i;
 const SECONDS = /(\d+)\s*s/i;
 
-const partOf = (text: string, pattern: RegExp): number => Number(text.match(pattern)?.[1] ?? 0);
+const partOf = (text: string, pattern: RegExp): number =>
+  Number(text.match(pattern)?.[1] ?? 0);
 
 const secondsOfText = (text: string): number => {
   if (PLAIN_MINUTES.test(text)) {
     return Number(text) * SECONDS_PER_MINUTE;
   }
-  return partOf(text, HOURS) * SECONDS_PER_HOUR + partOf(text, MINUTES) * SECONDS_PER_MINUTE + partOf(text, SECONDS);
+  return (
+    partOf(text, HOURS) * SECONDS_PER_HOUR +
+    partOf(text, MINUTES) * SECONDS_PER_MINUTE +
+    partOf(text, SECONDS)
+  );
 };
 
 export class Duration {
@@ -26,7 +31,10 @@ export class Duration {
     if (value == null || value === "") {
       return undefined;
     }
-    const seconds = typeof value === "number" ? value * SECONDS_PER_MINUTE : secondsOfText(String(value).trim());
+    const seconds =
+      typeof value === "number"
+        ? value * SECONDS_PER_MINUTE
+        : secondsOfText(String(value).trim());
     return seconds > 0 ? new Duration(seconds) : undefined;
   }
 

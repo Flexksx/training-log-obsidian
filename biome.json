@@ -1,13 +1,15 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "formatter": { "indentStyle": "space", "lineWidth": 120 },
+  "formatter": { "indentStyle": "space", "lineWidth": 88 },
   "javascript": { "formatter": { "arrowParentheses": "asNeeded" } },
   "html": { "experimentalFullSupportEnabled": true },
   "linter": {
     "rules": {
-      "complexity": { "useArrowFunction": "error" },
-      "style": { "useBlockStatements": "error" }
+      "preset": "recommended",
+      "complexity": { "noStaticOnlyClass": "warn", "useArrowFunction": "error" },
+      "style": { "noNestedTernary": "warn", "useBlockStatements": "error" },
+      "suspicious": { "noEmptyBlockStatements": "warn" }
     }
   },
   "assist": { "actions": { "source": { "organizeImports": "on" } } }

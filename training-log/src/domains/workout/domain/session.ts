@@ -43,7 +43,10 @@ export class Exercise {
     if (!this.sets[index]) {
       throw new UnknownSetError(this.name, index);
     }
-    return new Exercise({ name: this.name, sets: this.sets.filter((_, position) => position !== index) });
+    return new Exercise({
+      name: this.name,
+      sets: this.sets.filter((_, position) => position !== index),
+    });
   }
 }
 
@@ -69,7 +72,9 @@ export class Session {
   }
 
   addExercise(name: string): Session {
-    return this.exerciseNamed(name) ? this : new Session([...this.exercises, Exercise.of(name)]);
+    return this.exerciseNamed(name)
+      ? this
+      : new Session([...this.exercises, Exercise.of(name)]);
   }
 
   addSet(exerciseName: string, set: ExerciseSet): Session {
@@ -86,7 +91,10 @@ export class Session {
     return {
       exerciseNames: exercises.map(exercise => exercise.name),
       setCount: sets.length,
-      volumeKilograms: sets.reduce((total, set) => total + (set.kind === "weight" ? set.reps * set.kilograms : 0), 0),
+      volumeKilograms: sets.reduce(
+        (total, set) => total + (set.kind === "weight" ? set.reps * set.kilograms : 0),
+        0,
+      ),
     };
   }
 
@@ -99,6 +107,10 @@ export class Session {
   }
 
   private replace(changed: Exercise): Session {
-    return new Session(this.exercises.map(exercise => (exercise.name === changed.name ? changed : exercise)));
+    return new Session(
+      this.exercises.map(exercise =>
+        exercise.name === changed.name ? changed : exercise,
+      ),
+    );
   }
 }

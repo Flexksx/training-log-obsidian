@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CAPOEIRA, GYM } from "../../../src/domains/activity/activities.ts";
-import { buildActivityDays, countActivities, weekStreaks } from "../../../src/domains/activity/consistency.ts";
+import {
+  buildActivityDays,
+  countActivities,
+  weekStreaks,
+} from "../../../src/domains/activity/consistency.ts";
 import { Duration } from "../../../src/domains/activity/duration.ts";
 import { weeklyEnergy } from "../../../src/domains/activity/energy.ts";
 import { weekStart } from "../../../src/domains/activity/iso-date.ts";
@@ -30,8 +34,17 @@ test("visits up to today group by day, and later visits are left out", () => {
 });
 
 test("week streak counts full weeks at target and the current week once it hits", () => {
-  const visit = (date: string) => Visit.of({ date, activity: GYM, notePath: `${date}.md` });
-  const dates = ["2026-10-05", "2026-10-07", "2026-10-09", "2026-10-12", "2026-10-14", "2026-10-16", "2026-10-19"];
+  const visit = (date: string) =>
+    Visit.of({ date, activity: GYM, notePath: `${date}.md` });
+  const dates = [
+    "2026-10-05",
+    "2026-10-07",
+    "2026-10-09",
+    "2026-10-12",
+    "2026-10-14",
+    "2026-10-16",
+    "2026-10-19",
+  ];
   const days = buildActivityDays(dates.map(visit), TODAY);
   assert.equal(weekStart(TODAY), "2026-10-19");
   assert.equal(countActivities(days, "2026-10-19", TODAY), 1);

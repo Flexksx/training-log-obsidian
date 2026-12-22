@@ -16,7 +16,12 @@ const plannedOn = (date: string, fields: FieldType[] = FIELDS): PlannedVisit => 
   fields,
 });
 
-const attended = (date: string, notePath: string, duration = "1h 30m", kcal = 400): Visit =>
+const attended = (
+  date: string,
+  notePath: string,
+  duration = "1h 30m",
+  kcal = 400,
+): Visit =>
   Visit.of({
     date,
     activity: CAPOEIRA,
@@ -27,9 +32,13 @@ const attended = (date: string, notePath: string, duration = "1h 30m", kcal = 40
 
 test("each planned day is attended, skipped, due or upcoming", () => {
   const visits: Visit[] = [attended("2026-10-19", "attended.md")];
-  const skips: Skip[] = [{ date: "2026-10-21", activity: CAPOEIRA, notePath: "skipped.md" }];
+  const skips: Skip[] = [
+    { date: "2026-10-21", activity: CAPOEIRA, notePath: "skipped.md" },
+  ];
   const rows = planRows(
-    ["2026-10-19", "2026-10-21", "2026-10-22", "2026-10-23"].map(date => plannedOn(date)),
+    ["2026-10-19", "2026-10-21", "2026-10-22", "2026-10-23"].map(date =>
+      plannedOn(date),
+    ),
     visits,
     skips,
     TODAY,
@@ -48,7 +57,16 @@ test("each planned day is attended, skipped, due or upcoming", () => {
 test("a row records only the properties its schedule declares", () => {
   const visits: Visit[] = [attended("2026-10-19", "attended.md")];
 
-  assert.equal(planRows([plannedOn("2026-10-19")], visits, [], TODAY)[0]?.recorded, "1h 30m · 400 kcal");
-  assert.equal(planRows([plannedOn("2026-10-19", ["duration"])], visits, [], TODAY)[0]?.recorded, "1h 30m");
-  assert.equal(planRows([plannedOn("2026-10-19", [])], visits, [], TODAY)[0]?.recorded, "");
+  assert.equal(
+    planRows([plannedOn("2026-10-19")], visits, [], TODAY)[0]?.recorded,
+    "1h 30m · 400 kcal",
+  );
+  assert.equal(
+    planRows([plannedOn("2026-10-19", ["duration"])], visits, [], TODAY)[0]?.recorded,
+    "1h 30m",
+  );
+  assert.equal(
+    planRows([plannedOn("2026-10-19", [])], visits, [], TODAY)[0]?.recorded,
+    "",
+  );
 });

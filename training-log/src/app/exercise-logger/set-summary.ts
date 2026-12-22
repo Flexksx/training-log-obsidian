@@ -15,5 +15,7 @@ const bestOfKind = (sets: readonly ExerciseSet[], last: ExerciseSet): string => 
 
 export const summarizeSets = (sets: readonly ExerciseSet[]): string => {
   const last = sets.at(-1);
-  return last ? `${pluralize(sets.length, "set")} · ${bestOfKind(sets, last)}` : "No sets yet";
+  return last
+    ? `${pluralize(sets.length, "set")} · ${bestOfKind(sets, last)}`
+    : "No sets yet";
 };

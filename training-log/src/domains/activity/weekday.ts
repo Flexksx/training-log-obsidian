@@ -6,7 +6,9 @@ export type WeekdayName = (typeof WEEKDAY_NAMES)[number];
 const WEEKDAY_LENGTH = 3;
 
 export class Weekday {
-  static readonly ALL: readonly Weekday[] = WEEKDAY_NAMES.map((name, index) => new Weekday(index, name));
+  static readonly ALL: readonly Weekday[] = WEEKDAY_NAMES.map(
+    (name, index) => new Weekday(index, name),
+  );
 
   readonly index: number;
   readonly name: WeekdayName;

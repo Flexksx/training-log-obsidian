@@ -78,7 +78,9 @@ class TrainingLogSettingTab extends PluginSettingTab {
 
   override display(): void {
     this.containerEl.empty();
-    const setting = new Setting(this.containerEl).setName("Activity folder").setDesc(ACTIVITY_FOLDER_DESCRIPTION);
+    const setting = new Setting(this.containerEl)
+      .setName("Activity folder")
+      .setDesc(ACTIVITY_FOLDER_DESCRIPTION);
     this.#renderActivityFolder(setting);
   }
 
@@ -114,20 +116,37 @@ export default class WorkoutTrackerPlugin extends Plugin {
     const settings = new TrainingLogSettings(await this.loadData());
     this.addSettingTab(new TrainingLogSettingTab(this, settings));
     this.registerView(DASHBOARD_VIEW_TYPE, leaf => new DashboardView(leaf, settings));
-    this.addRibbonIcon(DASHBOARD_ICON, OPEN_DASHBOARD_LABEL, () => void this.#openDashboard());
-    this.registerMarkdownCodeBlockProcessor(WORKOUT_LOGGER_BLOCK, (_source, element, context) => {
-      const file = this.app.vault.getAbstractFileByPath(context.sourcePath);
-      if (!(file instanceof TFile)) {
-        mountView(ErrorMessage, { message: `Exercise logger: cannot find ${context.sourcePath}` }, element, context);
-        return;
-      }
-      mountView(
-        ExerciseLogger,
-        { app: this.app, file, ui: this.#exerciseLoggerStateFor(file.path), settings },
-        element,
-        context,
-      );
-    });
+    this.addRibbonIcon(
+      DASHBOARD_ICON,
+      OPEN_DASHBOARD_LABEL,
+      () => void this.#openDashboard(),
+    );
+    this.registerMarkdownCodeBlockProcessor(
+      WORKOUT_LOGGER_BLOCK,
+      (_source, element, context) => {
+        const file = this.app.vault.getAbstractFileByPath(context.sourcePath);
+        if (!(file instanceof TFile)) {
+          mountView(
+            ErrorMessage,
+            { message: `Exercise logger: cannot find ${context.sourcePath}` },
+            element,
+            context,
+          );
+          return;
+        }
+        mountView(
+          ExerciseLogger,
+          {
+            app: this.app,
+            file,
+            ui: this.#exerciseLoggerStateFor(file.path),
+            settings,
+          },
+          element,
+          context,
+        );
+      },
+    );
   }
 
   async #openDashboard(): Promise<void> {
@@ -136,11 +155,14 @@ export default class WorkoutTrackerPlugin extends Plugin {
     if (openDashboard) {
       return workspace.revealLeaf(openDashboard);
     }
-    return workspace.getLeaf("tab").setViewState({ type: DASHBOARD_VIEW_TYPE, active: true });
+    return workspace
+      .getLeaf("tab")
+      .setViewState({ type: DASHBOARD_VIEW_TYPE, active: true });
   }
 
   #exerciseLoggerStateFor(notePath: string): ExerciseLoggerState {
-    const state = this.#exerciseLoggerStatesByNotePath.get(notePath) ?? new ExerciseLoggerState();
+    const state =
+      this.#exerciseLoggerStatesByNotePath.get(notePath) ?? new ExerciseLoggerState();
     this.#exerciseLoggerStatesByNotePath.set(notePath, state);
     return state;
   }

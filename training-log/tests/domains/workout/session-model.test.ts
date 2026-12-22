@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseSession } from "../../../src/domains/workout/adapter/markdown-session.ts";
 import type { ExerciseSet } from "../../../src/domains/workout/domain/exercise-set.ts";
-import { bodySet, weightSet } from "../../../src/domains/workout/domain/exercise-set.ts";
+import {
+  bodySet,
+  weightSet,
+} from "../../../src/domains/workout/domain/exercise-set.ts";
 import {
   Exercise,
   Session,
@@ -29,12 +32,19 @@ test("adding a set returns a new session and leaves the old one alone", () => {
   const after = before.addSet("Squat", weight(3, 110));
 
   assert.equal(before.exerciseNamed("Squat")?.sets.length, 2);
-  assert.deepEqual(after.exerciseNamed("Squat")?.lastSet(), { kind: "weight", reps: 3, kilograms: 110 });
+  assert.deepEqual(after.exerciseNamed("Squat")?.lastSet(), {
+    kind: "weight",
+    reps: 3,
+    kilograms: 110,
+  });
   assert.notEqual(after, before);
 });
 
 test("a session refuses a set on an exercise it does not have", () => {
-  assert.throws(() => Session.of([squat()]).addSet("Bench", body(5)), UnknownExerciseError);
+  assert.throws(
+    () => Session.of([squat()]).addSet("Bench", body(5)),
+    UnknownExerciseError,
+  );
 });
 
 test("removing a set keeps the order and refuses a missing index", () => {

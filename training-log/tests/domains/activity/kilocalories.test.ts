@@ -12,5 +12,12 @@ test("kilocalories read numbers and strings and reject the rest", () => {
 
 test("kilocalories format with thousands and total without gaps", () => {
   assert.equal(Kilocalories.parse(1200)?.format(), "1,200 kcal");
-  assert.equal(Kilocalories.total([Kilocalories.parse(200), undefined, Kilocalories.parse(350)]).format(), "550 kcal");
+  assert.equal(
+    Kilocalories.total([
+      Kilocalories.parse(200),
+      undefined,
+      Kilocalories.parse(350),
+    ]).format(),
+    "550 kcal",
+  );
 });

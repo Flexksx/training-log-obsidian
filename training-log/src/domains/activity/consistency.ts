@@ -6,7 +6,10 @@ export type ActivityDays = ReadonlyMap<IsoDate, ReadonlySet<ActivityKey>>;
 
 export const WEEKLY_TARGET = 3;
 
-export const buildActivityDays = (visits: readonly Visit[], today: IsoDate): ActivityDays => {
+export const buildActivityDays = (
+  visits: readonly Visit[],
+  today: IsoDate,
+): ActivityDays => {
   const days = new Map<IsoDate, Set<ActivityKey>>();
   for (const visit of visits.filter(candidate => candidate.date <= today)) {
     days.set(visit.date, (days.get(visit.date) ?? new Set()).add(visit.activity.key));
@@ -14,7 +17,11 @@ export const buildActivityDays = (visits: readonly Visit[], today: IsoDate): Act
   return days;
 };
 
-export const countActivities = (days: ActivityDays, from: IsoDate, to: IsoDate): number => {
+export const countActivities = (
+  days: ActivityDays,
+  from: IsoDate,
+  to: IsoDate,
+): number => {
   let count = 0;
   for (let date = from; date <= to; date = addDays(date, 1)) {
     count += days.get(date)?.size ?? 0;
@@ -22,14 +29,26 @@ export const countActivities = (days: ActivityDays, from: IsoDate, to: IsoDate):
   return count;
 };
 
-export const countByActivity = (days: ActivityDays, from: IsoDate, to: IsoDate): Record<ActivityKey, number> => {
-  const inRange = [...days].filter(([date]) => date >= from && date <= to).map(([, day]) => day);
+export const countByActivity = (
+  days: ActivityDays,
+  from: IsoDate,
+  to: IsoDate,
+): Record<ActivityKey, number> => {
+  const inRange = [...days]
+    .filter(([date]) => date >= from && date <= to)
+    .map(([, day]) => day);
   return Object.fromEntries(
-    ACTIVITIES.map(activity => [activity.key, inRange.filter(day => day.has(activity.key)).length]),
+    ACTIVITIES.map(activity => [
+      activity.key,
+      inRange.filter(day => day.has(activity.key)).length,
+    ]),
   ) as Record<ActivityKey, number>;
 };
 
-export const weekStreaks = (days: ActivityDays, today: IsoDate): { current: number; best: number } => {
+export const weekStreaks = (
+  days: ActivityDays,
+  today: IsoDate,
+): { current: number; best: number } => {
   const thisWeek = weekStart(today);
   const first = [...days.keys()].sort()[0];
   if (!first) {
@@ -63,5 +82,7 @@ export const lastActivity = (
     .filter(day => day <= today && days.get(day)?.size)
     .sort()
     .at(-1);
-  return date === undefined ? undefined : { date, activities: [...(days.get(date) ?? [])] };
+  return date === undefined
+    ? undefined
+    : { date, activities: [...(days.get(date) ?? [])] };
 };

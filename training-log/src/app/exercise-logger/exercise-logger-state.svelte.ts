@@ -1,4 +1,9 @@
-import { initialLoggerState, type LoggerAction, type LoggerState, updateLoggerState } from "./logger-state.ts";
+import {
+  initialLoggerState,
+  type LoggerAction,
+  type LoggerState,
+  updateLoggerState,
+} from "./logger-state.ts";
 
 export class ExerciseLoggerState {
   #value = $state.raw<LoggerState>(initialLoggerState());

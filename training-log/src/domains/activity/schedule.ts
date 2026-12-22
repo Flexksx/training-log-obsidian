@@ -15,14 +15,16 @@ export type PlannedVisit = {
 
 const SEPARATORS = /[\s,]+/;
 
-const tokensOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : String(value ?? "").split(SEPARATORS));
+const tokensOf = (value: unknown): unknown[] =>
+  Array.isArray(value) ? value : String(value ?? "").split(SEPARATORS);
 
 const normalize = (token: unknown): string =>
   String(token ?? "")
     .trim()
     .toLowerCase();
 
-const tokens = (value: unknown): string[] => tokensOf(value).map(normalize).filter(Boolean);
+const tokens = (value: unknown): string[] =>
+  tokensOf(value).map(normalize).filter(Boolean);
 
 export const parseWeekdays = (value: unknown): Weekday[] => {
   const weekdays = new Set(tokens(value).map(token => Weekday.parse(token)));
@@ -39,13 +41,21 @@ export class ScheduleEntry {
   readonly weekdays: readonly Weekday[];
   readonly fields: readonly FieldType[];
 
-  private constructor(activity: Activity, weekdays: readonly Weekday[], fields: readonly FieldType[]) {
+  private constructor(
+    activity: Activity,
+    weekdays: readonly Weekday[],
+    fields: readonly FieldType[],
+  ) {
     this.activity = activity;
     this.weekdays = weekdays;
     this.fields = fields;
   }
 
-  static of(activity: Activity, weekdays: readonly Weekday[], fields: readonly FieldType[]): ScheduleEntry | undefined {
+  static of(
+    activity: Activity,
+    weekdays: readonly Weekday[],
+    fields: readonly FieldType[],
+  ): ScheduleEntry | undefined {
     return weekdays.length ? new ScheduleEntry(activity, weekdays, fields) : undefined;
   }
 
@@ -73,11 +83,17 @@ export class Schedule {
         if (!entry.occursOn(date)) {
           continue;
         }
-        visits.set(`${date}:${entry.activity.key}`, { date, activity: entry.activity, fields: entry.fields });
+        visits.set(`${date}:${entry.activity.key}`, {
+          date,
+          activity: entry.activity,
+          fields: entry.fields,
+        });
       }
     }
     return [...visits.values()].sort(
-      (left, right) => left.date.localeCompare(right.date) || left.activity.key.localeCompare(right.activity.key),
+      (left, right) =>
+        left.date.localeCompare(right.date) ||
+        left.activity.key.localeCompare(right.activity.key),
     );
   }
 }

@@ -1,13 +1,31 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Activity, CAPOEIRA, GYM } from "../../../src/domains/activity/activities.ts";
-import { parseFields, parseWeekdays, Schedule, ScheduleEntry } from "../../../src/domains/activity/schedule.ts";
+import {
+  type Activity,
+  CAPOEIRA,
+  GYM,
+} from "../../../src/domains/activity/activities.ts";
+import {
+  parseFields,
+  parseWeekdays,
+  Schedule,
+  ScheduleEntry,
+} from "../../../src/domains/activity/schedule.ts";
 import { Weekday } from "../../../src/domains/activity/weekday.ts";
 
-const named = (weekdays: ReturnType<typeof parseWeekdays>) => weekdays.map(weekday => weekday.name);
+const named = (weekdays: ReturnType<typeof parseWeekdays>) =>
+  weekdays.map(weekday => weekday.name);
 
-const entryOf = (activity: Activity, weekdays: string, fields: string): ScheduleEntry => {
-  const entry = ScheduleEntry.of(activity, parseWeekdays(weekdays), parseFields(fields));
+const entryOf = (
+  activity: Activity,
+  weekdays: string,
+  fields: string,
+): ScheduleEntry => {
+  const entry = ScheduleEntry.of(
+    activity,
+    parseWeekdays(weekdays),
+    parseFields(fields),
+  );
   assert.ok(entry);
   return entry;
 };
@@ -28,10 +46,10 @@ test("fields keep only the properties the plugin records", () => {
 });
 
 test("planned visits follow the weekdays inside the range", () => {
-  const planned = Schedule.of([entryOf(CAPOEIRA, "mon, wed, fri", "duration"), entryOf(GYM, "tue", "")]).plannedVisits(
-    "2026-10-19",
-    "2026-10-25",
-  );
+  const planned = Schedule.of([
+    entryOf(CAPOEIRA, "mon, wed, fri", "duration"),
+    entryOf(GYM, "tue", ""),
+  ]).plannedVisits("2026-10-19", "2026-10-25");
 
   assert.deepEqual(
     planned.map(visit => [visit.date, visit.activity.key]),
@@ -46,10 +64,10 @@ test("planned visits follow the weekdays inside the range", () => {
 });
 
 test("two activities on one day are both planned, and the range trims the week", () => {
-  const planned = Schedule.of([entryOf(CAPOEIRA, "wed", ""), entryOf(GYM, "wed", "duration, kcal")]).plannedVisits(
-    "2026-10-20",
-    "2026-10-22",
-  );
+  const planned = Schedule.of([
+    entryOf(CAPOEIRA, "wed", ""),
+    entryOf(GYM, "wed", "duration, kcal"),
+  ]).plannedVisits("2026-10-20", "2026-10-22");
 
   assert.deepEqual(
     planned.map(visit => visit.activity.key),

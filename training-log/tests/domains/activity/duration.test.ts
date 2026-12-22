@@ -15,6 +15,9 @@ test("durations format as hours and minutes and total without gaps", () => {
   assert.equal(Duration.parse("1h 30m")?.format(), "1h 30m");
   assert.equal(Duration.parse(45)?.format(), "45m");
   assert.equal(Duration.total([Duration.parse(30), undefined]).format(), "30m");
-  assert.equal(Duration.total([Duration.parse("1h"), Duration.parse(30)]).format(), "1h 30m");
+  assert.equal(
+    Duration.total([Duration.parse("1h"), Duration.parse(30)]).format(),
+    "1h 30m",
+  );
   assert.equal(Duration.total([]).seconds, 0);
 });

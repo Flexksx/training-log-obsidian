@@ -22,7 +22,10 @@ export const initialLoggerState = (): LoggerState => ({
   drafts: {},
 });
 
-export const updateLoggerState = (state: LoggerState, action: LoggerAction): LoggerState => {
+export const updateLoggerState = (
+  state: LoggerState,
+  action: LoggerAction,
+): LoggerState => {
   switch (action.type) {
     case "select":
       return { ...state, activeExercise: action.name };
@@ -33,7 +36,10 @@ export const updateLoggerState = (state: LoggerState, action: LoggerAction): Log
     case "changeQuery":
       return { ...state, query: action.query };
     case "saveDraft":
-      return { ...state, drafts: { ...state.drafts, [action.name]: { ...action.draft } } };
+      return {
+        ...state,
+        drafts: { ...state.drafts, [action.name]: { ...action.draft } },
+      };
     case "exerciseAdded":
       return { ...state, activeExercise: action.name, isAdding: false, query: "" };
   }

@@ -33,12 +33,17 @@ export const addDays = (date: IsoDate, days: number): IsoDate => {
 };
 
 export const daysBetween = (from: IsoDate, to: IsoDate): number =>
-  Math.round((fromIsoDate(to).getTime() - fromIsoDate(from).getTime()) / DAY_MILLISECONDS);
+  Math.round(
+    (fromIsoDate(to).getTime() - fromIsoDate(from).getTime()) / DAY_MILLISECONDS,
+  );
 
-export const weekdayIndex = (date: IsoDate): number => (fromIsoDate(date).getDay() + DAYS_PER_WEEK - 1) % DAYS_PER_WEEK;
+export const weekdayIndex = (date: IsoDate): number =>
+  (fromIsoDate(date).getDay() + DAYS_PER_WEEK - 1) % DAYS_PER_WEEK;
 
 export const weekStart = (date: IsoDate): IsoDate => addDays(date, -weekdayIndex(date));
 
-export const addWeeks = (date: IsoDate, weeks: number): IsoDate => addDays(date, weeks * DAYS_PER_WEEK);
+export const addWeeks = (date: IsoDate, weeks: number): IsoDate =>
+  addDays(date, weeks * DAYS_PER_WEEK);
 
-export const weekEnd = (date: IsoDate): IsoDate => addDays(weekStart(date), DAYS_PER_WEEK - 1);
+export const weekEnd = (date: IsoDate): IsoDate =>
+  addDays(weekStart(date), DAYS_PER_WEEK - 1);

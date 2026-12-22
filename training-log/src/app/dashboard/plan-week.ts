@@ -19,7 +19,12 @@ const keyOf = (date: IsoDate, activityKey: string): string => `${date}:${activit
 const recordedOf = (visit: Visit | undefined, fields: readonly FieldType[]): string =>
   visit?.recordedText(fields) ?? "";
 
-const stateOf = (visit: Visit | undefined, skip: Skip | undefined, date: IsoDate, today: IsoDate): PlanState => {
+const stateOf = (
+  visit: Visit | undefined,
+  skip: Skip | undefined,
+  date: IsoDate,
+  today: IsoDate,
+): PlanState => {
   if (visit) {
     return "done";
   }
@@ -35,8 +40,12 @@ export const planRows = (
   skips: readonly Skip[],
   today: IsoDate,
 ): PlanRow[] => {
-  const visitsByDay = new Map(visits.map(visit => [keyOf(visit.date, visit.activity.key), visit]));
-  const skipsByDay = new Map(skips.map(skip => [keyOf(skip.date, skip.activity.key), skip]));
+  const visitsByDay = new Map(
+    visits.map(visit => [keyOf(visit.date, visit.activity.key), visit]),
+  );
+  const skipsByDay = new Map(
+    skips.map(skip => [keyOf(skip.date, skip.activity.key), skip]),
+  );
   return planned.map(entry => {
     const key = keyOf(entry.date, entry.activity.key);
     const visit = visitsByDay.get(key);

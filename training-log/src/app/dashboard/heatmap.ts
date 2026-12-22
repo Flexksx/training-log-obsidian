@@ -18,9 +18,12 @@ const MONTH_LABEL_MIN_WEEKS = [1, 2];
 
 const monthOf = (date: IsoDate): number => fromIsoDate(date).getMonth();
 
-const firstWeekOf = (today: IsoDate, weekCount: number): IsoDate => addWeeks(weekStart(today), -(weekCount - 1));
+const firstWeekOf = (today: IsoDate, weekCount: number): IsoDate =>
+  addWeeks(weekStart(today), -(weekCount - 1));
 
-export const cellVariant = (activities: ReadonlySet<ActivityKey> | undefined): SwatchVariant => {
+export const cellVariant = (
+  activities: ReadonlySet<ActivityKey> | undefined,
+): SwatchVariant => {
   const done = [...(activities ?? [])];
   if (done.length > 1) {
     return "mixed";
@@ -40,15 +43,19 @@ export const monthLabels = (today: IsoDate, weekCount: number): string[] => {
     const date = addWeeks(firstWeek, week);
     const startsMonth =
       week === 0
-        ? MONTH_LABEL_MIN_WEEKS.every(weeks => monthOf(addWeeks(date, weeks)) === monthOf(date))
+        ? MONTH_LABEL_MIN_WEEKS.every(
+            weeks => monthOf(addWeeks(date, weeks)) === monthOf(date),
+          )
         : monthOf(date) !== monthOf(addWeeks(date, -1));
-    return startsMonth && week < weekCount - 1 ? formatDate(date, { month: "short" }) : "";
+    return startsMonth && week < weekCount - 1
+      ? formatDate(date, { month: "short" })
+      : "";
   });
 };
 
 export const heatmapDates = (today: IsoDate, weekCount: number): IsoDate[] => {
   const firstWeek = firstWeekOf(today, weekCount);
-  return Array.from({ length: weekCount * DAYS_PER_WEEK }, (_, index) => addDays(firstWeek, index)).filter(
-    date => date <= today,
-  );
+  return Array.from({ length: weekCount * DAYS_PER_WEEK }, (_, index) =>
+    addDays(firstWeek, index),
+  ).filter(date => date <= today);
 };

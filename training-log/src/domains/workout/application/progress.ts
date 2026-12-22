@@ -25,7 +25,14 @@ export type VolumeStatus = "none" | "under" | "in" | "over";
 
 export const WEEKLY_SET_RANGE = { minimum: 10, maximum: 20 } as const;
 export const VOLUME_DAYS = 7;
-export const MUSCLE_GROUPS_FOR_VOLUME: readonly MuscleGroup[] = ["Chest", "Back", "Shoulders", "Legs", "Arms", "Core"];
+export const MUSCLE_GROUPS_FOR_VOLUME: readonly MuscleGroup[] = [
+  "Chest",
+  "Back",
+  "Shoulders",
+  "Legs",
+  "Arms",
+  "Core",
+];
 const NOT_MUSCLE: ReadonlySet<MuscleGroup> = new Set(["Mobility", "Cardio"]);
 
 const EPLEY_REPS_DIVISOR = 30;
@@ -57,18 +64,31 @@ const comparableValue = (set: ExerciseSet): number => {
 };
 
 const topSetRank = (set: ExerciseSet): number =>
-  set.kind === "weight" ? set.kilograms * KILOGRAMS_WEIGHT_OVER_REPS + set.reps : comparableValue(set);
+  set.kind === "weight"
+    ? set.kilograms * KILOGRAMS_WEIGHT_OVER_REPS + set.reps
+    : comparableValue(set);
 
-const effortOf = (kind: SetKind, sets: readonly ExerciseSet[]): Pick<Effort, "value" | "topSet"> => {
+const effortOf = (
+  kind: SetKind,
+  sets: readonly ExerciseSet[],
+): Pick<Effort, "value" | "topSet"> => {
   const same = sets.filter(set => set.kind === kind);
-  return { value: Math.max(...same.map(comparableValue)), topSet: bestBy(same, topSetRank) };
+  return {
+    value: Math.max(...same.map(comparableValue)),
+    topSet: bestBy(same, topSetRank),
+  };
 };
 
 type Run = { date: string; notePath: string; sets: readonly ExerciseSet[] };
 
-export const exerciseProgress = (catalog: ExerciseCatalog, workouts: readonly Workout[]): ExerciseProgress[] => {
+export const exerciseProgress = (
+  catalog: ExerciseCatalog,
+  workouts: readonly Workout[],
+): ExerciseProgress[] => {
   const runsByKey = new Map<string, { name: string; runs: Run[] }>();
-  for (const { date, notePath, session } of workouts.toSorted((a, b) => a.date.localeCompare(b.date))) {
+  for (const { date, notePath, session } of workouts.toSorted((a, b) =>
+    a.date.localeCompare(b.date),
+  )) {
     for (const exercise of session.exercises.filter(exercise => exercise.hasSets)) {
       const key = exerciseKey(exercise.name);
       const entry = runsByKey.get(key) ?? { name: exercise.name, runs: [] };
@@ -94,7 +114,9 @@ export const exerciseProgress = (catalog: ExerciseCatalog, workouts: readonly Wo
         efforts,
         last,
         best: Math.max(...efforts.map(effort => effort.value)),
-        change: previous?.value ? (last.value - previous.value) / previous.value : undefined,
+        change: previous?.value
+          ? (last.value - previous.value) / previous.value
+          : undefined,
       },
     ];
   });
@@ -117,9 +139,13 @@ export const setsPerMuscleGroup = (
   return counts;
 };
 
-export const volumeGroups = (counts: ReadonlyMap<MuscleGroup, number>): MuscleGroup[] => [
+export const volumeGroups = (
+  counts: ReadonlyMap<MuscleGroup, number>,
+): MuscleGroup[] => [
   ...MUSCLE_GROUPS_FOR_VOLUME,
-  ...[...counts.keys()].filter(group => !MUSCLE_GROUPS_FOR_VOLUME.includes(group) && !NOT_MUSCLE.has(group)),
+  ...[...counts.keys()].filter(
+    group => !MUSCLE_GROUPS_FOR_VOLUME.includes(group) && !NOT_MUSCLE.has(group),
+  ),
 ];
 
 export const volumeStatus = (sets: number): VolumeStatus => {
@@ -142,7 +168,9 @@ export const lastPerformance = (
     if (workout.date >= beforeDate) {
       continue;
     }
-    const exercise = workout.session.exercises.find(candidate => exerciseKey(candidate.name) === key);
+    const exercise = workout.session.exercises.find(
+      candidate => exerciseKey(candidate.name) === key,
+    );
     if (exercise?.sets.length) {
       return { date: workout.date, sets: exercise.sets };
     }
