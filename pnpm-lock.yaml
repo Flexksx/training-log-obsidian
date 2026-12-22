@@ -45,24 +45,18 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
 
-  training-log/extension:
+  training-log:
     dependencies:
-      activity:
-        specifier: workspace:*
-        version: link:../core/activity
-      design-system:
-        specifier: workspace:*
-        version: link:../design-system
       svelte:
         specifier: 'catalog:'
         version: 5.57.2(@typescript-eslint/types@8.72.0)
-      workout:
-        specifier: workspace:*
-        version: link:../core/workout
     devDependencies:
       '@biomejs/biome':
         specifier: 'catalog:'
         version: 2.5.15
+      '@types/node':
+        specifier: ^26.6.5
+        version: 26.6.5
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
@@ -87,54 +81,6 @@ importers:
       typescript-eslint:
         specifier: 'catalog:'
         version: 8.72.0(eslint@10.13.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
-
-  training-log/core/activity:
-    devDependencies:
-      '@biomejs/biome':
-        specifier: 'catalog:'
-        version: 2.5.15
-      '@types/node':
-        specifier: ^26.6.5
-        version: 26.6.5
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-
-  training-log/design-system:
-    devDependencies:
-      '@biomejs/biome':
-        specifier: 'catalog:'
-        version: 2.5.15
-      eslint:
-        specifier: 'catalog:'
-        version: 10.13.0(supports-color@7.2.0)
-      eslint-plugin-svelte:
-        specifier: 'catalog:'
-        version: 3.23.1(eslint@10.13.0(supports-color@7.2.0))(svelte@5.57.2(@typescript-eslint/types@8.72.0))
-      svelte:
-        specifier: 'catalog:'
-        version: 5.57.2(@typescript-eslint/types@8.72.0)
-      svelte-check:
-        specifier: 'catalog:'
-        version: 4.7.7(picomatch@4.0.7)(svelte@5.57.2(@typescript-eslint/types@8.72.0))(typescript@6.0.3)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      typescript-eslint:
-        specifier: 'catalog:'
-        version: 8.72.0(eslint@10.13.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
-
-  training-log/core/workout:
-    devDependencies:
-      '@biomejs/biome':
-        specifier: 'catalog:'
-        version: 2.5.15
-      '@types/node':
-        specifier: ^26.6.5
-        version: 26.6.5
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
 
 packages:
 

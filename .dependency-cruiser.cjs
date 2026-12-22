@@ -1,10 +1,10 @@
 const base = require('./config/dependency-cruiser.base.cjs');
 
-const EXTENSION = '^training-log/extension/';
-const LIBRARIES = '^training-log/(core/[^/]+|design-system)/';
-const CORE = '^training-log/core/';
-const WORKOUT_SOURCE = `${CORE}workout/src/`;
-const APP_SOURCE = `${EXTENSION}src/`;
+const SOURCE = '^training-log/src/';
+const WORKOUT_SOURCE = `${SOURCE}domains/workout/`;
+const LIBRARIES = '^training-log/src/(domains/activity|domains/workout|design-system)/';
+const CORE = `${SOURCE}domains/`;
+const APP_SOURCE = `${SOURCE}app/`;
 const PLUGIN_ENTRY = `${APP_SOURCE}main\\.ts$`;
 const VAULT_ADAPTERS = `${APP_SOURCE}(main|notes|dashboard/load-dashboard)\\.ts$`;
 const OBSIDIAN = '(^|node_modules/)obsidian(/|$)';
@@ -36,23 +36,23 @@ module.exports = {
     ...baseRules,
     {
       name: 'imports-resolve',
-      comment: 'A package an import needs must be in that unit package.json.',
+      comment: 'A package an import needs must be in the package.json.',
       severity: 'error',
       from: {},
       to: { couldNotResolve: true, pathNot: OBSIDIAN },
     },
     {
       name: 'libs-do-not-import-each-other',
-      comment: 'The app composes libs. A lib never depends on a sibling lib.',
+      comment: 'The app composes the domain and design-system modules. A module never depends on a sibling module.',
       severity: 'error',
       from: { path: LIBRARIES },
-      to: { path: LIBRARIES, pathNot: '^training-log/$1/' },
+      to: { path: LIBRARIES, pathNot: '^training-log/src/$1/' },
     },
     {
       name: 'libs-do-not-import-apps',
       severity: 'error',
       from: { path: LIBRARIES },
-      to: { path: EXTENSION },
+      to: { path: APP_SOURCE },
     },
     {
       name: 'workout-domain-does-not-import-outer-layers',
@@ -75,7 +75,7 @@ module.exports = {
     },
     {
       name: 'domain-libs-do-not-import-svelte',
-      comment: 'workout and activity are plain TypeScript. Only design-system uses Svelte.',
+      comment: 'activity and workout are plain TypeScript. Only design-system uses Svelte.',
       severity: 'error',
       from: { path: CORE },
       to: { path: SVELTE },

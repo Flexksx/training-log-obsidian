@@ -63,8 +63,8 @@ jobs:
         uses: actions/attest@v4
         with:
           subject-path: |
-            training-log/extension/dist/main.js
-            training-log/extension/dist/styles.css
+            training-log/dist/main.js
+            training-log/dist/styles.css
       - name: Push the version
         if: env.SKIP != 'true'
         run: git push origin HEAD:main
@@ -72,8 +72,8 @@ jobs:
         if: env.SKIP != 'true'
         run: >-
           gh release create "$VERSION" --target "$(git rev-parse HEAD)" --title "$VERSION" --generate-notes
-          training-log/extension/dist/main.js
-          training-log/extension/dist/manifest.json
-          training-log/extension/dist/styles.css
+          training-log/dist/main.js
+          training-log/dist/manifest.json
+          training-log/dist/styles.css
         env:
           GH_TOKEN: ${{ github.token }}

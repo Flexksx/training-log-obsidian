@@ -1,5 +1,0 @@
-lint:
-    pnpm run lint
-
-format:
-    pnpm run format

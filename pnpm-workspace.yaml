@@ -1,6 +1,5 @@
 packages:
-  - 'training-log/*'
-  - 'training-log/core/*'
+  - 'training-log'
 
 allowBuilds:
   esbuild: true
