@@ -9,9 +9,41 @@ import { Stepper } from "../../../design-system/Stepper.tsx";
 import { Text } from "../../../design-system/Text.tsx";
 import type { ExerciseLog, ExerciseSet } from "../../core/domain/workout.ts";
 import { describeSet } from "../../set-description.ts";
-import { type Draft, KIND_FIELDS, KIND_OPTIONS, withField } from "./draft.ts";
+import { type Draft, KIND_FIELDS, withField } from "./draft.ts";
 import type { ExercisePanel, SetRowActions } from "./exercise-panel.ts";
 import { summarizeSets } from "./set-summary.ts";
+
+const SET_KIND_OPTIONS = [
+  {
+    value: "weight",
+    label: "Weight",
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11" />
+      </svg>
+    ),
+  },
+  {
+    value: "bodyweight",
+    label: "Body weight",
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="5" r="2" />
+        <path d="m8 21 1-6-2-3 2-3h6l2 3-2 3 1 6M9 15h6" />
+      </svg>
+    ),
+  },
+  {
+    value: "timed",
+    label: "Time",
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="13" r="8" />
+        <path d="M12 9v4l2.5 1.5M9 2h6M12 2v3" />
+      </svg>
+    ),
+  },
+] as const;
 
 type SetFormProps = {
   draft: Readonly<Draft>;
@@ -24,7 +56,7 @@ const SetForm = ({ draft, changeDraft, actions }: SetFormProps) => {
   return (
     <>
       <SegmentedControl
-        options={KIND_OPTIONS}
+        options={SET_KIND_OPTIONS}
         selected={draft.kind}
         onSelect={kind => changeDraft({ ...draft, kind })}
       />
@@ -76,21 +108,28 @@ const SetRow = (props: SetRowProps) => {
         <ListRow variant="compact">
           <div className="exercise-card-set">
             <SetNumber number={props.number} />
-            <span className="exercise-card-description">
-              <Button
-                variant="link"
-                ariaLabel={`Edit set ${props.number}: ${describeSet(props.set)}`}
-                onClick={props.actions.edit}
-              >
-                {describeSet(props.set)}
-              </Button>
-            </span>
+            <span className="exercise-card-description">{describeSet(props.set)}</span>
+            <Button
+              variant="icon"
+              ariaLabel={`Edit set ${props.number}`}
+              onClick={props.actions.edit}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+              </svg>
+            </Button>
             <Button
               variant="icon"
               ariaLabel={`Remove set ${props.number}`}
               onClick={props.actions.remove}
             >
-              ×
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h18" />
+                <path d="M8 6V4h8v2" />
+                <path d="m19 6-1 14H6L5 6" />
+                <path d="M10 11v5M14 11v5" />
+              </svg>
             </Button>
           </div>
         </ListRow>

@@ -3,7 +3,6 @@ import { Button } from "../../../design-system/Button.tsx";
 import { Card } from "../../../design-system/Card.tsx";
 import { CardBody } from "../../../design-system/CardBody.tsx";
 import { CardHeader } from "../../../design-system/CardHeader.tsx";
-import { Chip } from "../../../design-system/Chip.tsx";
 import { SearchField } from "../../../design-system/SearchField.tsx";
 import { Text } from "../../../design-system/Text.tsx";
 import type { RankExerciseMatches } from "../../core/application/ports.ts";
@@ -59,23 +58,30 @@ const SearchBody = ({ view, catalog, takenKeys, rankMatches }: SearchBodyProps) 
         onChange={view.changeQuery}
         onKeyDown={addTopResult}
       />
-      <div className="add-exercise-chips">
+      <div className="add-exercise-options" role="listbox" aria-label="Exercises">
         {results.map(entry => (
-          <Chip
+          <button
             key={entry.key.name}
-            variant="default"
+            type="button"
+            className="add-exercise-option"
+            role="option"
             onClick={() => view.add(entry.key)}
           >
             <span>{entry.key.name}</span>
-            <Text variant="note">
+            <span className="add-exercise-option-note">
               {entry.recentRank === undefined ? entry.category : "recent"}
-            </Text>
-          </Chip>
+            </span>
+          </button>
         ))}
         {newKey ? (
-          <Chip variant="primary" onClick={() => view.add(newKey)}>
+          <button
+            type="button"
+            className="add-exercise-option"
+            role="option"
+            onClick={() => view.add(newKey)}
+          >
             + New: “{newKey.name}”
-          </Chip>
+          </button>
         ) : null}
         {!results.length && !newKey ? (
           <Text variant="muted">Type a name to search or add an exercise.</Text>
@@ -102,7 +108,7 @@ export const AddExercise = ({
       );
     case "first-exercise":
       return (
-        <Card variant="selected">
+        <Card variant="panel">
           <CardHeader>
             <Text variant="title">Start with your first exercise</Text>
           </CardHeader>
@@ -116,7 +122,7 @@ export const AddExercise = ({
       );
     case "searching":
       return (
-        <Card variant="selected">
+        <Card variant="panel">
           <CardHeader>
             <Text variant="title">Add exercise</Text>
             <Button variant="link" onClick={view.close}>

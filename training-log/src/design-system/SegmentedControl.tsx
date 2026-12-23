@@ -1,4 +1,6 @@
-type Option<Value extends string> = { value: Value; label: string };
+import type { ReactNode } from "react";
+
+type Option<Value extends string> = { value: Value; label: string; icon?: ReactNode };
 
 type SegmentedControlProps<Value extends string> = {
   options: readonly Option<Value>[];
@@ -24,6 +26,7 @@ export const SegmentedControl = <Value extends string>({
         aria-pressed={option.value === selected}
         onClick={() => onSelect(option.value)}
       >
+        {option.icon}
         {option.label}
       </button>
     ))}

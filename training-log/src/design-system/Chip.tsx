@@ -8,8 +8,13 @@ type ChipProps = {
   children: ReactNode;
 };
 
+const CLASS_BY_VARIANT: Record<ChipVariant, string> = {
+  default: "ds-tag",
+  primary: "ds-tag ds-tag-primary",
+};
+
 export const Chip = ({ variant, onClick, children }: ChipProps) => (
-  <button type="button" className={`ds-chip ds-chip-${variant}`} onClick={onClick}>
+  <button type="button" className={CLASS_BY_VARIANT[variant]} onClick={onClick}>
     {children}
   </button>
 );
