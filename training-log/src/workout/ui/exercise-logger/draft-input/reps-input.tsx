@@ -3,12 +3,12 @@ import { RepsCount } from "../../../../domains/shared/reps-count.ts";
 
 const REP_STEP = 1;
 
-type RepsInputProps = {
+type RepsInputProps<Result> = {
   value: RepsCount | undefined;
-  onChange: (value: RepsCount | undefined) => void;
+  onChange: (value: RepsCount | undefined) => Result;
 };
 
-export const RepsInput = ({ value, onChange }: RepsInputProps) => (
+export const RepsInput = <Result,>({ value, onChange }: RepsInputProps<Result>) => (
   <Stepper
     label="Reps"
     step={REP_STEP}

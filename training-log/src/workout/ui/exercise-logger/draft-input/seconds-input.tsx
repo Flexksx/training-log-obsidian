@@ -2,11 +2,14 @@ import { Stepper } from "../../../../design-system/Stepper.tsx";
 
 const SECOND_STEP = 5;
 
-type SecondsInputProps = {
+type SecondsInputProps<Result> = {
   value: number | null;
-  onChange: (value: number | null) => void;
+  onChange: (value: number | null) => Result;
 };
 
-export const SecondsInput = ({ value, onChange }: SecondsInputProps) => (
+export const SecondsInput = <Result,>({
+  value,
+  onChange,
+}: SecondsInputProps<Result>) => (
   <Stepper label="Sec" step={SECOND_STEP} value={value} onChange={onChange} />
 );

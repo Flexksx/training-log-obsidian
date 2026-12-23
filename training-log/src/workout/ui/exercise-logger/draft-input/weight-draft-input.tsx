@@ -1,11 +1,11 @@
 import { withReps, withWeight } from "./draft.ts";
 import { RepsInput } from "./reps-input.tsx";
-import type { WeightDraft } from "./types.ts";
+import type { Draft, WeightDraft } from "./types.ts";
 import { WeightInput } from "./weight-input.tsx";
 
 type WeightDraftInputProps = {
   draft: Readonly<WeightDraft>;
-  changeDraft: (draft: WeightDraft) => void;
+  changeDraft: (draft: WeightDraft) => Readonly<Draft>;
 };
 
 export const WeightDraftInput = ({ draft, changeDraft }: WeightDraftInputProps) => (

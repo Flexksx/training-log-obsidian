@@ -15,7 +15,7 @@ export type ExerciseFocus =
 
 type SetForm = {
   readonly draft: Readonly<Draft>;
-  readonly changeDraft: (draft: Readonly<Draft>) => void;
+  readonly changeDraft: (draft: Readonly<Draft>) => Readonly<Draft>;
   readonly submit: () => void;
 };
 

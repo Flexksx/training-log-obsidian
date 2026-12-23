@@ -19,7 +19,12 @@ import {
 } from "./exercise-logger/exercise-panel.ts";
 import type { ExerciseLoggerProps } from "./exercise-logger-props.ts";
 import { AddExercise } from "./exercise-search-bar/AddExercise.tsx";
-import { searchViewOf } from "./exercise-search-bar/search-state.ts";
+import {
+  type CatalogSearch,
+  closedSearch,
+  searchFor,
+  searchViewOf,
+} from "./exercise-search-bar/search-state.ts";
 import {
   initialLoggerLoadState,
   loggerLoadViewOf,
@@ -95,8 +100,14 @@ export const ExerciseLogger = ({
       showError,
     );
 
-  const changeQuery = (query: string) => dispatch({ type: "search", query });
-  const closeAdd = () => dispatch({ type: "closeAdd" });
+  const changeQuery = (query: string): CatalogSearch => {
+    dispatch({ type: "search", query });
+    return searchFor(query);
+  };
+  const closeAdd = (): CatalogSearch => {
+    dispatch({ type: "closeAdd" });
+    return closedSearch();
+  };
 
   const submitDraft = (draft: Readonly<Draft>, submit: (set: ExerciseSet) => void) => {
     const set = setFromDraft(draft);
@@ -153,7 +164,10 @@ export const ExerciseLogger = ({
         return {
           kind: "appending",
           draft,
-          changeDraft: draft => dispatch({ type: "saveDraft", name: key.name, draft }),
+          changeDraft: draft => {
+            dispatch({ type: "saveDraft", name: key.name, draft });
+            return draft;
+          },
           submit: () =>
             submitDraft(draft, set => void onLogSet(key, set).catch(showError)),
           rowActions: index => {
@@ -185,7 +199,10 @@ export const ExerciseLogger = ({
               kind: "editing-set",
               number: focus.target.index + 1,
               draft: focus.draft,
-              changeDraft: draft => dispatch({ type: "changeEdit", draft }),
+              changeDraft: draft => {
+                dispatch({ type: "changeEdit", draft });
+                return draft;
+              },
               submit: () =>
                 submitDraft(focus.draft, set => saveEdit(focus.target, set)),
               cancel: () => dispatch({ type: "cancelEdit" }),

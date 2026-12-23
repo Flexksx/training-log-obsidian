@@ -50,7 +50,7 @@ const SET_KIND_OPTIONS = [
 
 type SetFormProps = {
   draft: Readonly<Draft>;
-  changeDraft: (next: Readonly<Draft>) => void;
+  changeDraft: (next: Readonly<Draft>) => Readonly<Draft>;
   actions: ReactNode;
 };
 
