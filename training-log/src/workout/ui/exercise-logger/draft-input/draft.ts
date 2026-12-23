@@ -1,9 +1,5 @@
-import {
-  Duration,
-  joinMinutes,
-  splitMinutes,
-} from "../../../../domains/shared/duration.ts";
 import { RepsCount } from "../../../../domains/shared/reps-count.ts";
+import { TimedSetDuration } from "../../../../domains/shared/timed-set-duration.ts";
 import { Weight } from "../../../../domains/shared/weight.ts";
 import type { ExerciseSet, ExerciseSetKind } from "../../../core/domain/workout.ts";
 import type { BodyweightDraft, Draft, TimedDraft, WeightDraft } from "./types.ts";
@@ -30,7 +26,10 @@ const draftOfSet = (set: ExerciseSet): Draft => {
     case "bodyweight":
       return { kind: "bodyweight", repCount: set.repCount };
     case "timed":
-      return { kind: "timed", ...splitMinutes(set.duration.seconds) };
+      return {
+        kind: "timed",
+        duration: TimedSetDuration.of(0, set.duration.seconds),
+      };
   }
 };
 
@@ -54,7 +53,10 @@ export const withKind = (draft: Draft, kind: ExerciseSetKind): Draft => {
         repCount: draft.kind === "weight" ? draft.repCount : undefined,
       };
     case "timed":
-      return { kind: "timed", minutes: DEFAULT_MINUTES, seconds: DEFAULT_SECONDS };
+      return {
+        kind: "timed",
+        duration: TimedSetDuration.of(DEFAULT_MINUTES, DEFAULT_SECONDS),
+      };
   }
 };
 
@@ -74,25 +76,20 @@ export const withWeight = (
   weight,
 });
 
-export const withMinutes = (draft: TimedDraft, value: number | null): TimedDraft => ({
-  ...draft,
-  minutes: value,
-});
-
-export const withSeconds = (draft: TimedDraft, value: number | null): TimedDraft => ({
-  ...draft,
-  seconds: value,
-});
-
-const timedSet = (
+const timedDraftOf = (
+  draft: TimedDraft,
   minutes: number | null,
   seconds: number | null,
-): ExerciseSet | undefined => {
-  const duration = Duration.fromSeconds(
-    joinMinutes(Math.round(minutes ?? 0), Math.round(seconds ?? 0)),
-  );
-  return duration === undefined ? undefined : { kind: "timed", duration };
-};
+): TimedDraft => ({
+  ...draft,
+  duration: TimedSetDuration.of(minutes ?? 0, seconds ?? 0),
+});
+
+export const withMinutes = (draft: TimedDraft, minutes: number | null): TimedDraft =>
+  timedDraftOf(draft, minutes, draft.duration?.seconds ?? 0);
+
+export const withSeconds = (draft: TimedDraft, seconds: number | null): TimedDraft =>
+  timedDraftOf(draft, draft.duration?.minutes ?? 0, seconds);
 
 export const setFromDraft = (draft: Draft): ExerciseSet | undefined => {
   switch (draft.kind) {
@@ -105,7 +102,9 @@ export const setFromDraft = (draft: Draft): ExerciseSet | undefined => {
         ? undefined
         : { kind: "bodyweight", repCount: draft.repCount };
     case "timed":
-      return timedSet(draft.minutes, draft.seconds);
+      return draft.duration === undefined
+        ? undefined
+        : { kind: "timed", duration: draft.duration.toDuration() };
   }
 };
 

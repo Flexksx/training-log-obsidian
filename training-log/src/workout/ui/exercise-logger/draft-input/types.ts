@@ -1,4 +1,5 @@
 import type { RepsCount } from "../../../../domains/shared/reps-count.ts";
+import type { TimedSetDuration } from "../../../../domains/shared/timed-set-duration.ts";
 import type { Weight } from "../../../../domains/shared/weight.ts";
 
 export type WeightDraft = {
@@ -14,8 +15,7 @@ export type BodyweightDraft = {
 
 export type TimedDraft = {
   kind: "timed";
-  minutes: number | null;
-  seconds: number | null;
+  duration: TimedSetDuration | undefined;
 };
 
 export type Draft = WeightDraft | BodyweightDraft | TimedDraft;
