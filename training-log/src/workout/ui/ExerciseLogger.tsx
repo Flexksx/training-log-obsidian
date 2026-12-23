@@ -12,7 +12,7 @@ import {
   setFromDraft,
 } from "./exercise-logger/draft-input/draft.ts";
 import type { Draft } from "./exercise-logger/draft-input/types.ts";
-import { ExerciseCard } from "./exercise-logger/ExerciseCard.tsx";
+import { ExerciseCard } from "./exercise-logger/exercise-card.tsx";
 import {
   type ExercisePanel,
   focusedExerciseOf,
