@@ -99,19 +99,22 @@ test("a draft without logged sets uses the default set kind", () => {
   assert.equal(seedDraft().kind, "weight");
 });
 
-test("editing one field keeps the rest and rejects invalid values", () => {
+test("editing one field keeps the rest and supports clearing it", () => {
   const draft = { kind: "bodyweight" as const, repCount: RepsCount.of(8) };
 
-  assert.deepEqual(withReps(draft, 12), {
+  assert.deepEqual(withReps(draft, RepsCount.of(12)), {
     kind: "bodyweight",
     repCount: RepsCount.of(12),
   });
-  assert.deepEqual(withReps(draft, 0), {
+  assert.deepEqual(withReps(draft, undefined), {
     kind: "bodyweight",
     repCount: undefined,
   });
   assert.deepEqual(
-    withWeight({ kind: "weight", repCount: RepsCount.of(8), weight: undefined }, 40),
+    withWeight(
+      { kind: "weight", repCount: RepsCount.of(8), weight: undefined },
+      Weight.of(40, "kg"),
+    ),
     { kind: "weight", repCount: RepsCount.of(8), weight: Weight.of(40, "kg") },
   );
   assert.equal(missingInputMessage("weight"), "Enter reps and weight");

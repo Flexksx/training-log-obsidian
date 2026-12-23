@@ -5,7 +5,6 @@ import { CardBody } from "../../../design-system/CardBody.tsx";
 import { CardHeader } from "../../../design-system/CardHeader.tsx";
 import { ListRow } from "../../../design-system/ListRow.tsx";
 import { SegmentedControl } from "../../../design-system/SegmentedControl.tsx";
-import { Stepper } from "../../../design-system/Stepper.tsx";
 import { Text } from "../../../design-system/Text.tsx";
 import type { ExerciseLog, ExerciseSet } from "../../core/domain/workout.ts";
 import { describeSet } from "../../set-description.ts";
@@ -18,6 +17,10 @@ import {
   withWeight,
 } from "./draft.ts";
 import type { ExercisePanel, SetRowActions } from "./exercise-panel.ts";
+import { MinutesInput } from "./inputs/MinutesInput.tsx";
+import { RepsInput } from "./inputs/RepsInput.tsx";
+import { SecondsInput } from "./inputs/SecondsInput.tsx";
+import { WeightInput } from "./inputs/WeightInput.tsx";
 import { summarizeSets } from "./set-summary.ts";
 
 const SET_KIND_OPTIONS = [
@@ -52,11 +55,6 @@ const SET_KIND_OPTIONS = [
   },
 ] as const;
 
-const REP_STEP = 1;
-const KILOGRAM_STEP = 2.5;
-const MINUTE_STEP = 1;
-const SECOND_STEP = 5;
-
 type SetFormProps = {
   draft: Readonly<Draft>;
   changeDraft: (next: Readonly<Draft>) => void;
@@ -70,43 +68,33 @@ const SetFields = ({ draft, changeDraft }: SetFieldsProps) => {
     case "weight":
       return (
         <>
-          <Stepper
-            label="Reps"
-            step={REP_STEP}
-            value={draft.repCount?.value ?? null}
-            onChange={value => changeDraft(withReps(draft, value))}
+          <RepsInput
+            value={draft.repCount}
+            onChange={repCount => changeDraft(withReps(draft, repCount))}
           />
-          <Stepper
-            label="Weight (kg)"
-            step={KILOGRAM_STEP}
-            value={draft.weight?.amount ?? null}
-            onChange={value => changeDraft(withWeight(draft, value))}
+          <WeightInput
+            value={draft.weight}
+            onChange={weight => changeDraft(withWeight(draft, weight))}
           />
         </>
       );
     case "bodyweight":
       return (
-        <Stepper
-          label="Reps"
-          step={REP_STEP}
-          value={draft.repCount?.value ?? null}
-          onChange={value => changeDraft(withReps(draft, value))}
+        <RepsInput
+          value={draft.repCount}
+          onChange={repCount => changeDraft(withReps(draft, repCount))}
         />
       );
     case "timed":
       return (
         <>
-          <Stepper
-            label="Min"
-            step={MINUTE_STEP}
+          <MinutesInput
             value={draft.minutes}
-            onChange={value => changeDraft(withMinutes(draft, value))}
+            onChange={minutes => changeDraft(withMinutes(draft, minutes))}
           />
-          <Stepper
-            label="Sec"
-            step={SECOND_STEP}
+          <SecondsInput
             value={draft.seconds}
-            onChange={value => changeDraft(withSeconds(draft, value))}
+            onChange={seconds => changeDraft(withSeconds(draft, seconds))}
           />
         </>
       );

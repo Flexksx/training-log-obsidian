@@ -78,15 +78,18 @@ export const withKind = (draft: Draft, kind: ExerciseSetKind): Draft => {
 
 export const withReps = (
   draft: WeightDraft | BodyweightDraft,
-  value: number | null,
+  repCount: RepsCount | undefined,
 ): WeightDraft | BodyweightDraft => ({
   ...draft,
-  repCount: RepsCount.parse(value),
+  repCount,
 });
 
-export const withWeight = (draft: WeightDraft, value: number | null): WeightDraft => ({
+export const withWeight = (
+  draft: WeightDraft,
+  weight: Weight | undefined,
+): WeightDraft => ({
   ...draft,
-  weight: Weight.parse(value, "kg"),
+  weight,
 });
 
 export const withMinutes = (draft: TimedDraft, value: number | null): TimedDraft => ({
