@@ -19,7 +19,7 @@ import {
 } from "./exercise-logger/exercise-panel.ts";
 import type { SetRowActions } from "./exercise-logger/set-row.tsx";
 import type { ExerciseLoggerProps } from "./exercise-logger-props.ts";
-import { AddExercise } from "./exercise-search-bar/AddExercise.tsx";
+import { AddExercise } from "./exercise-search-bar/add-exercise.tsx";
 import {
   type CatalogSearch,
   closedSearch,
