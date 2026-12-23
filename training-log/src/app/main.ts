@@ -27,11 +27,7 @@ import {
   WORKOUT_LOGGER_BLOCK,
   watchWorkoutNote,
 } from "../workout/obsidian/index.ts";
-import {
-  ExerciseLogger,
-  type ExerciseLoggerProps,
-  ExerciseLoggerState,
-} from "../workout/ui/index.ts";
+import { ExerciseLogger, type ExerciseLoggerProps } from "../workout/ui/index.ts";
 import { WorkoutDashboard } from "./dashboard/WorkoutDashboard.tsx";
 import { ErrorMessage } from "./ErrorMessage.tsx";
 import { type SettingsData, TrainingLogSettings } from "./settings.ts";
@@ -133,8 +129,6 @@ class TrainingLogSettingTab extends PluginSettingTab {
 }
 
 export default class WorkoutTrackerPlugin extends Plugin {
-  readonly #exerciseLoggerStatesByNotePath = new Map<string, ExerciseLoggerState>();
-
   override async onload(): Promise<void> {
     const settings = new TrainingLogSettings(await this.loadData());
     this.addSettingTab(new TrainingLogSettingTab(this, settings));
@@ -161,7 +155,6 @@ export default class WorkoutTrackerPlugin extends Plugin {
         mountView<ExerciseLoggerProps>(
           ExerciseLogger,
           {
-            ui: this.#exerciseLoggerStateFor(file.path),
             readSession: () => readWorkoutSession(this.app, file),
             watchSession: onChange => watchWorkoutNote(this.app, file, onChange),
             loadRecentKeys: () =>
@@ -189,12 +182,5 @@ export default class WorkoutTrackerPlugin extends Plugin {
     return workspace
       .getLeaf("tab")
       .setViewState({ type: DASHBOARD_VIEW_TYPE, active: true });
-  }
-
-  #exerciseLoggerStateFor(notePath: string): ExerciseLoggerState {
-    const state =
-      this.#exerciseLoggerStatesByNotePath.get(notePath) ?? new ExerciseLoggerState();
-    this.#exerciseLoggerStatesByNotePath.set(notePath, state);
-    return state;
   }
 }

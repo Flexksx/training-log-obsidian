@@ -1,10 +1,8 @@
 import type { RankExerciseMatches, SetTarget } from "../core/application/ports.ts";
 import type { ExerciseKey } from "../core/domain/exercise-key.ts";
 import type { ExerciseSet, WorkoutSession } from "../core/domain/workout.ts";
-import type { ExerciseLoggerState } from "./exercise-logger-state.ts";
 
 export type ExerciseLoggerProps = {
-  ui: ExerciseLoggerState;
   readSession: () => Promise<WorkoutSession>;
   watchSession: (onChange: () => void) => () => void;
   loadRecentKeys: () => Promise<ExerciseKey[]>;
