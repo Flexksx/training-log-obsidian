@@ -1,6 +1,6 @@
 import { withMinutes, withSeconds } from "./draft.ts";
-import { MinutesInput } from "./MinutesInput.tsx";
-import { SecondsInput } from "./SecondsInput.tsx";
+import { MinutesInput } from "./minutes-input.tsx";
+import { SecondsInput } from "./seconds-input.tsx";
 import type { TimedDraft } from "./types.ts";
 
 type TimedDraftInputProps = {

@@ -8,11 +8,11 @@ import { SegmentedControl } from "../../../design-system/SegmentedControl.tsx";
 import { Text } from "../../../design-system/Text.tsx";
 import type { ExerciseLog, ExerciseSet } from "../../core/domain/workout.ts";
 import { describeSet } from "../../set-description.ts";
-import { BodyweightDraftInput } from "./draft-input/BodyweightDraftInput.tsx";
+import { BodyweightDraftInput } from "./draft-input/bodyweight-draft-input.tsx";
 import { withKind } from "./draft-input/draft.ts";
-import { TimedDraftInput } from "./draft-input/TimedDraftInput.tsx";
+import { TimedDraftInput } from "./draft-input/timed-draft-input.tsx";
 import type { Draft } from "./draft-input/types.ts";
-import { WeightDraftInput } from "./draft-input/WeightDraftInput.tsx";
+import { WeightDraftInput } from "./draft-input/weight-draft-input.tsx";
 import type { ExercisePanel, SetRowActions } from "./exercise-panel.ts";
 import { summarizeSets } from "./set-summary.ts";
 

@@ -1,5 +1,5 @@
 import { withReps } from "./draft.ts";
-import { RepsInput } from "./RepsInput.tsx";
+import { RepsInput } from "./reps-input.tsx";
 import type { BodyweightDraft } from "./types.ts";
 
 type BodyweightDraftInputProps = {
