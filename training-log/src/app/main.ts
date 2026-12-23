@@ -2,6 +2,7 @@ import {
   ItemView,
   type MarkdownPostProcessorContext,
   MarkdownRenderChild,
+  Notice,
   Plugin,
   PluginSettingTab,
   Setting,
@@ -10,11 +11,27 @@ import {
   type WorkspaceLeaf,
 } from "obsidian";
 import { type Component, mount, unmount } from "svelte";
+import {
+  logExercise,
+  logSet,
+  removeSet,
+  replaceSet,
+} from "../workout/core/application/use-cases.ts";
+import {
+  loadRecentExerciseKeys,
+  rankExerciseMatches,
+  readWorkoutSession,
+  updateWorkoutSession,
+  WORKOUT_LOGGER_BLOCK,
+  watchWorkoutNote,
+} from "../workout/obsidian/index.ts";
+import {
+  ExerciseLogger,
+  type ExerciseLoggerProps,
+  ExerciseLoggerState,
+} from "../workout/ui/index.ts";
 import WorkoutDashboard from "./dashboard/WorkoutDashboard.svelte";
 import ErrorMessage from "./ErrorMessage.svelte";
-import ExerciseLogger from "./exercise-logger/ExerciseLogger.svelte";
-import { ExerciseLoggerState } from "./exercise-logger/exercise-logger-state.svelte.ts";
-import { WORKOUT_LOGGER_BLOCK } from "./notes.ts";
 import { type SettingsData, TrainingLogSettings } from "./settings.svelte.ts";
 
 const DASHBOARD_VIEW_TYPE = "training-log-dashboard";
@@ -134,13 +151,21 @@ export default class WorkoutTrackerPlugin extends Plugin {
           );
           return;
         }
-        mountView(
+        const updateSession = updateWorkoutSession(this.app, file);
+        mountView<ExerciseLoggerProps>(
           ExerciseLogger,
           {
-            app: this.app,
-            file,
             ui: this.#exerciseLoggerStateFor(file.path),
-            settings,
+            readSession: () => readWorkoutSession(this.app, file),
+            watchSession: onChange => watchWorkoutNote(this.app, file, onChange),
+            loadRecentKeys: () =>
+              loadRecentExerciseKeys(this.app, settings.activityFolder, file),
+            rankMatches: rankExerciseMatches,
+            onAddExercise: key => logExercise(key, updateSession),
+            onLogSet: (key, set) => logSet(key, set, updateSession),
+            onReplaceSet: (target, set) => replaceSet(target, set, updateSession),
+            onRemoveSet: target => removeSet(target, updateSession),
+            notify: message => new Notice(message),
           },
           element,
           context,

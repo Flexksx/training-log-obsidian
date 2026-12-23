@@ -1,8 +1,7 @@
 # Training Log
 
 Training Log is an Obsidian plugin for recording gym sets in your notes and viewing your activity over time.
-Your notes remain the source of truth. The dashboard shows consistency, weekly time and calories, muscle volume,
-and exercise progress.
+Your notes remain the source of truth. The dashboard shows consistency, weekly time and calories, and recent sessions.
 
 ## Get started
 

@@ -14,7 +14,8 @@ export type PlanRow = {
   notePath: string;
 };
 
-const keyOf = (date: IsoDate, activityKey: string): string => `${date}:${activityKey}`;
+const keyOf = (date: IsoDate, activityKey: string): string =>
+  `${date.value}:${activityKey}`;
 
 const recordedOf = (visit: Visit | undefined, fields: readonly FieldType[]): string =>
   visit?.recordedText(fields) ?? "";
@@ -31,7 +32,7 @@ const stateOf = (
   if (skip) {
     return "skipped";
   }
-  return date <= today ? "due" : "upcoming";
+  return date.isAfter(today) ? "upcoming" : "due";
 };
 
 export const planRows = (

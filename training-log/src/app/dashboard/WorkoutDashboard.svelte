@@ -10,9 +10,7 @@
   import { ensureActivityNote, setNoteStatus } from "../notes.ts";
   import type { TrainingLogSettings } from "../settings.svelte.ts";
   import ConsistencyHeatmap from "./ConsistencyHeatmap.svelte";
-  import ExerciseProgressList from "./ExerciseProgressList.svelte";
   import { type Dashboard, loadDashboard } from "./load-dashboard.ts";
-  import MuscleVolume from "./MuscleVolume.svelte";
   import PlanWeek from "./PlanWeek.svelte";
   import { type PlanRow, planRows } from "./plan-week.ts";
   import RecentSessions from "./RecentSessions.svelte";
@@ -95,10 +93,6 @@
         <RecentSessions visits={dashboard.visits} workouts={dashboard.workouts} onOpen={openNote} />
       {/if}
       <WeeklyEnergy visits={dashboard.visits} today={dashboard.today} />
-      {#if dashboard.progress.length}
-        <MuscleVolume progress={dashboard.progress} today={dashboard.today} />
-        <ExerciseProgressList progress={dashboard.progress} today={dashboard.today} onOpen={openNote} />
-      {/if}
     </div>
   {/if}
 </Theme>

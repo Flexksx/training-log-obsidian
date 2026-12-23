@@ -40,8 +40,8 @@
     <div class="cells">
       {#each dates as date (date)}
         <HeatCell
-          variant={cellVariant(days.get(date))}
-          marked={date === today}
+          variant={cellVariant(days.get(date.value))}
+          marked={date.equals(today)}
           label={describeDay(days, date)}
           onselect={() => (selectedDate = date)}
         />

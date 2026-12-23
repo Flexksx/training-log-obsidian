@@ -25,7 +25,7 @@
 
 <Section title="This week's plan" note="{done} of {rows.length} done">
   <div>
-    {#each rows as row (row.date + row.activity.key)}
+    {#each rows as row (`${row.date.value}:${row.activity.key}`)}
       <ListRow variant="compact">
         <div class="row">
           <span class="when"><Text variant="emphasis">{formatShortDate(row.date)}</Text></span>

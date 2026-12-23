@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { IsoDate } from "../../../src/domains/shared/iso-date.ts";
 import { RepsCount } from "../../../src/domains/shared/reps-count.ts";
 import { Weight } from "../../../src/domains/shared/weight.ts";
 import type {
@@ -7,30 +8,32 @@ import type {
   FindWorkoutSessionByDate,
   SessionAddition,
   UpdateWorkoutSession,
-} from "../../../src/domains/workout/application/ports.ts";
+} from "../../../src/workout/core/application/ports.ts";
 import {
   getWorkoutSession,
   logExercise,
   logSet,
   startWorkoutSession,
-} from "../../../src/domains/workout/application/use-cases.ts";
+} from "../../../src/workout/core/application/use-cases.ts";
+import { ExerciseKey } from "../../../src/workout/core/domain/exercise-key.ts";
 import {
-  ExerciseNotFoundError,
   type ExerciseSet,
   logExercise as logExerciseInSession,
   logSet as logSetInSession,
   type WorkoutSession,
-} from "../../../src/domains/workout/domain/workout.ts";
+} from "../../../src/workout/core/domain/workout.ts";
+
+const DEADLIFT = ExerciseKey.of("Deadlift");
 
 const weighted = (reps: number, kilograms: number): ExerciseSet => ({
   kind: "weight",
   repCount: RepsCount.of(reps),
-  weight: Weight.of(kilograms),
+  weight: Weight.of(kilograms, "kg"),
 });
 
 const emptySession = (): WorkoutSession => ({
   kind: "workout",
-  date: "2026-01-01",
+  date: IsoDate.of("2026-01-01"),
   exercises: [],
 });
 
@@ -40,9 +43,14 @@ const applyAddition = (
 ): WorkoutSession => {
   switch (addition.kind) {
     case "exercise":
-      return logExerciseInSession(session, addition.exerciseName);
-    case "set":
-      return logSetInSession(session, addition.exerciseName, addition.set);
+      return logExerciseInSession(session, addition.key);
+    case "set": {
+      const result = logSetInSession(session, addition.key, addition.set);
+      if (result.status === "exercise-not-found") {
+        throw new Error(`No "${result.key.name}" exercise in this session`);
+      }
+      return result.session;
+    }
   }
 };
 
@@ -53,6 +61,9 @@ const inMemorySessionPort = (
   return {
     current: () => current,
     updateWorkoutSession: async addition => {
+      if (addition.kind === "replace-set" || addition.kind === "remove-set") {
+        throw new Error(`Unexpected set change: ${addition.kind}`);
+      }
       current = applyAddition(current, addition);
       return current;
     },
@@ -66,7 +77,7 @@ test("startWorkoutSession passes an empty session for the date to the port", asy
     return session;
   };
 
-  await startWorkoutSession("2026-01-01", createWorkoutSession);
+  await startWorkoutSession(IsoDate.of("2026-01-01"), createWorkoutSession);
 
   assert.deepEqual(created, emptySession());
 });
@@ -74,11 +85,14 @@ test("startWorkoutSession passes an empty session for the date to the port", asy
 test("startWorkoutSession returns the session created by the port", async () => {
   const existing: WorkoutSession = {
     ...emptySession(),
-    exercises: [{ name: "Deadlift", sets: [] }],
+    exercises: [{ key: DEADLIFT, sets: [] }],
   };
   const createWorkoutSession: CreateWorkoutSession = async () => existing;
 
-  const session = await startWorkoutSession("2026-01-01", createWorkoutSession);
+  const session = await startWorkoutSession(
+    IsoDate.of("2026-01-01"),
+    createWorkoutSession,
+  );
 
   assert.equal(session, existing);
 });
@@ -86,25 +100,31 @@ test("startWorkoutSession returns the session created by the port", async () => 
 test("getWorkoutSession passes the date to the port and returns its session", async () => {
   const existing: WorkoutSession = {
     ...emptySession(),
-    date: "2026-02-03",
-    exercises: [{ name: "Deadlift", sets: [] }],
+    date: IsoDate.of("2026-02-03"),
+    exercises: [{ key: DEADLIFT, sets: [] }],
   };
-  let requestedDate: string | undefined;
+  let requestedDate: IsoDate | undefined;
   const findWorkoutSessionByDate: FindWorkoutSessionByDate = async date => {
     requestedDate = date;
     return existing;
   };
 
-  const session = await getWorkoutSession("2026-02-03", findWorkoutSessionByDate);
+  const session = await getWorkoutSession(
+    IsoDate.of("2026-02-03"),
+    findWorkoutSessionByDate,
+  );
 
-  assert.equal(requestedDate, "2026-02-03");
+  assert.equal(requestedDate?.value, "2026-02-03");
   assert.equal(session, existing);
 });
 
 test("getWorkoutSession returns undefined when the date has no session", async () => {
   const findWorkoutSessionByDate: FindWorkoutSessionByDate = async () => undefined;
 
-  const session = await getWorkoutSession("2026-02-03", findWorkoutSessionByDate);
+  const session = await getWorkoutSession(
+    IsoDate.of("2026-02-03"),
+    findWorkoutSessionByDate,
+  );
 
   assert.equal(session, undefined);
 });
@@ -112,31 +132,32 @@ test("getWorkoutSession returns undefined when the date has no session", async (
 test("logExercise logs the exercise and persists the session", async () => {
   const port = inMemorySessionPort(emptySession());
 
-  const session = await logExercise("Deadlift", port.updateWorkoutSession);
+  const session = await logExercise(DEADLIFT, port.updateWorkoutSession);
 
-  assert.deepEqual(session.exercises, [{ name: "Deadlift", sets: [] }]);
+  assert.deepEqual(session.exercises, [{ key: DEADLIFT, sets: [] }]);
   assert.deepEqual(port.current(), session);
 });
 
 test("logSet logs the set and persists the session", async () => {
   const port = inMemorySessionPort({
     ...emptySession(),
-    exercises: [{ name: "Deadlift", sets: [] }],
+    exercises: [{ key: DEADLIFT, sets: [] }],
   });
 
-  const session = await logSet("Deadlift", weighted(5, 100), port.updateWorkoutSession);
+  const session = await logSet(DEADLIFT, weighted(5, 100), port.updateWorkoutSession);
 
   assert.deepEqual(session.exercises[0]?.sets, [weighted(5, 100)]);
   assert.deepEqual(port.current(), session);
 });
 
-test("logSet rejects and leaves the session unchanged when the exercise is missing", async () => {
-  const before = emptySession();
-  const port = inMemorySessionPort(before);
+test("logSet propagates a failure from the update port", async () => {
+  const failure = new Error("Vault write failed");
+  const updateWorkoutSession: UpdateWorkoutSession = async () => {
+    throw failure;
+  };
 
   await assert.rejects(
-    logSet("Deadlift", weighted(5, 100), port.updateWorkoutSession),
-    ExerciseNotFoundError,
+    logSet(DEADLIFT, weighted(5, 100), updateWorkoutSession),
+    failure,
   );
-  assert.equal(port.current(), before);
 });

@@ -6,6 +6,14 @@ const HOURS = /(\d+)\s*h/i;
 const MINUTES = /(\d+)\s*m(?!o)/i;
 const SECONDS = /(\d+)\s*s/i;
 
+export const splitMinutes = (totalSeconds: number) => ({
+  minutes: Math.floor(totalSeconds / SECONDS_PER_MINUTE),
+  seconds: totalSeconds % SECONDS_PER_MINUTE,
+});
+
+export const joinMinutes = (minutes: number, seconds: number): number =>
+  minutes * SECONDS_PER_MINUTE + seconds;
+
 const partOf = (text: string, pattern: RegExp): number =>
   Number(text.match(pattern)?.[1] ?? 0);
 
@@ -27,6 +35,10 @@ export class Duration {
     this.seconds = seconds;
   }
 
+  static fromSeconds(seconds: number): Duration | undefined {
+    return Number.isFinite(seconds) && seconds > 0 ? new Duration(seconds) : undefined;
+  }
+
   static parse(value: unknown): Duration | undefined {
     if (value == null || value === "") {
       return undefined;
@@ -35,7 +47,7 @@ export class Duration {
       typeof value === "number"
         ? value * SECONDS_PER_MINUTE
         : secondsOfText(String(value).trim());
-    return seconds > 0 ? new Duration(seconds) : undefined;
+    return Duration.fromSeconds(seconds);
   }
 
   static total(durations: readonly (Duration | undefined)[]): Duration {

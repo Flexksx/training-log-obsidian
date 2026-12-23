@@ -10,13 +10,14 @@ import {
   skip,
 } from "../../../src/domains/session/domain/scheduled-training-session.ts";
 import { Duration } from "../../../src/domains/shared/duration.ts";
+import { IsoDate } from "../../../src/domains/shared/iso-date.ts";
 
-const planned = () => plan("2026-01-05", GYM);
+const planned = () => plan(IsoDate.of("2026-01-05"), GYM);
 
 test("plan creates a planned session for the date and activity", () => {
-  assert.deepEqual(plan("2026-01-05", GYM), {
+  assert.deepEqual(plan(IsoDate.of("2026-01-05"), GYM), {
     kind: "scheduled-training",
-    date: "2026-01-05",
+    date: IsoDate.of("2026-01-05"),
     activity: GYM,
     status: "planned",
   });
@@ -26,7 +27,7 @@ test("attend moves a planned session to attended", () => {
   const result = attend(planned());
 
   assert.equal(result.status, "attended");
-  assert.equal(result.date, "2026-01-05");
+  assert.equal(result.date.value, "2026-01-05");
   assert.equal(result.activity, GYM);
 });
 

@@ -1,11 +1,4 @@
-import {
-  type App,
-  type FrontMatterCache,
-  normalizePath,
-  TFile,
-  TFolder,
-  Vault,
-} from "obsidian";
+import { type App, normalizePath, TFile } from "obsidian";
 import {
   type Activity,
   activityOfName,
@@ -21,75 +14,21 @@ import {
   Schedule,
   ScheduleEntry,
 } from "../domains/activity/schedule.ts";
-import {
-  parseSessionStatus,
-  type SessionStatus,
-  type Skip,
-  Visit,
-} from "../domains/activity/visit.ts";
+import { type SessionStatus, type Skip, Visit } from "../domains/activity/visit.ts";
 import { Duration } from "../domains/shared/duration.ts";
-import { type IsoDate, isoDateOf } from "../domains/shared/iso-date.ts";
+import type { IsoDate } from "../domains/shared/iso-date.ts";
 import {
-  applySessionAddition,
-  parseNote,
-  sessionOf,
-} from "../domains/workout/adapter/markdown-session.ts";
-import type {
-  CreateWorkoutSession,
-  FindWorkoutSessionByDate,
-  UpdateWorkoutSession,
-} from "../domains/workout/application/ports.ts";
-import type { Workout } from "../domains/workout/application/workout.ts";
+  frontmatterOf,
+  isSkipped,
+  MARKDOWN_EXTENSION,
+  noteDate,
+  notesIn,
+} from "../obsidian/vault-notes.ts";
+import type { CreateWorkoutSession } from "../workout/core/application/ports.ts";
+import { readWorkoutSession, WORKOUT_LOGGER_BLOCK } from "../workout/obsidian/index.ts";
 
-const MARKDOWN_EXTENSION = "md";
 const FRONTMATTER_FENCE = "---";
 const CODE_FENCE = "```";
-
-export const WORKOUT_LOGGER_BLOCK = "workout-logger";
-
-export class ActivityFolderNotFoundError extends Error {
-  constructor(folderPath: string) {
-    super(
-      `The activity folder "${folderPath}" does not exist. Change it in the Training Log settings.`,
-    );
-  }
-}
-
-export class NoteDateError extends Error {
-  constructor(notePath: string) {
-    super(
-      `${notePath} has no "date" property and its name does not start with YYYY-MM-DD`,
-    );
-  }
-}
-
-const frontmatterOf = (app: App, file: TFile): FrontMatterCache =>
-  app.metadataCache.getFileCache(file)?.frontmatter ?? {};
-
-const isSkipped = (frontmatter: FrontMatterCache): boolean =>
-  parseSessionStatus(frontmatter.status) === "skipped";
-
-const notesIn = (app: App, folderPath: string): TFile[] => {
-  const folder = app.vault.getAbstractFileByPath(normalizePath(folderPath));
-  if (!(folder instanceof TFolder)) {
-    throw new ActivityFolderNotFoundError(folderPath);
-  }
-  const notes: TFile[] = [];
-  Vault.recurseChildren(folder, file => {
-    if (file instanceof TFile && file.extension === MARKDOWN_EXTENSION) {
-      notes.push(file);
-    }
-  });
-  return notes;
-};
-
-export const noteDate = (app: App, file: TFile): IsoDate => {
-  const date = isoDateOf(frontmatterOf(app, file).date, file.basename);
-  if (!date) {
-    throw new NoteDateError(file.path);
-  }
-  return date;
-};
 
 export type ActivityLog = { visits: Visit[]; skips: Skip[] };
 
@@ -137,28 +76,6 @@ export const loadSchedule = (app: App, activityFolder: string): Schedule =>
     }),
   );
 
-export const loadWorkoutsNewestFirst = async (
-  app: App,
-  activityFolder: string,
-): Promise<Workout[]> => {
-  const workoutFiles = notesIn(app, activityFolder).filter(file => {
-    const frontmatter = frontmatterOf(app, file);
-    return frontmatter.type === GYM.noteType && !isSkipped(frontmatter);
-  });
-  const workouts = await Promise.all(
-    workoutFiles.map(async file => {
-      const date = noteDate(app, file);
-      const text = await app.vault.cachedRead(file);
-      return {
-        date,
-        notePath: file.path,
-        session: sessionOf(date, parseNote(text)),
-      };
-    }),
-  );
-  return workouts.toSorted((a, b) => b.date.localeCompare(a.date));
-};
-
 const activityNoteText = (
   activity: Activity,
   date: IsoDate,
@@ -168,7 +85,7 @@ const activityNoteText = (
   [
     FRONTMATTER_FENCE,
     `type: ${activity.noteType}`,
-    `date: ${date}`,
+    `date: ${date.value}`,
     `status: ${status}`,
     ...fields.map(field => `${field}:`),
     FRONTMATTER_FENCE,
@@ -193,7 +110,7 @@ export const ensureActivityNote = async (
   status: SessionStatus,
 ): Promise<TFile> => {
   const notePath = normalizePath(
-    `${activityFolder}/${date} ${activity.noteTitle}.${MARKDOWN_EXTENSION}`,
+    `${activityFolder}/${date.value} ${activity.noteTitle}.${MARKDOWN_EXTENSION}`,
   );
   const existing = app.vault.getAbstractFileByPath(notePath);
   return existing instanceof TFile
@@ -228,32 +145,5 @@ export const createWorkoutSession =
       WORKOUT_NOTE_FIELDS,
       "done",
     );
-    return sessionOf(session.date, parseNote(await app.vault.read(note)));
+    return readWorkoutSession(app, note, session.date);
   };
-
-export const findWorkoutSessionByDate =
-  (app: App, activityFolder: string): FindWorkoutSessionByDate =>
-  async date => {
-    const file = notesIn(app, activityFolder).find(candidate => {
-      const frontmatter = frontmatterOf(app, candidate);
-      return (
-        frontmatter.type === GYM.noteType &&
-        !isSkipped(frontmatter) &&
-        noteDate(app, candidate) === date
-      );
-    });
-    if (file === undefined) {
-      return undefined;
-    }
-    return sessionOf(date, parseNote(await app.vault.cachedRead(file)));
-  };
-
-export const updateWorkoutSession = (app: App, file: TFile): UpdateWorkoutSession => {
-  const date = noteDate(app, file);
-  return async addition => {
-    const text = await app.vault.process(file, current =>
-      applySessionAddition(date, current, addition),
-    );
-    return sessionOf(date, parseNote(text));
-  };
-};

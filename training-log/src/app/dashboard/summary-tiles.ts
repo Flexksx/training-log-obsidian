@@ -13,12 +13,7 @@ import {
 } from "../../domains/activity/consistency.ts";
 import type { Visit } from "../../domains/activity/visit.ts";
 import { Duration } from "../../domains/shared/duration.ts";
-import {
-  addDays,
-  addWeeks,
-  type IsoDate,
-  weekStart,
-} from "../../domains/shared/iso-date.ts";
+import type { IsoDate } from "../../domains/shared/iso-date.ts";
 import { formatDate, formatRelativeDay, pluralize } from "../format.ts";
 
 const LOOKBACK_WEEKS = 4;
@@ -45,7 +40,7 @@ const describeLast = (
   activities: readonly ActivityKey[],
 ): string => {
   const duration = Duration.total(
-    visits.filter(visit => visit.date === date).map(visit => visit.duration),
+    visits.filter(visit => visit.date.equals(date)).map(visit => visit.duration),
   );
   return [
     activities.map(activityLabel).join(" + "),
@@ -59,10 +54,10 @@ export const summarizeTiles = (
   today: IsoDate,
   visits: readonly Visit[],
 ): SummaryTiles => {
-  const thisWeek = countActivities(days, weekStart(today), today);
+  const thisWeek = countActivities(days, today.weekStart(), today);
   const remaining = Math.max(0, WEEKLY_TARGET - thisWeek);
   const streak = weekStreaks(days, today);
-  const lookbackStart = addDays(addWeeks(today, -LOOKBACK_WEEKS), 1);
+  const lookbackStart = today.addWeeks(-LOOKBACK_WEEKS).addDays(1);
   const lookbackAverage = countActivities(days, lookbackStart, today) / LOOKBACK_WEEKS;
   const split = countByActivity(days, lookbackStart, today);
   const last = lastActivity(days, today);

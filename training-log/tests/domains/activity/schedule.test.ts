@@ -12,6 +12,7 @@ import {
   ScheduleEntry,
 } from "../../../src/domains/activity/schedule.ts";
 import { Weekday } from "../../../src/domains/activity/weekday.ts";
+import { IsoDate } from "../../../src/domains/shared/iso-date.ts";
 
 const named = (weekdays: ReturnType<typeof parseWeekdays>) =>
   weekdays.map(weekday => weekday.name);
@@ -49,10 +50,10 @@ test("planned visits follow the weekdays inside the range", () => {
   const planned = Schedule.of([
     entryOf(CAPOEIRA, "mon, wed, fri", "duration"),
     entryOf(GYM, "tue", ""),
-  ]).plannedVisits("2026-10-19", "2026-10-25");
+  ]).plannedVisits(IsoDate.of("2026-10-19"), IsoDate.of("2026-10-25"));
 
   assert.deepEqual(
-    planned.map(visit => [visit.date, visit.activity.key]),
+    planned.map(visit => [visit.date.value, visit.activity.key]),
     [
       ["2026-10-19", "capoeira"],
       ["2026-10-20", "gym"],
@@ -67,14 +68,14 @@ test("two activities on one day are both planned, and the range trims the week",
   const planned = Schedule.of([
     entryOf(CAPOEIRA, "wed", ""),
     entryOf(GYM, "wed", "duration, kcal"),
-  ]).plannedVisits("2026-10-20", "2026-10-22");
+  ]).plannedVisits(IsoDate.of("2026-10-20"), IsoDate.of("2026-10-22"));
 
   assert.deepEqual(
     planned.map(visit => visit.activity.key),
     ["capoeira", "gym"],
   );
   assert.deepEqual(
-    planned.map(visit => visit.date),
+    planned.map(visit => visit.date.value),
     ["2026-10-21", "2026-10-21"],
   );
 });

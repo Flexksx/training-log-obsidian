@@ -30,7 +30,7 @@
       <span><Text variant="strong">Last week </Text><Text variant="muted">{summarizeWeek(weeks.at(-2))}</Text></span>
     </div>
     <div class="columns" style:--columns={WEEK_COUNT}>
-      {#each weeks as week (week.weekStart)}
+      {#each weeks as week (week.weekStart.value)}
         {@const total = totalDuration(week)}
         <div class="column" role="img" title={describeWeek(week)} aria-label={describeWeek(week)}>
           <Text variant="readout">{total.seconds ? total.format() : "–"}</Text>

@@ -1,5 +1,5 @@
 import { Duration } from "../shared/duration.ts";
-import { addWeeks, type IsoDate, weekStart } from "../shared/iso-date.ts";
+import type { IsoDate } from "../shared/iso-date.ts";
 import { ACTIVITIES, type ActivityKey } from "./activities.ts";
 import { Kilocalories } from "./kilocalories.ts";
 import type { Visit } from "./visit.ts";
@@ -17,19 +17,20 @@ export const weeklyEnergy = (
   weekCount: number,
 ): WeekEnergy[] => {
   const firstTimed = visits
-    .filter(visit => visit.duration && visit.date <= today)
+    .filter(visit => visit.duration && !visit.date.isAfter(today))
     .map(visit => visit.date)
-    .sort()[0];
+    .sort((left, right) => left.compare(right))[0];
   if (!firstTimed) {
     return [];
   }
   const weeks: WeekEnergy[] = [];
+  const thisWeek = today.weekStart();
   for (
-    let week = weekStart(firstTimed);
-    week <= weekStart(today);
-    week = addWeeks(week, 1)
+    let week = firstTimed.weekStart();
+    !week.isAfter(thisWeek);
+    week = week.addWeeks(1)
   ) {
-    const inWeek = visits.filter(visit => weekStart(visit.date) === week);
+    const inWeek = visits.filter(visit => visit.date.weekStart().equals(week));
     weeks.push({
       weekStart: week,
       durations: Object.fromEntries(

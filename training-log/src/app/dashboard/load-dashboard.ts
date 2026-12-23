@@ -5,28 +5,20 @@ import {
 } from "../../domains/activity/consistency.ts";
 import type { PlannedVisit } from "../../domains/activity/schedule.ts";
 import type { Skip, Visit } from "../../domains/activity/visit.ts";
+import { IsoDate } from "../../domains/shared/iso-date.ts";
 import {
-  type IsoDate,
-  toIsoDate,
-  weekEnd,
-  weekStart,
-} from "../../domains/shared/iso-date.ts";
-import {
-  type ExerciseProgress,
-  exerciseProgress,
-} from "../../domains/workout/application/progress.ts";
-import type { Workout } from "../../domains/workout/application/workout.ts";
-import { BUILT_IN_CATALOG } from "../../domains/workout/data/built-in-catalog.ts";
-import { loadActivityLog, loadSchedule, loadWorkoutsNewestFirst } from "../notes.ts";
+  loadWorkoutsNewestFirst,
+  type WorkoutNote,
+} from "../../workout/obsidian/index.ts";
+import { loadActivityLog, loadSchedule } from "../notes.ts";
 
 export type Dashboard = {
   today: IsoDate;
   visits: Visit[];
   skips: Skip[];
-  workouts: Workout[];
+  workouts: WorkoutNote[];
   days: ActivityDays;
-  progress: ExerciseProgress[];
-  todaysWorkout: Workout | undefined;
+  todaysWorkout: WorkoutNote | undefined;
   planned: PlannedVisit[];
 };
 
@@ -34,7 +26,7 @@ export const loadDashboard = async (
   app: App,
   activityFolder: string,
 ): Promise<Dashboard> => {
-  const today = toIsoDate(new Date());
+  const today = IsoDate.today();
   const { visits, skips } = loadActivityLog(app, activityFolder);
   const workouts = await loadWorkoutsNewestFirst(app, activityFolder);
   return {
@@ -43,11 +35,10 @@ export const loadDashboard = async (
     skips,
     workouts,
     days: buildActivityDays(visits, today),
-    progress: exerciseProgress(BUILT_IN_CATALOG, workouts),
-    todaysWorkout: workouts.find(workout => workout.date === today),
+    todaysWorkout: workouts.find(workout => workout.date.equals(today)),
     planned: loadSchedule(app, activityFolder).plannedVisits(
-      weekStart(today),
-      weekEnd(today),
+      today.weekStart(),
+      today.weekEnd(),
     ),
   };
 };

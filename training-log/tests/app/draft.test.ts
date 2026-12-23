@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { Duration } from "../../src/domains/shared/duration.ts";
+import { RepsCount } from "../../src/domains/shared/reps-count.ts";
+import { Weight } from "../../src/domains/shared/weight.ts";
 import {
   missingInputMessage,
   seedDraft,
   setFromDraft,
   withField,
-} from "../../src/app/exercise-logger/draft.ts";
-import { Duration } from "../../src/domains/shared/duration.ts";
-import { RepsCount } from "../../src/domains/shared/reps-count.ts";
-import { Weight } from "../../src/domains/shared/weight.ts";
+} from "../../src/workout/ui/exercise-logger/draft.ts";
 
 const duration = (text: string): Duration => {
   const parsed = Duration.parse(text);
@@ -28,7 +28,7 @@ test("a draft becomes a set only when the fields its kind needs are filled", () 
     {
       kind: "weight",
       repCount: RepsCount.of(8),
-      weight: Weight.of(40),
+      weight: Weight.of(40, "kg"),
     },
   );
   assert.equal(
@@ -87,9 +87,13 @@ test("a draft becomes a set only when the fields its kind needs are filled", () 
 });
 
 test("a seeded draft keeps the last set and its kind", () => {
-  const seeded = seedDraft("Plank", { kind: "timed", duration: duration("125 s") });
+  const seeded = seedDraft({ kind: "timed", duration: duration("125 s") });
   assert.equal(seeded.kind, "timed");
   assert.equal(setFromDraft(seeded)?.kind, "timed");
+});
+
+test("a draft without logged sets uses the default set kind", () => {
+  assert.equal(seedDraft().kind, "weight");
 });
 
 test("editing one field keeps the rest and asks for the right input", () => {

@@ -1,4 +1,4 @@
-import { addDays, type IsoDate } from "../shared/iso-date.ts";
+import type { IsoDate } from "../shared/iso-date.ts";
 import type { Activity } from "./activities.ts";
 import { Weekday } from "./weekday.ts";
 
@@ -78,12 +78,12 @@ export class Schedule {
 
   plannedVisits(from: IsoDate, to: IsoDate): PlannedVisit[] {
     const visits = new Map<string, PlannedVisit>();
-    for (let date = from; date <= to; date = addDays(date, 1)) {
+    for (let date = from; !date.isAfter(to); date = date.addDays(1)) {
       for (const entry of this.entries) {
         if (!entry.occursOn(date)) {
           continue;
         }
-        visits.set(`${date}:${entry.activity.key}`, {
+        visits.set(`${date.value}:${entry.activity.key}`, {
           date,
           activity: entry.activity,
           fields: entry.fields,
@@ -92,7 +92,7 @@ export class Schedule {
     }
     return [...visits.values()].sort(
       (left, right) =>
-        left.date.localeCompare(right.date) ||
+        left.date.compare(right.date) ||
         left.activity.key.localeCompare(right.activity.key),
     );
   }

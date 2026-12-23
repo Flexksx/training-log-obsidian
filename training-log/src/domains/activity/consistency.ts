@@ -1,14 +1,8 @@
-import {
-  addDays,
-  addWeeks,
-  type IsoDate,
-  weekEnd,
-  weekStart,
-} from "../shared/iso-date.ts";
+import { IsoDate } from "../shared/iso-date.ts";
 import { ACTIVITIES, type ActivityKey } from "./activities.ts";
 import type { Visit } from "./visit.ts";
 
-export type ActivityDays = ReadonlyMap<IsoDate, ReadonlySet<ActivityKey>>;
+export type ActivityDays = ReadonlyMap<string, ReadonlySet<ActivityKey>>;
 
 export const WEEKLY_TARGET = 3;
 
@@ -16,9 +10,12 @@ export const buildActivityDays = (
   visits: readonly Visit[],
   today: IsoDate,
 ): ActivityDays => {
-  const days = new Map<IsoDate, Set<ActivityKey>>();
-  for (const visit of visits.filter(candidate => candidate.date <= today)) {
-    days.set(visit.date, (days.get(visit.date) ?? new Set()).add(visit.activity.key));
+  const days = new Map<string, Set<ActivityKey>>();
+  for (const visit of visits.filter(candidate => !candidate.date.isAfter(today))) {
+    days.set(
+      visit.date.value,
+      (days.get(visit.date.value) ?? new Set()).add(visit.activity.key),
+    );
   }
   return days;
 };
@@ -29,8 +26,8 @@ export const countActivities = (
   to: IsoDate,
 ): number => {
   let count = 0;
-  for (let date = from; date <= to; date = addDays(date, 1)) {
-    count += days.get(date)?.size ?? 0;
+  for (let date = from; !date.isAfter(to); date = date.addDays(1)) {
+    count += days.get(date.value)?.size ?? 0;
   }
   return count;
 };
@@ -41,7 +38,7 @@ export const countByActivity = (
   to: IsoDate,
 ): Record<ActivityKey, number> => {
   const inRange = [...days]
-    .filter(([date]) => date >= from && date <= to)
+    .filter(([date]) => date >= from.value && date <= to.value)
     .map(([, day]) => day);
   return Object.fromEntries(
     ACTIVITIES.map(activity => [
@@ -55,14 +52,18 @@ export const weekStreaks = (
   days: ActivityDays,
   today: IsoDate,
 ): { current: number; best: number } => {
-  const thisWeek = weekStart(today);
+  const thisWeek = today.weekStart();
   const first = [...days.keys()].sort()[0];
   if (!first) {
     return { current: 0, best: 0 };
   }
   const hits: boolean[] = [];
-  for (let week = weekStart(first); week < thisWeek; week = addWeeks(week, 1)) {
-    hits.push(countActivities(days, week, weekEnd(week)) >= WEEKLY_TARGET);
+  for (
+    let week = IsoDate.of(first).weekStart();
+    week.isBefore(thisWeek);
+    week = week.addWeeks(1)
+  ) {
+    hits.push(countActivities(days, week, week.weekEnd()) >= WEEKLY_TARGET);
   }
   let current = 0;
   for (let index = hits.length - 1; index >= 0 && hits[index]; index--) {
@@ -85,10 +86,10 @@ export const lastActivity = (
   today: IsoDate,
 ): { date: IsoDate; activities: ActivityKey[] } | undefined => {
   const date = [...days.keys()]
-    .filter(day => day <= today && days.get(day)?.size)
+    .filter(day => day <= today.value && days.get(day)?.size)
     .sort()
     .at(-1);
   return date === undefined
     ? undefined
-    : { date, activities: [...(days.get(date) ?? [])] };
+    : { date: IsoDate.of(date), activities: [...(days.get(date) ?? [])] };
 };

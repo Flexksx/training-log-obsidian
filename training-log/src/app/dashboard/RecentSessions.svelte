@@ -4,7 +4,7 @@
   import Section from "../../design-system/Section.svelte";
   import Text from "../../design-system/Text.svelte";
   import type { Visit } from "../../domains/activity/visit.ts";
-  import type { Workout } from "../../domains/workout/application/workout.ts";
+  import type { WorkoutNote } from "../../workout/obsidian/index.ts";
   import { formatShortDate } from "../format.ts";
   import { SERIES_OF_ACTIVITY } from "../series.ts";
   import { interceptLink } from "./open-note.ts";
@@ -14,7 +14,7 @@
     visits,
     workouts,
     onOpen,
-  }: { visits: readonly Visit[]; workouts: readonly Workout[]; onOpen: (notePath: string) => void } = $props();
+  }: { visits: readonly Visit[]; workouts: readonly WorkoutNote[]; onOpen: (notePath: string) => void } = $props();
 
   const rows = $derived(recentSessionRows(visits, workouts));
 </script>
