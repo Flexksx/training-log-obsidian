@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { RepsCount } from "../../src/domains/shared/reps-count.ts";
 import { ExerciseKey } from "../../src/workout/core/domain/exercise-key.ts";
 import type { ExerciseSet } from "../../src/workout/core/domain/workout.ts";
-import { seedDraft } from "../../src/workout/ui/exercise-logger/draft.ts";
+import { seedDraft } from "../../src/workout/ui/exercise-logger/draft-input/draft.ts";
 import {
   initialLoggerState,
   updateLoggerState,

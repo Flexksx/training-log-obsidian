@@ -10,7 +10,7 @@ import {
   withKind,
   withReps,
   withWeight,
-} from "../../src/workout/ui/exercise-logger/draft.ts";
+} from "../../src/workout/ui/exercise-logger/draft-input/draft.ts";
 
 const duration = (text: string): Duration => {
   const parsed = Duration.parse(text);

@@ -8,19 +8,12 @@ import { SegmentedControl } from "../../../design-system/SegmentedControl.tsx";
 import { Text } from "../../../design-system/Text.tsx";
 import type { ExerciseLog, ExerciseSet } from "../../core/domain/workout.ts";
 import { describeSet } from "../../set-description.ts";
-import {
-  type Draft,
-  withKind,
-  withMinutes,
-  withReps,
-  withSeconds,
-  withWeight,
-} from "./draft.ts";
+import { BodyweightDraftInput } from "./draft-input/BodyweightDraftInput.tsx";
+import { withKind } from "./draft-input/draft.ts";
+import { TimedDraftInput } from "./draft-input/TimedDraftInput.tsx";
+import type { Draft } from "./draft-input/types.ts";
+import { WeightDraftInput } from "./draft-input/WeightDraftInput.tsx";
 import type { ExercisePanel, SetRowActions } from "./exercise-panel.ts";
-import { MinutesInput } from "./inputs/MinutesInput.tsx";
-import { RepsInput } from "./inputs/RepsInput.tsx";
-import { SecondsInput } from "./inputs/SecondsInput.tsx";
-import { WeightInput } from "./inputs/WeightInput.tsx";
 import { summarizeSets } from "./set-summary.ts";
 
 const SET_KIND_OPTIONS = [
@@ -66,38 +59,11 @@ type SetFieldsProps = Pick<SetFormProps, "draft" | "changeDraft">;
 const SetFields = ({ draft, changeDraft }: SetFieldsProps) => {
   switch (draft.kind) {
     case "weight":
-      return (
-        <>
-          <RepsInput
-            value={draft.repCount}
-            onChange={repCount => changeDraft(withReps(draft, repCount))}
-          />
-          <WeightInput
-            value={draft.weight}
-            onChange={weight => changeDraft(withWeight(draft, weight))}
-          />
-        </>
-      );
+      return <WeightDraftInput draft={draft} changeDraft={changeDraft} />;
     case "bodyweight":
-      return (
-        <RepsInput
-          value={draft.repCount}
-          onChange={repCount => changeDraft(withReps(draft, repCount))}
-        />
-      );
+      return <BodyweightDraftInput draft={draft} changeDraft={changeDraft} />;
     case "timed":
-      return (
-        <>
-          <MinutesInput
-            value={draft.minutes}
-            onChange={minutes => changeDraft(withMinutes(draft, minutes))}
-          />
-          <SecondsInput
-            value={draft.seconds}
-            onChange={seconds => changeDraft(withSeconds(draft, seconds))}
-          />
-        </>
-      );
+      return <TimedDraftInput draft={draft} changeDraft={changeDraft} />;
   }
 };
 

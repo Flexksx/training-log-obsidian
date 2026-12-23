@@ -7,11 +7,11 @@ import { mergeCatalog } from "../core/domain/exercise-catalog.ts";
 import type { ExerciseKey } from "../core/domain/exercise-key.ts";
 import type { ExerciseLog, ExerciseSet } from "../core/domain/workout.ts";
 import {
-  type Draft,
   missingInputMessage,
   seedDraft,
   setFromDraft,
-} from "./exercise-logger/draft.ts";
+} from "./exercise-logger/draft-input/draft.ts";
+import type { Draft } from "./exercise-logger/draft-input/types.ts";
 import { ExerciseCard } from "./exercise-logger/ExerciseCard.tsx";
 import {
   type ExercisePanel,

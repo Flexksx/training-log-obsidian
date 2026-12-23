@@ -1,6 +1,6 @@
 import type { SetTarget } from "../../core/application/ports.ts";
 import type { ExerciseLog } from "../../core/domain/workout.ts";
-import type { Draft } from "./draft.ts";
+import type { Draft } from "./draft-input/types.ts";
 
 type SetEdit = {
   readonly target: SetTarget;

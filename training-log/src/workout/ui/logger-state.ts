@@ -1,5 +1,6 @@
 import type { SetTarget } from "../core/application/ports.ts";
-import { type Draft, seedDraft } from "./exercise-logger/draft.ts";
+import { seedDraft } from "./exercise-logger/draft-input/draft.ts";
+import type { Draft } from "./exercise-logger/draft-input/types.ts";
 import type { ExerciseFocus } from "./exercise-logger/exercise-panel.ts";
 import type { CatalogSearch } from "./exercise-search-bar/search-state.ts";
 

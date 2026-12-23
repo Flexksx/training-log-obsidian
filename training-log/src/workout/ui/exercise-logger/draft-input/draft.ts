@@ -2,29 +2,11 @@ import {
   Duration,
   joinMinutes,
   splitMinutes,
-} from "../../../domains/shared/duration.ts";
-import { RepsCount } from "../../../domains/shared/reps-count.ts";
-import { Weight } from "../../../domains/shared/weight.ts";
-import type { ExerciseSet, ExerciseSetKind } from "../../core/domain/workout.ts";
-
-export type WeightDraft = {
-  kind: "weight";
-  repCount: RepsCount | undefined;
-  weight: Weight | undefined;
-};
-
-export type BodyweightDraft = {
-  kind: "bodyweight";
-  repCount: RepsCount | undefined;
-};
-
-export type TimedDraft = {
-  kind: "timed";
-  minutes: number | null;
-  seconds: number | null;
-};
-
-export type Draft = WeightDraft | BodyweightDraft | TimedDraft;
+} from "../../../../domains/shared/duration.ts";
+import { RepsCount } from "../../../../domains/shared/reps-count.ts";
+import { Weight } from "../../../../domains/shared/weight.ts";
+import type { ExerciseSet, ExerciseSetKind } from "../../../core/domain/workout.ts";
+import type { BodyweightDraft, Draft, TimedDraft, WeightDraft } from "./types.ts";
 
 const DEFAULT_REPS = RepsCount.of(8);
 const DEFAULT_WEIGHT = Weight.of(20, "kg");
@@ -76,10 +58,10 @@ export const withKind = (draft: Draft, kind: ExerciseSetKind): Draft => {
   }
 };
 
-export const withReps = (
-  draft: WeightDraft | BodyweightDraft,
+export const withReps = <DraftType extends WeightDraft | BodyweightDraft>(
+  draft: DraftType,
   repCount: RepsCount | undefined,
-): WeightDraft | BodyweightDraft => ({
+): DraftType => ({
   ...draft,
   repCount,
 });
