@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Button } from "../../../design-system/Button.tsx";
 import { Card } from "../../../design-system/Card.tsx";
 import { CardHeader } from "../../../design-system/CardHeader.tsx";
@@ -6,13 +7,41 @@ import type { RankExerciseMatches } from "../../core/application/ports.ts";
 import type { SearchEntry } from "../../core/domain/exercise-catalog.ts";
 import type { ExerciseKey } from "../../core/domain/exercise-key.ts";
 import { ExerciseSearchBody } from "./exercise-search-body.tsx";
-import type { ExerciseSearchView } from "./search-state.ts";
+import type { ExerciseSearchView, OpenExerciseSearchView } from "./search-state.ts";
 
 type AddExerciseProps = {
   readonly view: ExerciseSearchView;
   readonly catalog: readonly SearchEntry[];
   readonly takenKeys: readonly ExerciseKey[];
   readonly rankMatches: RankExerciseMatches;
+};
+
+type ExerciseSearchCardProps = {
+  readonly header: ReactNode;
+  readonly children: ReactNode;
+};
+
+const ExerciseSearchCard = ({ header, children }: ExerciseSearchCardProps) => (
+  <Card variant="panel">
+    <CardHeader>{header}</CardHeader>
+    {children}
+  </Card>
+);
+
+const SearchHeader = ({ view }: { readonly view: OpenExerciseSearchView }) => {
+  switch (view.kind) {
+    case "first-exercise":
+      return <Text variant="title">Start with your first exercise</Text>;
+    case "searching":
+      return (
+        <>
+          <Text variant="title">Add exercise</Text>
+          <Button variant="link" onClick={view.close}>
+            Cancel
+          </Button>
+        </>
+      );
+  }
 };
 
 export const AddExercise = ({
@@ -31,35 +60,16 @@ export const AddExercise = ({
         </div>
       );
     case "first-exercise":
-      return (
-        <Card variant="panel">
-          <CardHeader>
-            <Text variant="title">Start with your first exercise</Text>
-          </CardHeader>
-          <ExerciseSearchBody
-            view={view}
-            catalog={catalog}
-            takenKeys={takenKeys}
-            rankMatches={rankMatches}
-          />
-        </Card>
-      );
     case "searching":
       return (
-        <Card variant="panel">
-          <CardHeader>
-            <Text variant="title">Add exercise</Text>
-            <Button variant="link" onClick={view.close}>
-              Cancel
-            </Button>
-          </CardHeader>
+        <ExerciseSearchCard header={<SearchHeader view={view} />}>
           <ExerciseSearchBody
             view={view}
             catalog={catalog}
             takenKeys={takenKeys}
             rankMatches={rankMatches}
           />
-        </Card>
+        </ExerciseSearchCard>
       );
   }
 };
