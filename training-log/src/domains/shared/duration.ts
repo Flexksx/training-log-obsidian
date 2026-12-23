@@ -11,9 +11,6 @@ export const splitMinutes = (totalSeconds: number) => ({
   seconds: totalSeconds % SECONDS_PER_MINUTE,
 });
 
-export const joinMinutes = (minutes: number, seconds: number): number =>
-  minutes * SECONDS_PER_MINUTE + seconds;
-
 const partOf = (text: string, pattern: RegExp): number =>
   Number(text.match(pattern)?.[1] ?? 0);
 
