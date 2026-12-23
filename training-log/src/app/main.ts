@@ -2,6 +2,7 @@ import {
   ItemView,
   type MarkdownPostProcessorContext,
   MarkdownRenderChild,
+  Notice,
   Plugin,
   PluginSettingTab,
   Setting,
@@ -9,13 +10,31 @@ import {
   TFile,
   type WorkspaceLeaf,
 } from "obsidian";
-import { type Component, mount, unmount } from "svelte";
-import WorkoutDashboard from "./dashboard/WorkoutDashboard.svelte";
-import ErrorMessage from "./ErrorMessage.svelte";
-import ExerciseLogger from "./exercise-logger/ExerciseLogger.svelte";
-import { ExerciseLoggerState } from "./exercise-logger/exercise-logger-state.svelte.ts";
-import { WORKOUT_LOGGER_BLOCK } from "./notes.ts";
-import { type SettingsData, TrainingLogSettings } from "./settings.svelte.ts";
+import { type ComponentType, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import "../styles.css";
+import {
+  logExercise,
+  logSet,
+  removeSet,
+  replaceSet,
+} from "../workout/core/application/use-cases.ts";
+import {
+  loadRecentExerciseKeys,
+  rankExerciseMatches,
+  readWorkoutSession,
+  updateWorkoutSession,
+  WORKOUT_LOGGER_BLOCK,
+  watchWorkoutNote,
+} from "../workout/obsidian/index.ts";
+import {
+  ExerciseLogger,
+  type ExerciseLoggerProps,
+  ExerciseLoggerState,
+} from "../workout/ui/index.ts";
+import { WorkoutDashboard } from "./dashboard/WorkoutDashboard.tsx";
+import { ErrorMessage } from "./ErrorMessage.tsx";
+import { type SettingsData, TrainingLogSettings } from "./settings.ts";
 
 const DASHBOARD_VIEW_TYPE = "training-log-dashboard";
 const DASHBOARD_TITLE = "Training dashboard";
@@ -25,14 +44,15 @@ const ACTIVITY_FOLDER_DESCRIPTION =
   "The folder with your activity notes, subfolders included. Leave it empty to read the whole vault.";
 
 const mountView = <Props extends Record<string, unknown>>(
-  view: Component<Props>,
+  view: ComponentType<Props>,
   props: Props,
   element: HTMLElement,
   context: MarkdownPostProcessorContext,
 ): void => {
   const child = new MarkdownRenderChild(element);
-  const mounted = mount(view, { target: element, props });
-  child.register(() => void unmount(mounted));
+  const root = createRoot(element);
+  root.render(createElement(view, props));
+  child.register(() => root.unmount());
   context.addChild(child);
 };
 
@@ -57,11 +77,14 @@ class DashboardView extends ItemView {
   }
 
   override onOpen(): Promise<void> {
-    const mounted = mount(WorkoutDashboard, {
-      target: this.contentEl,
-      props: { app: this.app, settings: this.#settings },
-    });
-    this.register(() => void unmount(mounted));
+    const root = createRoot(this.contentEl);
+    root.render(
+      createElement(WorkoutDashboard, {
+        app: this.app,
+        settings: this.#settings,
+      }),
+    );
+    this.register(() => root.unmount());
     return Promise.resolve();
   }
 }
@@ -78,7 +101,9 @@ class TrainingLogSettingTab extends PluginSettingTab {
 
   override display(): void {
     this.containerEl.empty();
-    const setting = new Setting(this.containerEl).setName("Activity folder").setDesc(ACTIVITY_FOLDER_DESCRIPTION);
+    const setting = new Setting(this.containerEl)
+      .setName("Activity folder")
+      .setDesc(ACTIVITY_FOLDER_DESCRIPTION);
     this.#renderActivityFolder(setting);
   }
 
@@ -114,20 +139,45 @@ export default class WorkoutTrackerPlugin extends Plugin {
     const settings = new TrainingLogSettings(await this.loadData());
     this.addSettingTab(new TrainingLogSettingTab(this, settings));
     this.registerView(DASHBOARD_VIEW_TYPE, leaf => new DashboardView(leaf, settings));
-    this.addRibbonIcon(DASHBOARD_ICON, OPEN_DASHBOARD_LABEL, () => void this.#openDashboard());
-    this.registerMarkdownCodeBlockProcessor(WORKOUT_LOGGER_BLOCK, (_source, element, context) => {
-      const file = this.app.vault.getAbstractFileByPath(context.sourcePath);
-      if (!(file instanceof TFile)) {
-        mountView(ErrorMessage, { message: `Exercise logger: cannot find ${context.sourcePath}` }, element, context);
-        return;
-      }
-      mountView(
-        ExerciseLogger,
-        { app: this.app, file, ui: this.#exerciseLoggerStateFor(file.path), settings },
-        element,
-        context,
-      );
-    });
+    this.addRibbonIcon(
+      DASHBOARD_ICON,
+      OPEN_DASHBOARD_LABEL,
+      () => void this.#openDashboard(),
+    );
+    this.registerMarkdownCodeBlockProcessor(
+      WORKOUT_LOGGER_BLOCK,
+      (_source, element, context) => {
+        const file = this.app.vault.getAbstractFileByPath(context.sourcePath);
+        if (!(file instanceof TFile)) {
+          mountView(
+            ErrorMessage,
+            { message: `Exercise logger: cannot find ${context.sourcePath}` },
+            element,
+            context,
+          );
+          return;
+        }
+        const updateSession = updateWorkoutSession(this.app, file);
+        mountView<ExerciseLoggerProps>(
+          ExerciseLogger,
+          {
+            ui: this.#exerciseLoggerStateFor(file.path),
+            readSession: () => readWorkoutSession(this.app, file),
+            watchSession: onChange => watchWorkoutNote(this.app, file, onChange),
+            loadRecentKeys: () =>
+              loadRecentExerciseKeys(this.app, settings.activityFolder, file),
+            rankMatches: rankExerciseMatches,
+            onAddExercise: key => logExercise(key, updateSession),
+            onLogSet: (key, set) => logSet(key, set, updateSession),
+            onReplaceSet: (target, set) => replaceSet(target, set, updateSession),
+            onRemoveSet: target => removeSet(target, updateSession),
+            notify: message => new Notice(message),
+          },
+          element,
+          context,
+        );
+      },
+    );
   }
 
   async #openDashboard(): Promise<void> {
@@ -136,11 +186,14 @@ export default class WorkoutTrackerPlugin extends Plugin {
     if (openDashboard) {
       return workspace.revealLeaf(openDashboard);
     }
-    return workspace.getLeaf("tab").setViewState({ type: DASHBOARD_VIEW_TYPE, active: true });
+    return workspace
+      .getLeaf("tab")
+      .setViewState({ type: DASHBOARD_VIEW_TYPE, active: true });
   }
 
   #exerciseLoggerStateFor(notePath: string): ExerciseLoggerState {
-    const state = this.#exerciseLoggerStatesByNotePath.get(notePath) ?? new ExerciseLoggerState();
+    const state =
+      this.#exerciseLoggerStatesByNotePath.get(notePath) ?? new ExerciseLoggerState();
     this.#exerciseLoggerStatesByNotePath.set(notePath, state);
     return state;
   }

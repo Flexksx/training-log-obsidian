@@ -1,4 +1,4 @@
-import { type IsoDate, weekdayIndex } from "./iso-date.ts";
+import type { IsoDate } from "../shared/iso-date.ts";
 
 export const WEEKDAY_NAMES = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 export type WeekdayName = (typeof WEEKDAY_NAMES)[number];
@@ -6,7 +6,9 @@ export type WeekdayName = (typeof WEEKDAY_NAMES)[number];
 const WEEKDAY_LENGTH = 3;
 
 export class Weekday {
-  static readonly ALL: readonly Weekday[] = WEEKDAY_NAMES.map((name, index) => new Weekday(index, name));
+  static readonly ALL: readonly Weekday[] = WEEKDAY_NAMES.map(
+    (name, index) => new Weekday(index, name),
+  );
 
   readonly index: number;
   readonly name: WeekdayName;
@@ -33,7 +35,7 @@ export class Weekday {
   }
 
   static ofDate(date: IsoDate): Weekday {
-    return Weekday.at(weekdayIndex(date));
+    return Weekday.at(date.weekdayIndex);
   }
 
   equals(other: Weekday): boolean {

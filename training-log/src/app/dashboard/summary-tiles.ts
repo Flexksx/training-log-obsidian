@@ -1,4 +1,8 @@
-import { ACTIVITIES, type ActivityKey, activityLabel } from "../../domains/activity/activities.ts";
+import {
+  ACTIVITIES,
+  type ActivityKey,
+  activityLabel,
+} from "../../domains/activity/activities.ts";
 import {
   type ActivityDays,
   countActivities,
@@ -7,15 +11,20 @@ import {
   WEEKLY_TARGET,
   weekStreaks,
 } from "../../domains/activity/consistency.ts";
-import { Duration } from "../../domains/activity/duration.ts";
-import { addDays, addWeeks, type IsoDate, weekStart } from "../../domains/activity/iso-date.ts";
 import type { Visit } from "../../domains/activity/visit.ts";
+import { Duration } from "../../domains/shared/duration.ts";
+import type { IsoDate } from "../../domains/shared/iso-date.ts";
 import { formatDate, formatRelativeDay, pluralize } from "../format.ts";
 
 const LOOKBACK_WEEKS = 4;
 const AVERAGE_DECIMALS = 1;
 
-export type TileContent = { label: string; value: string; unit?: string; detail: string };
+export type TileContent = {
+  label: string;
+  value: string;
+  unit?: string;
+  detail: string;
+};
 
 export type SummaryTiles = {
   week: TileContent;
@@ -25,8 +34,14 @@ export type SummaryTiles = {
   lastSession: TileContent;
 };
 
-const describeLast = (visits: readonly Visit[], date: IsoDate, activities: readonly ActivityKey[]): string => {
-  const duration = Duration.total(visits.filter(visit => visit.date === date).map(visit => visit.duration));
+const describeLast = (
+  visits: readonly Visit[],
+  date: IsoDate,
+  activities: readonly ActivityKey[],
+): string => {
+  const duration = Duration.total(
+    visits.filter(visit => visit.date.equals(date)).map(visit => visit.duration),
+  );
   return [
     activities.map(activityLabel).join(" + "),
     formatDate(date, { weekday: "short" }),
@@ -34,11 +49,15 @@ const describeLast = (visits: readonly Visit[], date: IsoDate, activities: reado
   ].join(" · ");
 };
 
-export const summarizeTiles = (days: ActivityDays, today: IsoDate, visits: readonly Visit[]): SummaryTiles => {
-  const thisWeek = countActivities(days, weekStart(today), today);
+export const summarizeTiles = (
+  days: ActivityDays,
+  today: IsoDate,
+  visits: readonly Visit[],
+): SummaryTiles => {
+  const thisWeek = countActivities(days, today.weekStart(), today);
   const remaining = Math.max(0, WEEKLY_TARGET - thisWeek);
   const streak = weekStreaks(days, today);
-  const lookbackStart = addDays(addWeeks(today, -LOOKBACK_WEEKS), 1);
+  const lookbackStart = today.addWeeks(-LOOKBACK_WEEKS).addDays(1);
   const lookbackAverage = countActivities(days, lookbackStart, today) / LOOKBACK_WEEKS;
   const split = countByActivity(days, lookbackStart, today);
   const last = lastActivity(days, today);
@@ -50,7 +69,10 @@ export const summarizeTiles = (days: ActivityDays, today: IsoDate, visits: reado
       unit: `/ ${WEEKLY_TARGET}`,
       detail: remaining ? `${pluralize(remaining, "session")} to go` : "Target hit",
     },
-    pips: Array.from({ length: Math.max(WEEKLY_TARGET, thisWeek) }, (_, index) => index < thisWeek),
+    pips: Array.from(
+      { length: Math.max(WEEKLY_TARGET, thisWeek) },
+      (_, index) => index < thisWeek,
+    ),
     streak: {
       label: "Week streak",
       value: String(streak.current),
@@ -61,12 +83,16 @@ export const summarizeTiles = (days: ActivityDays, today: IsoDate, visits: reado
       label: `Last ${LOOKBACK_WEEKS} weeks`,
       value: lookbackAverage.toFixed(AVERAGE_DECIMALS),
       unit: "/ week",
-      detail: ACTIVITIES.map(activity => `${activity.label} ${split[activity.key]}`).join(" · "),
+      detail: ACTIVITIES.map(
+        activity => `${activity.label} ${split[activity.key]}`,
+      ).join(" · "),
     },
     lastSession: {
       label: "Last session",
       value: last ? formatRelativeDay(last.date, today) : "None",
-      detail: last ? describeLast(visits, last.date, last.activities) : "Log one to start",
+      detail: last
+        ? describeLast(visits, last.date, last.activities)
+        : "Log one to start",
     },
   };
 };

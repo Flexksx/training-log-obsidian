@@ -1,5 +1,5 @@
+import type { IsoDate } from "../shared/iso-date.ts";
 import type { Activity } from "./activities.ts";
-import { addDays, type IsoDate } from "./iso-date.ts";
 import { Weekday } from "./weekday.ts";
 
 export const SCHEDULE_NOTE_TYPE = "training-schedule";
@@ -15,14 +15,16 @@ export type PlannedVisit = {
 
 const SEPARATORS = /[\s,]+/;
 
-const tokensOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : String(value ?? "").split(SEPARATORS));
+const tokensOf = (value: unknown): unknown[] =>
+  Array.isArray(value) ? value : String(value ?? "").split(SEPARATORS);
 
 const normalize = (token: unknown): string =>
   String(token ?? "")
     .trim()
     .toLowerCase();
 
-const tokens = (value: unknown): string[] => tokensOf(value).map(normalize).filter(Boolean);
+const tokens = (value: unknown): string[] =>
+  tokensOf(value).map(normalize).filter(Boolean);
 
 export const parseWeekdays = (value: unknown): Weekday[] => {
   const weekdays = new Set(tokens(value).map(token => Weekday.parse(token)));
@@ -39,13 +41,21 @@ export class ScheduleEntry {
   readonly weekdays: readonly Weekday[];
   readonly fields: readonly FieldType[];
 
-  private constructor(activity: Activity, weekdays: readonly Weekday[], fields: readonly FieldType[]) {
+  private constructor(
+    activity: Activity,
+    weekdays: readonly Weekday[],
+    fields: readonly FieldType[],
+  ) {
     this.activity = activity;
     this.weekdays = weekdays;
     this.fields = fields;
   }
 
-  static of(activity: Activity, weekdays: readonly Weekday[], fields: readonly FieldType[]): ScheduleEntry | undefined {
+  static of(
+    activity: Activity,
+    weekdays: readonly Weekday[],
+    fields: readonly FieldType[],
+  ): ScheduleEntry | undefined {
     return weekdays.length ? new ScheduleEntry(activity, weekdays, fields) : undefined;
   }
 
@@ -68,16 +78,22 @@ export class Schedule {
 
   plannedVisits(from: IsoDate, to: IsoDate): PlannedVisit[] {
     const visits = new Map<string, PlannedVisit>();
-    for (let date = from; date <= to; date = addDays(date, 1)) {
+    for (let date = from; !date.isAfter(to); date = date.addDays(1)) {
       for (const entry of this.entries) {
         if (!entry.occursOn(date)) {
           continue;
         }
-        visits.set(`${date}:${entry.activity.key}`, { date, activity: entry.activity, fields: entry.fields });
+        visits.set(`${date.value}:${entry.activity.key}`, {
+          date,
+          activity: entry.activity,
+          fields: entry.fields,
+        });
       }
     }
     return [...visits.values()].sort(
-      (left, right) => left.date.localeCompare(right.date) || left.activity.key.localeCompare(right.activity.key),
+      (left, right) =>
+        left.date.compare(right.date) ||
+        left.activity.key.localeCompare(right.activity.key),
     );
   }
 }

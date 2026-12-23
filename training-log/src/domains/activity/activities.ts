@@ -1,5 +1,15 @@
-export const GYM = { key: "gym", label: "Gym", noteType: "workout", noteTitle: "Workout" } as const;
-export const CAPOEIRA = { key: "capoeira", label: "Capoeira", noteType: "capoeira", noteTitle: "Capoeira" } as const;
+export const GYM = {
+  key: "gym",
+  label: "Gym",
+  noteType: "workout",
+  noteTitle: "Workout",
+} as const;
+export const CAPOEIRA = {
+  key: "capoeira",
+  label: "Capoeira",
+  noteType: "capoeira",
+  noteTitle: "Capoeira",
+} as const;
 export const ACTIVITIES = [GYM, CAPOEIRA] as const;
 
 export type Activity = (typeof ACTIVITIES)[number];
@@ -12,7 +22,9 @@ export const activityOfName = (value: unknown): Activity | undefined => {
   const name = String(value ?? "")
     .trim()
     .toLowerCase();
-  return ACTIVITIES.find(activity => activity.key === name || activity.label.toLowerCase() === name);
+  return ACTIVITIES.find(
+    activity => activity.key === name || activity.label.toLowerCase() === name,
+  );
 };
 
 export const activityLabel = (key: ActivityKey): string =>

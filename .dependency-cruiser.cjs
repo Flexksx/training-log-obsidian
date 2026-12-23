@@ -1,17 +1,25 @@
 const base = require('./config/dependency-cruiser.base.cjs');
 
 const SOURCE = '^training-log/src/';
-const WORKOUT_SOURCE = `${SOURCE}domains/workout/`;
-const LIBRARIES = '^training-log/src/(domains/activity|domains/workout|design-system)/';
-const CORE = `${SOURCE}domains/`;
+const WORKOUT_CORE = `${SOURCE}workout/core/`;
+const WORKOUT_DOMAIN = `${WORKOUT_CORE}domain/`;
+const WORKOUT_APPLICATION = `${WORKOUT_CORE}application/`;
+const WORKOUT_UI = `${SOURCE}workout/ui/`;
+const WORKOUT_OBSIDIAN = `${SOURCE}workout/obsidian/`;
+const WORKOUT_SET_DESCRIPTION = `${SOURCE}workout/set-description\\.ts$`;
+const SHARED_DOMAIN = `${SOURCE}domains/shared/`;
+const SHARED_OBSIDIAN = `${SOURCE}obsidian/`;
+const ACTIVITY_DOMAIN = `${SOURCE}domains/activity/`;
+const DESIGN_SYSTEM = `${SOURCE}design-system/`;
+const LIBRARIES = `${SOURCE}(domains/activity|workout/core|design-system)/`;
+const CORE = `${SOURCE}(domains|workout/core)/`;
 const APP_SOURCE = `${SOURCE}app/`;
 const PLUGIN_ENTRY = `${APP_SOURCE}main\\.ts$`;
 const VAULT_ADAPTERS = `${APP_SOURCE}(main|notes|dashboard/load-dashboard)\\.ts$`;
 const OBSIDIAN = '(^|node_modules/)obsidian(/|$)';
-const SVELTE = 'node_modules/svelte/';
+const REACT = 'node_modules/react(-dom)?/';
 const CONFIG_FILES = '\\.config\\.(js|mjs|cjs)$';
-const COMPONENTS = '\\.svelte$';
-const COMPONENT_OR_STATE = '\\.svelte(\\.ts)?$';
+const COMPONENTS = '\\.tsx$';
 
 const baseRules = base.forbidden.map(rule => {
   if (rule.name === 'no-dev-deps-in-production') {
@@ -20,9 +28,6 @@ const baseRules = base.forbidden.map(rule => {
       from: { ...rule.from, pathNot: [...rule.from.pathNot, CONFIG_FILES] },
       to: { ...rule.to, pathNot: OBSIDIAN, dependencyTypesNot: ['npm-peer'] },
     };
-  }
-  if (rule.name === 'no-duplicate-dep-types') {
-    return { ...rule, to: { ...rule.to, pathNot: SVELTE } };
   }
   if (rule.name === 'no-orphans') {
     return { ...rule, from: { ...rule.from, pathNot: [...rule.from.pathNot, PLUGIN_ENTRY, CONFIG_FILES] } };
@@ -55,43 +60,115 @@ module.exports = {
       to: { path: APP_SOURCE },
     },
     {
-      name: 'workout-domain-does-not-import-outer-layers',
+      name: 'workout-domain-depends-only-on-domain',
       severity: 'error',
-      from: { path: `${WORKOUT_SOURCE}domain/` },
-      to: { path: `${WORKOUT_SOURCE}(application|adapter|data)/` },
+      from: { path: WORKOUT_DOMAIN },
+      to: { pathNot: [WORKOUT_DOMAIN, SHARED_DOMAIN], dependencyTypesNot: ['core'] },
     },
     {
-      name: 'workout-application-does-not-import-adapters-or-data',
+      name: 'workout-application-depends-only-on-application-and-domain',
       severity: 'error',
-      from: { path: `${WORKOUT_SOURCE}application/` },
-      to: { path: `${WORKOUT_SOURCE}(adapter|data)/` },
+      from: { path: WORKOUT_APPLICATION },
+      to: {
+        pathNot: [WORKOUT_APPLICATION, WORKOUT_DOMAIN, SHARED_DOMAIN],
+        dependencyTypesNot: ['core'],
+      },
+    },
+    {
+      name: 'shared-domain-does-not-depend-on-outer-layers',
+      severity: 'error',
+      from: { path: SHARED_DOMAIN },
+      to: { pathNot: SHARED_DOMAIN, dependencyTypesNot: ['core'] },
+    },
+    {
+      name: 'workout-ui-depends-only-on-workout-and-presentation',
+      severity: 'error',
+      from: { path: WORKOUT_UI },
+      to: {
+        path: SOURCE,
+        pathNot: [
+          WORKOUT_UI,
+          WORKOUT_APPLICATION,
+          WORKOUT_DOMAIN,
+          WORKOUT_SET_DESCRIPTION,
+          SHARED_DOMAIN,
+          DESIGN_SYSTEM,
+        ],
+      },
+    },
+    {
+      name: 'workout-ui-does-not-import-obsidian',
+      severity: 'error',
+      from: { path: WORKOUT_UI },
+      to: { path: OBSIDIAN },
+    },
+    {
+      name: 'workout-obsidian-uses-ports-not-use-cases-or-wiring',
+      severity: 'error',
+      from: { path: WORKOUT_OBSIDIAN },
+      to: {
+        path: SOURCE,
+        pathNot: [
+          WORKOUT_OBSIDIAN,
+          `${WORKOUT_APPLICATION}ports\\.ts$`,
+          WORKOUT_DOMAIN,
+          WORKOUT_SET_DESCRIPTION,
+          SHARED_DOMAIN,
+          SHARED_OBSIDIAN,
+          ACTIVITY_DOMAIN,
+        ],
+      },
+    },
+    {
+      name: 'shared-vault-code-does-not-import-feature-adapters-or-wiring',
+      severity: 'error',
+      from: { path: SHARED_OBSIDIAN },
+      to: { path: SOURCE, pathNot: [SHARED_OBSIDIAN, SHARED_DOMAIN, ACTIVITY_DOMAIN] },
+    },
+    {
+      name: 'workout-set-description-depends-only-on-domain',
+      severity: 'error',
+      from: { path: WORKOUT_SET_DESCRIPTION },
+      to: { pathNot: [WORKOUT_DOMAIN, SHARED_DOMAIN] },
+    },
+    {
+      name: 'app-uses-workout-adapter-entry-points',
+      severity: 'error',
+      from: { path: APP_SOURCE },
+      to: {
+        path: [WORKOUT_UI, WORKOUT_OBSIDIAN],
+        pathNot: [`${WORKOUT_UI}index\\.ts$`, `${WORKOUT_OBSIDIAN}index\\.ts$`],
+      },
     },
     {
       name: 'libs-do-not-import-obsidian',
-      comment: 'Only the app talks to Obsidian.',
+      comment: 'Only the app and Obsidian adapters talk to Obsidian.',
       severity: 'error',
       from: { path: LIBRARIES },
       to: { path: OBSIDIAN },
     },
     {
-      name: 'domain-libs-do-not-import-svelte',
-      comment: 'activity and workout are plain TypeScript. Only design-system uses Svelte.',
+      name: 'domain-libs-do-not-import-react',
+      comment: 'The activity and workout domains and application are plain TypeScript.',
       severity: 'error',
       from: { path: CORE },
-      to: { path: SVELTE },
+      to: { path: REACT },
     },
     {
-      name: 'only-vault-adapters-import-obsidian',
-      comment: 'Components and view logic receive data. main.ts, notes.ts and load-dashboard.ts read and write the vault.',
+      name: 'only-obsidian-adapters-and-components-import-obsidian',
+      comment: 'Plain view logic does not depend on Obsidian. Adapters use its vault or fuzzy search API.',
       severity: 'error',
       from: { path: APP_SOURCE, pathNot: [VAULT_ADAPTERS, COMPONENTS] },
       to: { path: OBSIDIAN },
     },
     {
       name: 'view-logic-does-not-import-components',
-      comment: 'Plain .ts modules hold view logic. They never depend on a component.',
+      comment: 'Plain .ts modules hold view logic. They never depend on a .tsx component.',
       severity: 'error',
-      from: { path: APP_SOURCE, pathNot: [COMPONENT_OR_STATE, PLUGIN_ENTRY] },
+      from: {
+        path: [APP_SOURCE, WORKOUT_UI],
+        pathNot: [COMPONENTS, PLUGIN_ENTRY, `${WORKOUT_UI}index\\.ts$`],
+      },
       to: { path: COMPONENTS },
     },
   ],

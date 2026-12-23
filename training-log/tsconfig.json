@@ -2,7 +2,8 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["node", "svelte"]
+    "types": ["node"],
+    "jsx": "react-jsx"
   },
   "include": ["src", "tests"]
 }

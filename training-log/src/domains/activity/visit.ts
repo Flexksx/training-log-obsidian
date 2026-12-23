@@ -1,6 +1,6 @@
+import type { Duration } from "../shared/duration.ts";
+import type { IsoDate } from "../shared/iso-date.ts";
 import type { Activity } from "./activities.ts";
-import type { Duration } from "./duration.ts";
-import type { IsoDate } from "./iso-date.ts";
 import type { Kilocalories } from "./kilocalories.ts";
 import type { FieldType } from "./schedule.ts";
 

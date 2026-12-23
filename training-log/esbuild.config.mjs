@@ -1,14 +1,16 @@
 import { copyFile, mkdir, rename } from "node:fs/promises";
 import { builtinModules } from "node:module";
 import esbuild from "esbuild";
-import sveltePlugin from "esbuild-svelte";
 
 const outputDirectory = process.env.OBSIDIAN_PLUGIN_DIR ?? "dist";
+const isWatch = process.argv.includes("--watch");
 
 const renameStylesheet = {
   name: "rename-stylesheet",
   setup(build) {
-    build.onEnd(() => rename(`${outputDirectory}/main.css`, `${outputDirectory}/styles.css`));
+    build.onEnd(() =>
+      rename(`${outputDirectory}/main.css`, `${outputDirectory}/styles.css`),
+    );
   },
 };
 
@@ -18,16 +20,20 @@ const options = {
   bundle: true,
   format: "cjs",
   target: "es2022",
-  conditions: ["svelte", "browser"],
+  jsx: "automatic",
+  conditions: ["browser"],
+  define: {
+    "process.env.NODE_ENV": isWatch ? '"development"' : '"production"',
+  },
   external: ["obsidian", "electron", "@codemirror/*", "@lezer/*", ...builtinModules],
-  plugins: [sveltePlugin({ compilerOptions: { css: "external" } }), renameStylesheet],
+  plugins: [renameStylesheet],
   logLevel: "info",
 };
 
 await mkdir(outputDirectory, { recursive: true });
 await copyFile("../manifest.json", `${outputDirectory}/manifest.json`);
 
-if (process.argv.includes("--watch")) {
+if (isWatch) {
   await (await esbuild.context(options)).watch();
 } else {
   await esbuild.build(options);

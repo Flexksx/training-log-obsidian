@@ -12,7 +12,9 @@ export const scaleOf = (weeks: readonly WeekEnergy[]): number =>
   Math.max(MINIMUM_SCALE_SECONDS, ...weeks.map(week => totalDuration(week).seconds));
 
 export const summarizeWeek = (week: WeekEnergy | undefined): string =>
-  week ? `${totalDuration(week).format()} · ${week.kilocalories.format()}` : "nothing logged";
+  week
+    ? `${totalDuration(week).format()} · ${week.kilocalories.format()}`
+    : "nothing logged";
 
 export const describeWeek = (week: WeekEnergy): string =>
   [
@@ -21,7 +23,9 @@ export const describeWeek = (week: WeekEnergy): string =>
       activity => `${activity.label} ${week.durations[activity.key].format()}`,
     ),
     week.kilocalories.format(),
-    week.untimedVisits ? `${pluralize(week.untimedVisits, "session")} without duration` : "",
+    week.untimedVisits
+      ? `${pluralize(week.untimedVisits, "session")} without duration`
+      : "",
   ]
     .filter(Boolean)
     .join("\n");

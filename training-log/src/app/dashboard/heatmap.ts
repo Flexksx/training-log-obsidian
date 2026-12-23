@@ -1,14 +1,7 @@
 import type { SwatchVariant } from "../../design-system/types.ts";
 import { type ActivityKey, activityLabel } from "../../domains/activity/activities.ts";
 import type { ActivityDays } from "../../domains/activity/consistency.ts";
-import {
-  addDays,
-  addWeeks,
-  DAYS_PER_WEEK,
-  fromIsoDate,
-  type IsoDate,
-  weekStart,
-} from "../../domains/activity/iso-date.ts";
+import { DAYS_PER_WEEK, type IsoDate } from "../../domains/shared/iso-date.ts";
 import { formatDate, formatShortDate } from "../format.ts";
 import { SERIES_OF_ACTIVITY } from "../series.ts";
 
@@ -16,11 +9,14 @@ export const DAY_LABELS = ["Mon", "", "Wed", "", "Fri", "", "Sun"];
 
 const MONTH_LABEL_MIN_WEEKS = [1, 2];
 
-const monthOf = (date: IsoDate): number => fromIsoDate(date).getMonth();
+const monthOf = (date: IsoDate): number => date.toDate().getMonth();
 
-const firstWeekOf = (today: IsoDate, weekCount: number): IsoDate => addWeeks(weekStart(today), -(weekCount - 1));
+const firstWeekOf = (today: IsoDate, weekCount: number): IsoDate =>
+  today.weekStart().addWeeks(-(weekCount - 1));
 
-export const cellVariant = (activities: ReadonlySet<ActivityKey> | undefined): SwatchVariant => {
+export const cellVariant = (
+  activities: ReadonlySet<ActivityKey> | undefined,
+): SwatchVariant => {
   const done = [...(activities ?? [])];
   if (done.length > 1) {
     return "mixed";
@@ -30,25 +26,29 @@ export const cellVariant = (activities: ReadonlySet<ActivityKey> | undefined): S
 };
 
 export const describeDay = (days: ActivityDays, date: IsoDate): string => {
-  const done = [...(days.get(date) ?? [])].map(activityLabel);
+  const done = [...(days.get(date.value) ?? [])].map(activityLabel);
   return `${formatShortDate(date)} · ${done.join(" + ") || "rest"}`;
 };
 
 export const monthLabels = (today: IsoDate, weekCount: number): string[] => {
   const firstWeek = firstWeekOf(today, weekCount);
   return Array.from({ length: weekCount }, (_, week) => {
-    const date = addWeeks(firstWeek, week);
+    const date = firstWeek.addWeeks(week);
     const startsMonth =
       week === 0
-        ? MONTH_LABEL_MIN_WEEKS.every(weeks => monthOf(addWeeks(date, weeks)) === monthOf(date))
-        : monthOf(date) !== monthOf(addWeeks(date, -1));
-    return startsMonth && week < weekCount - 1 ? formatDate(date, { month: "short" }) : "";
+        ? MONTH_LABEL_MIN_WEEKS.every(
+            weeks => monthOf(date.addWeeks(weeks)) === monthOf(date),
+          )
+        : monthOf(date) !== monthOf(date.addWeeks(-1));
+    return startsMonth && week < weekCount - 1
+      ? formatDate(date, { month: "short" })
+      : "";
   });
 };
 
 export const heatmapDates = (today: IsoDate, weekCount: number): IsoDate[] => {
   const firstWeek = firstWeekOf(today, weekCount);
-  return Array.from({ length: weekCount * DAYS_PER_WEEK }, (_, index) => addDays(firstWeek, index)).filter(
-    date => date <= today,
-  );
+  return Array.from({ length: weekCount * DAYS_PER_WEEK }, (_, index) =>
+    firstWeek.addDays(index),
+  ).filter(date => !date.isAfter(today));
 };
