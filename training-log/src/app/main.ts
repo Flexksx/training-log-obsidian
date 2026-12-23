@@ -30,7 +30,7 @@ import {
 import { ExerciseLogger, type ExerciseLoggerProps } from "../workout/ui/index.ts";
 import { WorkoutDashboard } from "./dashboard/WorkoutDashboard.tsx";
 import { ErrorMessage } from "./ErrorMessage.tsx";
-import { Icon } from "./icon.tsx";
+import { ObsidianIcon } from "./obsidian-icon.tsx";
 import { type SettingsData, TrainingLogSettings } from "./settings.ts";
 
 const DASHBOARD_VIEW_TYPE = "training-log-dashboard";
@@ -156,7 +156,7 @@ export default class WorkoutTrackerPlugin extends Plugin {
         mountView<ExerciseLoggerProps>(
           ExerciseLogger,
           {
-            Icon,
+            Icon: ObsidianIcon,
             readSession: () => readWorkoutSession(this.app, file),
             watchSession: onChange => watchWorkoutNote(this.app, file, onChange),
             loadRecentKeys: () =>

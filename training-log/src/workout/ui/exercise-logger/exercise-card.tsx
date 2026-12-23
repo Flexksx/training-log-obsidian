@@ -3,18 +3,17 @@ import { Button } from "../../../design-system/Button.tsx";
 import { Card } from "../../../design-system/Card.tsx";
 import { CardBody } from "../../../design-system/CardBody.tsx";
 import { CardHeader } from "../../../design-system/CardHeader.tsx";
-import { ListRow } from "../../../design-system/ListRow.tsx";
 import { SegmentedControl } from "../../../design-system/SegmentedControl.tsx";
 import { Text } from "../../../design-system/Text.tsx";
 import type { ExerciseLog, ExerciseSet } from "../../core/domain/workout.ts";
-import { describeSet } from "../../set-description.ts";
 import type { IconComponent } from "../exercise-logger-props.ts";
 import { BodyweightDraftInput } from "./draft-input/bodyweight-draft-input.tsx";
 import { withKind } from "./draft-input/draft.ts";
 import { TimedDraftInput } from "./draft-input/timed-draft-input.tsx";
 import type { Draft } from "./draft-input/types.ts";
 import { WeightDraftInput } from "./draft-input/weight-draft-input.tsx";
-import type { ExercisePanel, SetRowActions } from "./exercise-panel.ts";
+import type { ExercisePanel } from "./exercise-panel.ts";
+import { SetRow } from "./set-row.tsx";
 import { summarizeSets } from "./set-summary.ts";
 
 const SET_KIND_OPTIONS = [
@@ -64,42 +63,6 @@ const SetForm = ({ draft, changeDraft, actions, Icon }: SetFormProps) => (
       <div className="exercise-card-actions">{actions}</div>
     </div>
   </>
-);
-
-type SetRowProps = {
-  readonly number: number;
-  readonly set: ExerciseSet;
-  readonly actions?: SetRowActions;
-  readonly Icon: IconComponent;
-};
-
-const SetRow = ({ number, set, actions, Icon }: SetRowProps) => (
-  <ListRow variant="compact">
-    <div className="exercise-card-set">
-      <span className="exercise-card-number">
-        <Text variant="faint">{number}</Text>
-      </span>
-      <span className="exercise-card-description">{describeSet(set)}</span>
-      {actions ? (
-        <>
-          <Button
-            variant="icon"
-            ariaLabel={`Edit set ${number}`}
-            onClick={actions.edit}
-          >
-            <Icon name="pencil" />
-          </Button>
-          <Button
-            variant="icon"
-            ariaLabel={`Remove set ${number}`}
-            onClick={actions.remove}
-          >
-            <Icon name="trash-2" />
-          </Button>
-        </>
-      ) : null}
-    </div>
-  </ListRow>
 );
 
 type SetListProps = {

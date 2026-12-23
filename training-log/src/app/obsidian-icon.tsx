@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 
 type IconProps = { name: string };
 
-export const Icon = ({ name }: IconProps) => {
+export const ObsidianIcon = ({ name }: IconProps) => {
   const container = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
