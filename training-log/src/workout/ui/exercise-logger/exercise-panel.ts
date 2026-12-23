@@ -37,7 +37,7 @@ export type ExercisePanel =
     })
   | { readonly kind: "saving-set"; readonly number: number };
 
-export const focusedExerciseName = (focus: ExerciseFocus): string | undefined => {
+const focusedExerciseName = (focus: ExerciseFocus): string | undefined => {
   switch (focus.kind) {
     case "last-exercise":
       return undefined;

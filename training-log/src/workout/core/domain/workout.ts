@@ -45,12 +45,6 @@ export type WorkoutUpdated = {
   readonly session: WorkoutSession;
 };
 
-export const startWorkoutSession = (date: IsoDate): WorkoutSession => ({
-  kind: "workout",
-  date,
-  exercises: [],
-});
-
 export const logExercise = (
   session: WorkoutSession,
   key: ExerciseKey,

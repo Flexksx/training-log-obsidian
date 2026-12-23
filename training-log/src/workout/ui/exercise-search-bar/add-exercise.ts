@@ -13,7 +13,7 @@ export type ExerciseSearchResults = {
   readonly newKey: ExerciseKey | undefined;
 };
 
-export const canCreateExercise = (
+const canCreateExercise = (
   catalog: readonly SearchEntry[],
   takenKeys: readonly ExerciseKey[],
   typed: ExerciseKey,

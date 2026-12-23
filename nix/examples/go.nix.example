@@ -1,5 +1,0 @@
-{
-  perSystem = {pkgs, ...}: {
-    shellPackages = with pkgs; [go gopls golangci-lint gofumpt];
-  };
-}

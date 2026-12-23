@@ -29,12 +29,6 @@ const KILOGRAM_STEP = 2.5;
 const MINUTE_STEP = 1;
 const SECOND_STEP = 5;
 
-export const KIND_OPTIONS = [
-  { value: "weight", label: "Weight" },
-  { value: "bodyweight", label: "Body weight" },
-  { value: "timed", label: "Time" },
-] as const satisfies readonly { value: ExerciseSetKind; label: string }[];
-
 export const KIND_FIELDS: Record<
   ExerciseSetKind,
   readonly { label: string; field: DraftField; step: number }[]

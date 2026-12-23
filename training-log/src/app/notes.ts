@@ -24,8 +24,7 @@ import {
   noteDate,
   notesIn,
 } from "../obsidian/vault-notes.ts";
-import type { CreateWorkoutSession } from "../workout/core/application/ports.ts";
-import { readWorkoutSession, WORKOUT_LOGGER_BLOCK } from "../workout/obsidian/index.ts";
+import { WORKOUT_LOGGER_BLOCK } from "../workout/obsidian/index.ts";
 
 const FRONTMATTER_FENCE = "---";
 const CODE_FENCE = "```";
@@ -131,19 +130,3 @@ export const setNoteStatus = async (
     frontmatter.status = status;
   });
 };
-
-const WORKOUT_NOTE_FIELDS: readonly FieldType[] = ["duration", "kcal"];
-
-export const createWorkoutSession =
-  (app: App, activityFolder: string): CreateWorkoutSession =>
-  async session => {
-    const note = await ensureActivityNote(
-      app,
-      activityFolder,
-      session.date,
-      GYM,
-      WORKOUT_NOTE_FIELDS,
-      "done",
-    );
-    return readWorkoutSession(app, note, session.date);
-  };
