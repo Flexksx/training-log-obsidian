@@ -7,10 +7,7 @@ import {
   noteDate,
   notesIn,
 } from "../../obsidian/vault-notes.ts";
-import type {
-  FindWorkoutSessionByDate,
-  UpdateWorkoutSession,
-} from "../core/application/ports.ts";
+import type { UpdateWorkoutSession } from "../core/application/ports.ts";
 import type { ExerciseKey } from "../core/domain/exercise-key.ts";
 import type { WorkoutSession } from "../core/domain/workout.ts";
 import { applySessionChange, parseNote, sessionOf } from "./markdown-session.ts";
@@ -74,18 +71,6 @@ export const watchWorkoutNote = (
   });
   return () => app.vault.offref(reference);
 };
-
-export const findWorkoutSessionByDate =
-  (app: App, activityFolder: string): FindWorkoutSessionByDate =>
-  async date => {
-    const file = workoutNotesIn(app, activityFolder).find(candidate =>
-      noteDate(app, candidate).equals(date),
-    );
-    if (file === undefined) {
-      return undefined;
-    }
-    return sessionOf(date, parseNote(await app.vault.cachedRead(file)));
-  };
 
 export const updateWorkoutSession =
   (app: App, file: TFile): UpdateWorkoutSession =>

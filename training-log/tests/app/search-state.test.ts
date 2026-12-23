@@ -2,19 +2,23 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ExerciseKey } from "../../src/workout/core/domain/exercise-key.ts";
 import {
+  closedSearch,
   type SearchViewActions,
+  searchFor,
   searchViewOf,
 } from "../../src/workout/ui/exercise-search-bar/search-state.ts";
 
 const actions = (calls: string[]): SearchViewActions => ({
   changeQuery: query => {
     calls.push(`change:${query}`);
+    return searchFor(query);
   },
   add: () => {
     calls.push("add");
   },
   close: () => {
     calls.push("close");
+    return closedSearch();
   },
 });
 
@@ -41,7 +45,7 @@ test("a closed search with exercises opens an empty search", () => {
   );
 
   assert.ok(view.kind === "closed");
-  view.open();
+  assert.deepEqual(view.open(), { kind: "searching", query: "" });
   assert.deepEqual(calls, ["change:"]);
 });
 
@@ -55,6 +59,6 @@ test("a searching view with exercises keeps the query and can close", () => {
 
   assert.ok(view.kind === "searching");
   assert.equal(view.query, "bp");
-  view.close();
+  assert.deepEqual(view.close(), { kind: "closed" });
   assert.deepEqual(calls, ["close"]);
 });

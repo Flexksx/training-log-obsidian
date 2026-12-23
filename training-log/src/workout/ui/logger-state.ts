@@ -1,7 +1,12 @@
 import type { SetTarget } from "../core/application/ports.ts";
-import { type Draft, seedDraft } from "./exercise-logger/draft.ts";
+import { seedDraft } from "./exercise-logger/draft-input/draft.ts";
+import type { Draft } from "./exercise-logger/draft-input/types.ts";
 import type { ExerciseFocus } from "./exercise-logger/exercise-panel.ts";
-import type { CatalogSearch } from "./exercise-search-bar/search-state.ts";
+import {
+  type CatalogSearch,
+  closedSearch,
+  searchFor,
+} from "./exercise-search-bar/search-state.ts";
 
 export type LoggerState = Readonly<{
   focus: ExerciseFocus;
@@ -24,7 +29,7 @@ export type LoggerAction =
 
 export const initialLoggerState = (): LoggerState => ({
   focus: { kind: "last-exercise" },
-  search: { kind: "closed" },
+  search: closedSearch(),
   drafts: {},
 });
 
@@ -96,9 +101,9 @@ export const updateLoggerState = (
     case "select":
       return { ...state, focus: { kind: "appending", name: action.name } };
     case "closeAdd":
-      return { ...state, search: { kind: "closed" } };
+      return { ...state, search: closedSearch() };
     case "search":
-      return { ...state, search: { kind: "searching", query: action.query } };
+      return { ...state, search: searchFor(action.query) };
     case "saveDraft":
       return {
         ...state,
@@ -132,7 +137,7 @@ export const updateLoggerState = (
       return {
         ...state,
         focus: { kind: "appending", name: action.name },
-        search: { kind: "closed" },
+        search: closedSearch(),
       };
   }
 };

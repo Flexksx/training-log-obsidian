@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Duration } from "../../../src/domains/shared/duration.ts";
 import { RepsCount } from "../../../src/domains/shared/reps-count.ts";
+import { TimedSetDuration } from "../../../src/domains/shared/timed-set-duration.ts";
 import { Weight } from "../../../src/domains/shared/weight.ts";
 import type { ExerciseSet } from "../../../src/workout/core/domain/workout.ts";
 import {
@@ -26,12 +26,14 @@ const bodyweightSet: ExerciseSet = {
   repCount: RepsCount.of(10),
 };
 
-const timedDuration = Duration.parse("1 min 30 s");
+const timedDuration = TimedSetDuration.of(1, 30);
 assert.ok(timedDuration);
 const timedSet: ExerciseSet = { kind: "timed", duration: timedDuration };
 
 test("deserializeSet reads legacy weighted bullets", () => {
   assert.deepEqual(deserializeSet("- 8 reps × 17.5 kg"), weightSet);
+  assert.deepEqual(deserializeSet("- 8 x 17.5 kg"), weightSet);
+  assert.deepEqual(deserializeSet("- 6 x 135 lbs"), poundsSet);
 });
 
 test("deserializeSet rejects malformed set lines", () => {
@@ -44,8 +46,8 @@ test("deserializeSet rejects malformed set lines", () => {
 });
 
 const canonicalSets: readonly (readonly [string, ExerciseSet])[] = [
-  ["- 8 x 17.5 kg", weightSet],
-  ["- 6 x 135 lbs", poundsSet],
+  ["- 8 reps x 17.5 kg", weightSet],
+  ["- 6 reps x 135 lbs", poundsSet],
   ["- 10 reps", bodyweightSet],
   ["- 1 min 30 s", timedSet],
 ];
@@ -61,7 +63,7 @@ for (const [bullet, set] of canonicalSets) {
 }
 
 test("a timed set round-trips fractional seconds without rounding", () => {
-  const duration = Duration.fromSeconds(61.25);
+  const duration = TimedSetDuration.of(0, 61.25);
   assert.ok(duration);
   const set: ExerciseSet = { kind: "timed", duration };
   assert.deepEqual(deserializeSet(serializeSet(set)), set);

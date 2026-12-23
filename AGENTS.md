@@ -39,10 +39,11 @@ tests.
   and shared domain cannot import third-party packages.
 - Domain values are classes with a private constructor and a factory that
   returns `undefined` for bad input or throws when the invariant is already
-  known: `Duration`, `Kilocalories`, `Weekday`, `Visit`, `Schedule` in
-  `training-log/src/domains/activity`, and `ExerciseKey` in
-  `training-log/src/workout/core/domain`. A method
-  returns a new object. Free functions stay pure and run over them.
+  known: `Duration`, `RepsCount`, `TimedSetDuration` and `Weight` in
+  `training-log/src/domains/shared`, `Kilocalories`, `Weekday`, `Visit` and
+  `Schedule` in `training-log/src/domains/activity`, and `ExerciseKey` in
+  `training-log/src/workout/core/domain`. A method returns a new object. Free
+  functions stay pure and run over them.
 - The package ships TypeScript source with no build step. Imports use relative
   paths and keep the `.ts` or `.tsx` extension, so `node --test` runs the tests
   with type stripping.

@@ -3,16 +3,26 @@ import type { ExerciseKey } from "../../core/domain/exercise-key.ts";
 export type CatalogSearch =
   { readonly kind: "closed" } | { readonly kind: "searching"; readonly query: string };
 
+export const closedSearch = (): CatalogSearch => ({ kind: "closed" });
+
+export const searchFor = (query: string): CatalogSearch => ({
+  kind: "searching",
+  query,
+});
+
 type SearchInput = {
   readonly query: string;
-  readonly changeQuery: (query: string) => void;
+  readonly changeQuery: (query: string) => CatalogSearch;
   readonly add: (key: ExerciseKey) => void;
 };
 
 export type ExerciseSearchView =
-  | { readonly kind: "closed"; readonly open: () => void }
+  | { readonly kind: "closed"; readonly open: () => CatalogSearch }
   | (SearchInput & { readonly kind: "first-exercise" })
-  | (SearchInput & { readonly kind: "searching"; readonly close: () => void });
+  | (SearchInput & {
+      readonly kind: "searching";
+      readonly close: () => CatalogSearch;
+    });
 
 export type OpenExerciseSearchView = Exclude<
   ExerciseSearchView,
@@ -20,9 +30,9 @@ export type OpenExerciseSearchView = Exclude<
 >;
 
 export type SearchViewActions = {
-  readonly changeQuery: (query: string) => void;
+  readonly changeQuery: (query: string) => CatalogSearch;
   readonly add: (key: ExerciseKey) => void;
-  readonly close: () => void;
+  readonly close: () => CatalogSearch;
 };
 
 const queryOf = (search: CatalogSearch): string => {

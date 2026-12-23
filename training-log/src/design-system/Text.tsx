@@ -8,7 +8,6 @@ type TextVariant =
   | "caption"
   | "note"
   | "label"
-  | "eyebrow"
   | "faint"
   | "strong"
   | "emphasis"
@@ -16,10 +15,6 @@ type TextVariant =
   | "axis"
   | "axis-muted"
   | "readout"
-  | "tally"
-  | "tally-none"
-  | "delta"
-  | "delta-active"
   | "error";
 
 type TextProps = { variant: TextVariant; children: ReactNode };

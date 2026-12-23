@@ -1,10 +1,12 @@
+import type { ComponentType } from "react";
 import type { RankExerciseMatches, SetTarget } from "../core/application/ports.ts";
 import type { ExerciseKey } from "../core/domain/exercise-key.ts";
 import type { ExerciseSet, WorkoutSession } from "../core/domain/workout.ts";
-import type { ExerciseLoggerState } from "./exercise-logger-state.ts";
+
+export type IconComponent = ComponentType<{ name: string }>;
 
 export type ExerciseLoggerProps = {
-  ui: ExerciseLoggerState;
+  Icon: IconComponent;
   readSession: () => Promise<WorkoutSession>;
   watchSession: (onChange: () => void) => () => void;
   loadRecentKeys: () => Promise<ExerciseKey[]>;

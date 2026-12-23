@@ -1,6 +1,6 @@
-import type { Duration } from "../../../domains/shared/duration.ts";
 import type { IsoDate } from "../../../domains/shared/iso-date.ts";
 import type { RepsCount } from "../../../domains/shared/reps-count.ts";
+import type { TimedSetDuration } from "../../../domains/shared/timed-set-duration.ts";
 import type { Weight } from "../../../domains/shared/weight.ts";
 import type { ExerciseKey } from "./exercise-key.ts";
 
@@ -17,7 +17,7 @@ export type BodyweightSet = {
 
 export type TimedSet = {
   readonly kind: "timed";
-  readonly duration: Duration;
+  readonly duration: TimedSetDuration;
 };
 
 export type ExerciseSet = WeightedSet | BodyweightSet | TimedSet;
@@ -44,12 +44,6 @@ export type WorkoutUpdated = {
   readonly status: "success";
   readonly session: WorkoutSession;
 };
-
-export const startWorkoutSession = (date: IsoDate): WorkoutSession => ({
-  kind: "workout",
-  date,
-  exercises: [],
-});
 
 export const logExercise = (
   session: WorkoutSession,

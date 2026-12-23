@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useSyncExternalStore } from "react";
+import { useEffect, useReducer } from "react";
 import { Text } from "../../design-system/Text.tsx";
 import { Theme } from "../../design-system/Theme.tsx";
 import type { SetTarget } from "../core/application/ports.ts";
@@ -7,27 +7,34 @@ import { mergeCatalog } from "../core/domain/exercise-catalog.ts";
 import type { ExerciseKey } from "../core/domain/exercise-key.ts";
 import type { ExerciseLog, ExerciseSet } from "../core/domain/workout.ts";
 import {
-  type Draft,
   missingInputMessage,
   seedDraft,
   setFromDraft,
-} from "./exercise-logger/draft.ts";
-import { ExerciseCard } from "./exercise-logger/ExerciseCard.tsx";
+} from "./exercise-logger/draft-input/draft.ts";
+import type { Draft } from "./exercise-logger/draft-input/types.ts";
+import { ExerciseCard } from "./exercise-logger/exercise-card.tsx";
 import {
   type ExercisePanel,
   focusedExerciseOf,
 } from "./exercise-logger/exercise-panel.ts";
+import type { SetRowActions } from "./exercise-logger/set-row.tsx";
 import type { ExerciseLoggerProps } from "./exercise-logger-props.ts";
-import { AddExercise } from "./exercise-search-bar/AddExercise.tsx";
-import { searchViewOf } from "./exercise-search-bar/search-state.ts";
+import { AddExercise } from "./exercise-search-bar/add-exercise.tsx";
+import {
+  type CatalogSearch,
+  closedSearch,
+  searchFor,
+  searchViewOf,
+} from "./exercise-search-bar/search-state.ts";
 import {
   initialLoggerLoadState,
   loggerLoadViewOf,
   updateLoggerLoadState,
 } from "./logger-load-state.ts";
+import { initialLoggerState, updateLoggerState } from "./logger-state.ts";
 
 export const ExerciseLogger = ({
-  ui,
+  Icon,
   readSession,
   watchSession,
   loadRecentKeys,
@@ -38,7 +45,7 @@ export const ExerciseLogger = ({
   onRemoveSet,
   notify,
 }: ExerciseLoggerProps) => {
-  const uiState = useSyncExternalStore(ui.subscribe, () => ui.value);
+  const [loggerState, dispatch] = useReducer(updateLoggerState, initialLoggerState());
   const [loadState, dispatchLoad] = useReducer(
     updateLoggerLoadState,
     initialLoggerLoadState(),
@@ -91,12 +98,18 @@ export const ExerciseLogger = ({
 
   const addExercise = (key: ExerciseKey) =>
     void onAddExercise(key).then(
-      () => ui.dispatch({ type: "exerciseAdded", name: key.name }),
+      () => dispatch({ type: "exerciseAdded", name: key.name }),
       showError,
     );
 
-  const changeQuery = (query: string) => ui.dispatch({ type: "search", query });
-  const closeAdd = () => ui.dispatch({ type: "closeAdd" });
+  const changeQuery = (query: string): CatalogSearch => {
+    dispatch({ type: "search", query });
+    return searchFor(query);
+  };
+  const closeAdd = (): CatalogSearch => {
+    dispatch({ type: "closeAdd" });
+    return closedSearch();
+  };
 
   const submitDraft = (draft: Readonly<Draft>, submit: (set: ExerciseSet) => void) => {
     const set = setFromDraft(draft);
@@ -107,16 +120,27 @@ export const ExerciseLogger = ({
     submit(set);
   };
 
+  const rowActionsFor =
+    (exercise: ExerciseLog): ((index: number) => SetRowActions) =>
+    index => {
+      const { key, sets } = exercise;
+      const target = { key, index, expectedSets: sets };
+      return {
+        edit: () => dispatch({ type: "editSet", target }),
+        remove: () => void onRemoveSet(target).catch(showError),
+      };
+    };
+
   const saveEdit = (target: SetTarget, set: ExerciseSet) => {
-    const current = uiState.focus;
+    const current = loggerState.focus;
     if (current.kind !== "editing-set" || current.target !== target) {
       return;
     }
-    ui.dispatch({ type: "saveEdit", target });
+    dispatch({ type: "saveEdit", target });
     void onReplaceSet(target, set).then(
-      () => ui.dispatch({ type: "editSaved", target }),
+      () => dispatch({ type: "editSaved", target }),
       (error: Error) => {
-        ui.dispatch({ type: "editSaveFailed", target });
+        dispatch({ type: "editSaveFailed", target });
         showError(error);
       },
     );
@@ -137,9 +161,9 @@ export const ExerciseLogger = ({
       const { session, recentKeys } = view;
       const takenKeys = session.exercises.map(exercise => exercise.key);
       const catalog = mergeCatalog(BUILT_IN_CATALOG, recentKeys);
-      const focus = uiState.focus;
+      const focus = loggerState.focus;
       const focusedExercise = focusedExerciseOf(session.exercises, focus);
-      const searchView = searchViewOf(uiState.search, takenKeys, {
+      const searchView = searchViewOf(loggerState.search, takenKeys, {
         changeQuery,
         add: addExercise,
         close: closeAdd,
@@ -149,21 +173,16 @@ export const ExerciseLogger = ({
         exercise: ExerciseLog,
       ): Extract<ExercisePanel, { kind: "appending" }> => {
         const { key, sets } = exercise;
-        const draft = uiState.drafts[key.name] ?? seedDraft(sets.at(-1));
+        const draft = loggerState.drafts[key.name] ?? seedDraft(sets.at(-1));
         return {
           kind: "appending",
           draft,
-          changeDraft: draft =>
-            ui.dispatch({ type: "saveDraft", name: key.name, draft }),
+          changeDraft: draft => {
+            dispatch({ type: "saveDraft", name: key.name, draft });
+            return draft;
+          },
           submit: () =>
             submitDraft(draft, set => void onLogSet(key, set).catch(showError)),
-          rowActions: index => {
-            const target = { key, index, expectedSets: sets };
-            return {
-              edit: () => ui.dispatch({ type: "editSet", target }),
-              remove: () => void onRemoveSet(target).catch(showError),
-            };
-          },
         };
       };
 
@@ -171,7 +190,7 @@ export const ExerciseLogger = ({
         if (exercise !== focusedExercise) {
           return {
             kind: "collapsed",
-            select: () => ui.dispatch({ type: "select", name: exercise.key.name }),
+            select: () => dispatch({ type: "select", name: exercise.key.name }),
           };
         }
         switch (focus.kind) {
@@ -186,10 +205,13 @@ export const ExerciseLogger = ({
               kind: "editing-set",
               number: focus.target.index + 1,
               draft: focus.draft,
-              changeDraft: draft => ui.dispatch({ type: "changeEdit", draft }),
+              changeDraft: draft => {
+                dispatch({ type: "changeEdit", draft });
+                return draft;
+              },
               submit: () =>
                 submitDraft(focus.draft, set => saveEdit(focus.target, set)),
-              cancel: () => ui.dispatch({ type: "cancelEdit" }),
+              cancel: () => dispatch({ type: "cancelEdit" }),
             };
           case "saving-set":
             if (exercise.key.name !== focus.target.key.name) {
@@ -207,6 +229,8 @@ export const ExerciseLogger = ({
                 key={index}
                 exercise={exercise}
                 panel={panelFor(exercise)}
+                rowActions={rowActionsFor(exercise)}
+                Icon={Icon}
               />
             ))}
             <AddExercise

@@ -1,18 +1,11 @@
-import type { IsoDate } from "../../../domains/shared/iso-date.ts";
 import {
   eligibleExercises,
   type SearchEntry,
   suggestExercises,
 } from "../domain/exercise-catalog.ts";
 import type { ExerciseKey } from "../domain/exercise-key.ts";
-import * as workout from "../domain/workout.ts";
-import type {
-  CreateWorkoutSession,
-  FindWorkoutSessionByDate,
-  RankExerciseMatches,
-  SetTarget,
-  UpdateWorkoutSession,
-} from "./ports.ts";
+import type { ExerciseSet, WorkoutSession } from "../domain/workout.ts";
+import type { RankExerciseMatches, SetTarget, UpdateWorkoutSession } from "./ports.ts";
 
 const MAX_SEARCH_RESULTS = 12;
 
@@ -29,37 +22,25 @@ export const searchExercises = (
     : suggestExercises(candidates);
 };
 
-export const startWorkoutSession = (
-  date: IsoDate,
-  createWorkoutSession: CreateWorkoutSession,
-): Promise<workout.WorkoutSession> =>
-  createWorkoutSession(workout.startWorkoutSession(date));
-
-export const getWorkoutSession = (
-  date: IsoDate,
-  findWorkoutSessionByDate: FindWorkoutSessionByDate,
-): Promise<workout.WorkoutSession | undefined> => findWorkoutSessionByDate(date);
-
 export const logExercise = (
   key: ExerciseKey,
   updateWorkoutSession: UpdateWorkoutSession,
-): Promise<workout.WorkoutSession> => updateWorkoutSession({ kind: "exercise", key });
+): Promise<WorkoutSession> => updateWorkoutSession({ kind: "exercise", key });
 
 export const logSet = (
   key: ExerciseKey,
-  set: workout.ExerciseSet,
+  set: ExerciseSet,
   updateWorkoutSession: UpdateWorkoutSession,
-): Promise<workout.WorkoutSession> => updateWorkoutSession({ kind: "set", key, set });
+): Promise<WorkoutSession> => updateWorkoutSession({ kind: "set", key, set });
 
 export const replaceSet = (
   target: SetTarget,
-  set: workout.ExerciseSet,
+  set: ExerciseSet,
   updateWorkoutSession: UpdateWorkoutSession,
-): Promise<workout.WorkoutSession> =>
+): Promise<WorkoutSession> =>
   updateWorkoutSession({ kind: "replace-set", target, set });
 
 export const removeSet = (
   target: SetTarget,
   updateWorkoutSession: UpdateWorkoutSession,
-): Promise<workout.WorkoutSession> =>
-  updateWorkoutSession({ kind: "remove-set", target });
+): Promise<WorkoutSession> => updateWorkoutSession({ kind: "remove-set", target });

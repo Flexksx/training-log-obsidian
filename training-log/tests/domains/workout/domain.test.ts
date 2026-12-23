@@ -1,16 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { IsoDate } from "../../../../src/domains/shared/iso-date.ts";
-import { RepsCount } from "../../../../src/domains/shared/reps-count.ts";
-import { Weight } from "../../../../src/domains/shared/weight.ts";
-import { ExerciseKey } from "../../../../src/workout/core/domain/exercise-key.ts";
+import { IsoDate } from "../../../src/domains/shared/iso-date.ts";
+import { RepsCount } from "../../../src/domains/shared/reps-count.ts";
+import { Weight } from "../../../src/domains/shared/weight.ts";
+import { ExerciseKey } from "../../../src/workout/core/domain/exercise-key.ts";
 import {
   type ExerciseSet,
   logExercise,
   logSet,
-  startWorkoutSession,
   type WorkoutSession,
-} from "../../../../src/workout/core/domain/workout.ts";
+} from "../../../src/workout/core/domain/workout.ts";
 
 const DEADLIFT = ExerciseKey.of("Deadlift");
 
@@ -36,14 +35,6 @@ const setsOf = (
   key: ExerciseKey,
 ): readonly ExerciseSet[] | undefined =>
   current.exercises.find(exercise => exercise.key.name === key.name)?.sets;
-
-test("startWorkoutSession creates an empty session for the date", () => {
-  assert.deepEqual(startWorkoutSession(IsoDate.of("2026-01-01")), {
-    kind: "workout",
-    date: IsoDate.of("2026-01-01"),
-    exercises: [],
-  });
-});
 
 test("logExercise appends an exercise with no sets", () => {
   const result = logExercise(session(), DEADLIFT);

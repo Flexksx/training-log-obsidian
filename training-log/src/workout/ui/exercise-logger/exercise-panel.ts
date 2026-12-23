@@ -1,6 +1,6 @@
 import type { SetTarget } from "../../core/application/ports.ts";
 import type { ExerciseLog } from "../../core/domain/workout.ts";
-import type { Draft } from "./draft.ts";
+import type { Draft } from "./draft-input/types.ts";
 
 type SetEdit = {
   readonly target: SetTarget;
@@ -15,21 +15,13 @@ export type ExerciseFocus =
 
 type SetForm = {
   readonly draft: Readonly<Draft>;
-  readonly changeDraft: (draft: Readonly<Draft>) => void;
+  readonly changeDraft: (draft: Readonly<Draft>) => Readonly<Draft>;
   readonly submit: () => void;
-};
-
-export type SetRowActions = {
-  readonly edit: () => void;
-  readonly remove: () => void;
 };
 
 export type ExercisePanel =
   | { readonly kind: "collapsed"; readonly select: () => void }
-  | (SetForm & {
-      readonly kind: "appending";
-      readonly rowActions: (index: number) => SetRowActions;
-    })
+  | (SetForm & { readonly kind: "appending" })
   | (SetForm & {
       readonly kind: "editing-set";
       readonly number: number;
@@ -37,7 +29,7 @@ export type ExercisePanel =
     })
   | { readonly kind: "saving-set"; readonly number: number };
 
-export const focusedExerciseName = (focus: ExerciseFocus): string | undefined => {
+const focusedExerciseName = (focus: ExerciseFocus): string | undefined => {
   switch (focus.kind) {
     case "last-exercise":
       return undefined;
