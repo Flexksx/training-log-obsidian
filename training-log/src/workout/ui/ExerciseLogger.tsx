@@ -33,6 +33,7 @@ import {
 import { initialLoggerState, updateLoggerState } from "./logger-state.ts";
 
 export const ExerciseLogger = ({
+  Icon,
   readSession,
   watchSession,
   loadRecentKeys,
@@ -223,6 +224,7 @@ export const ExerciseLogger = ({
                 key={index}
                 exercise={exercise}
                 panel={panelFor(exercise)}
+                Icon={Icon}
               />
             ))}
             <AddExercise

@@ -8,6 +8,7 @@ import { SegmentedControl } from "../../../design-system/SegmentedControl.tsx";
 import { Text } from "../../../design-system/Text.tsx";
 import type { ExerciseLog, ExerciseSet } from "../../core/domain/workout.ts";
 import { describeSet } from "../../set-description.ts";
+import type { IconComponent } from "../exercise-logger-props.ts";
 import { BodyweightDraftInput } from "./draft-input/bodyweight-draft-input.tsx";
 import { withKind } from "./draft-input/draft.ts";
 import { TimedDraftInput } from "./draft-input/timed-draft-input.tsx";
@@ -17,41 +18,16 @@ import type { ExercisePanel, SetRowActions } from "./exercise-panel.ts";
 import { summarizeSets } from "./set-summary.ts";
 
 const SET_KIND_OPTIONS = [
-  {
-    value: "weight",
-    label: "Weight",
-    icon: (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11" />
-      </svg>
-    ),
-  },
-  {
-    value: "bodyweight",
-    label: "Body weight",
-    icon: (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="5" r="2" />
-        <path d="m8 21 1-6-2-3 2-3h6l2 3-2 3 1 6M9 15h6" />
-      </svg>
-    ),
-  },
-  {
-    value: "timed",
-    label: "Time",
-    icon: (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="13" r="8" />
-        <path d="M12 9v4l2.5 1.5M9 2h6M12 2v3" />
-      </svg>
-    ),
-  },
+  { value: "weight", label: "Weight", icon: "dumbbell" },
+  { value: "bodyweight", label: "Body weight", icon: "person-standing" },
+  { value: "timed", label: "Time", icon: "timer" },
 ] as const;
 
 type SetFormProps = {
   draft: Readonly<Draft>;
   changeDraft: (next: Readonly<Draft>) => Readonly<Draft>;
   actions: ReactNode;
+  Icon: IconComponent;
 };
 
 type SetFieldsProps = Pick<SetFormProps, "draft" | "changeDraft">;
@@ -67,10 +43,13 @@ const SetFields = ({ draft, changeDraft }: SetFieldsProps) => {
   }
 };
 
-const SetForm = ({ draft, changeDraft, actions }: SetFormProps) => (
+const SetForm = ({ draft, changeDraft, actions, Icon }: SetFormProps) => (
   <>
     <SegmentedControl
-      options={SET_KIND_OPTIONS}
+      options={SET_KIND_OPTIONS.map(option => ({
+        ...option,
+        icon: <Icon name={option.icon} />,
+      }))}
       selected={draft.kind}
       onSelect={kind => changeDraft(withKind(draft, kind))}
     />
@@ -91,9 +70,10 @@ type SetRowProps = {
   readonly number: number;
   readonly set: ExerciseSet;
   readonly actions?: SetRowActions;
+  readonly Icon: IconComponent;
 };
 
-const SetRow = ({ number, set, actions }: SetRowProps) => (
+const SetRow = ({ number, set, actions, Icon }: SetRowProps) => (
   <ListRow variant="compact">
     <div className="exercise-card-set">
       <span className="exercise-card-number">
@@ -107,22 +87,14 @@ const SetRow = ({ number, set, actions }: SetRowProps) => (
             ariaLabel={`Edit set ${number}`}
             onClick={actions.edit}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 20h9" />
-              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
-            </svg>
+            <Icon name="pencil" />
           </Button>
           <Button
             variant="icon"
             ariaLabel={`Remove set ${number}`}
             onClick={actions.remove}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 6h18" />
-              <path d="M8 6V4h8v2" />
-              <path d="m19 6-1 14H6L5 6" />
-              <path d="M10 11v5M14 11v5" />
-            </svg>
+            <Icon name="trash-2" />
           </Button>
         </>
       ) : null}
@@ -130,9 +102,13 @@ const SetRow = ({ number, set, actions }: SetRowProps) => (
   </ListRow>
 );
 
-type SetListProps = { sets: readonly ExerciseSet[]; panel: ExercisePanel };
+type SetListProps = {
+  sets: readonly ExerciseSet[];
+  panel: ExercisePanel;
+  Icon: IconComponent;
+};
 
-const SetList = ({ sets, panel }: SetListProps) => {
+const SetList = ({ sets, panel, Icon }: SetListProps) => {
   if (sets.length === 0 || panel.kind === "collapsed") {
     return null;
   }
@@ -143,6 +119,7 @@ const SetList = ({ sets, panel }: SetListProps) => {
           key={index}
           number={index + 1}
           set={set}
+          Icon={Icon}
           actions={panel.kind === "appending" ? panel.rowActions(index) : undefined}
         />
       ))}
@@ -186,9 +163,13 @@ const SelectedCard = ({ header, children }: SelectedCardProps) => (
   </Card>
 );
 
-type ExerciseCardProps = { exercise: ExerciseLog; panel: ExercisePanel };
+type ExerciseCardProps = {
+  exercise: ExerciseLog;
+  panel: ExercisePanel;
+  Icon: IconComponent;
+};
 
-export const ExerciseCard = ({ exercise, panel }: ExerciseCardProps) => {
+export const ExerciseCard = ({ exercise, panel, Icon }: ExerciseCardProps) => {
   const header = (
     <>
       <Text variant="title">{exercise.key.name}</Text>
@@ -206,7 +187,7 @@ export const ExerciseCard = ({ exercise, panel }: ExerciseCardProps) => {
 
   return (
     <SelectedCard header={header}>
-      <SetList sets={exercise.sets} panel={panel} />
+      <SetList sets={exercise.sets} panel={panel} Icon={Icon} />
       {panel.kind === "saving-set" ? (
         <Text variant="muted">Saving set {panel.number}…</Text>
       ) : (
@@ -214,6 +195,7 @@ export const ExerciseCard = ({ exercise, panel }: ExerciseCardProps) => {
           draft={panel.draft}
           changeDraft={panel.changeDraft}
           actions={<SetFormActions panel={panel} setCount={exercise.sets.length} />}
+          Icon={Icon}
         />
       )}
     </SelectedCard>
