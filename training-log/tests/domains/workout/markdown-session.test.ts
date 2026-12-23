@@ -102,7 +102,7 @@ test("applySessionChange appends a weighted set with its formatting", () => {
   });
 
   assert.equal(result.status, "success");
-  assert.match(result.text, /- 5 x 100 lbs/);
+  assert.match(result.text, /- 5 reps x 100 lbs/);
   assert.match(result.text, /- 10 reps × 40 kg/);
 });
 

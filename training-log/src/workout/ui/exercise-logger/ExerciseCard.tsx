@@ -9,7 +9,14 @@ import { Stepper } from "../../../design-system/Stepper.tsx";
 import { Text } from "../../../design-system/Text.tsx";
 import type { ExerciseLog, ExerciseSet } from "../../core/domain/workout.ts";
 import { describeSet } from "../../set-description.ts";
-import { type Draft, KIND_FIELDS, withField } from "./draft.ts";
+import {
+  type Draft,
+  withKind,
+  withMinutes,
+  withReps,
+  withSeconds,
+  withWeight,
+} from "./draft.ts";
 import type { ExercisePanel, SetRowActions } from "./exercise-panel.ts";
 import { summarizeSets } from "./set-summary.ts";
 
@@ -45,42 +52,86 @@ const SET_KIND_OPTIONS = [
   },
 ] as const;
 
+const REP_STEP = 1;
+const KILOGRAM_STEP = 2.5;
+const MINUTE_STEP = 1;
+const SECOND_STEP = 5;
+
 type SetFormProps = {
   draft: Readonly<Draft>;
   changeDraft: (next: Readonly<Draft>) => void;
   actions: ReactNode;
 };
 
-const SetForm = ({ draft, changeDraft, actions }: SetFormProps) => {
-  const fields = KIND_FIELDS[draft.kind];
-  return (
-    <>
-      <SegmentedControl
-        options={SET_KIND_OPTIONS}
-        selected={draft.kind}
-        onSelect={kind => changeDraft({ ...draft, kind })}
-      />
-      <div
-        className={
-          fields.length === 1
-            ? "exercise-card-entry exercise-card-single"
-            : "exercise-card-entry"
-        }
-      >
-        {fields.map(({ label, field, step }) => (
+type SetFieldsProps = Pick<SetFormProps, "draft" | "changeDraft">;
+
+const SetFields = ({ draft, changeDraft }: SetFieldsProps) => {
+  switch (draft.kind) {
+    case "weight":
+      return (
+        <>
           <Stepper
-            key={field}
-            label={label}
-            step={step}
-            value={draft[field]}
-            onChange={value => changeDraft(withField(draft, field, value))}
+            label="Reps"
+            step={REP_STEP}
+            value={draft.repCount?.value ?? null}
+            onChange={value => changeDraft(withReps(draft, value))}
           />
-        ))}
-        <div className="exercise-card-actions">{actions}</div>
-      </div>
-    </>
-  );
+          <Stepper
+            label="Weight (kg)"
+            step={KILOGRAM_STEP}
+            value={draft.weight?.amount ?? null}
+            onChange={value => changeDraft(withWeight(draft, value))}
+          />
+        </>
+      );
+    case "bodyweight":
+      return (
+        <Stepper
+          label="Reps"
+          step={REP_STEP}
+          value={draft.repCount?.value ?? null}
+          onChange={value => changeDraft(withReps(draft, value))}
+        />
+      );
+    case "timed":
+      return (
+        <>
+          <Stepper
+            label="Min"
+            step={MINUTE_STEP}
+            value={draft.minutes}
+            onChange={value => changeDraft(withMinutes(draft, value))}
+          />
+          <Stepper
+            label="Sec"
+            step={SECOND_STEP}
+            value={draft.seconds}
+            onChange={value => changeDraft(withSeconds(draft, value))}
+          />
+        </>
+      );
+  }
 };
+
+const SetForm = ({ draft, changeDraft, actions }: SetFormProps) => (
+  <>
+    <SegmentedControl
+      options={SET_KIND_OPTIONS}
+      selected={draft.kind}
+      onSelect={kind => changeDraft(withKind(draft, kind))}
+    />
+    <div
+      className={
+        draft.kind === "bodyweight"
+          ? "exercise-card-entry exercise-card-single"
+          : "exercise-card-entry"
+      }
+    >
+      <SetFields draft={draft} changeDraft={changeDraft} />
+      <div className="exercise-card-actions">{actions}</div>
+    </div>
+  </>
+);
 
 type SetRowProps =
   | {

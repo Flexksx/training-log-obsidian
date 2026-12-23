@@ -5,7 +5,7 @@ import type { BodyweightSet, ExerciseSet, TimedSet } from "../core/domain/workou
 import { describeSet } from "../set-description.ts";
 
 const WEIGHT_SET =
-  /^- +(\d+(?:\.\d+)?(?:e\+\d+)?) *[x×] *(\d+(?:\.\d+)?(?:e[+-]?\d+)?) *(kg|lbs)$/i;
+  /^- +(\d+(?:\.\d+)?(?:e\+\d+)?) *(?:reps?)? *[x×] *(\d+(?:\.\d+)?(?:e[+-]?\d+)?) *(kg|lbs)$/i;
 const LEGACY_WEIGHT_SET = /^- *(\d+) *reps? *[x×]? *(\d+(?:\.\d+)?) *(kg)$/i;
 const BODY_SET = /^- *(\d+(?:\.\d+)?(?:e\+\d+)?) *reps?$/i;
 const TIME_SET = /^- *(?:(\d+) *min)? *(?:(\d+(?:\.\d+)?(?:e[+-]?\d+)?) *s(?:ec)?)?$/i;

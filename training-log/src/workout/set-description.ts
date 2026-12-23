@@ -14,7 +14,7 @@ const describeDuration = (duration: Duration): string => {
 export const describeSet = (set: ExerciseSet): string => {
   switch (set.kind) {
     case "weight":
-      return `${set.repCount.value} x ${set.weight.amount} ${set.weight.unit}`;
+      return `${set.repCount.value} reps x ${set.weight.amount} ${set.weight.unit}`;
     case "bodyweight":
       return `${set.repCount.value} reps`;
     case "timed":

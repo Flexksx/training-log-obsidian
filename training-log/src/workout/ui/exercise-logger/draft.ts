@@ -7,102 +7,120 @@ import { RepsCount } from "../../../domains/shared/reps-count.ts";
 import { Weight } from "../../../domains/shared/weight.ts";
 import type { ExerciseSet, ExerciseSetKind } from "../../core/domain/workout.ts";
 
-export type Draft = {
-  kind: ExerciseSetKind;
-  reps: number | null;
-  kilograms: number | null;
+export type WeightDraft = {
+  kind: "weight";
+  repCount: RepsCount | undefined;
+  weight: Weight | undefined;
+};
+
+export type BodyweightDraft = {
+  kind: "bodyweight";
+  repCount: RepsCount | undefined;
+};
+
+export type TimedDraft = {
+  kind: "timed";
   minutes: number | null;
   seconds: number | null;
 };
 
-export type DraftField = Exclude<keyof Draft, "kind">;
+export type Draft = WeightDraft | BodyweightDraft | TimedDraft;
 
-const DEFAULT_DRAFT: Draft = {
+const DEFAULT_REPS = RepsCount.of(8);
+const DEFAULT_WEIGHT = Weight.of(20, "kg");
+const DEFAULT_MINUTES = 1;
+const DEFAULT_SECONDS = 0;
+
+const initialDraft = (): Draft => ({
   kind: "weight",
-  reps: 8,
-  kilograms: 20,
-  minutes: 1,
-  seconds: 0,
-};
-const REP_STEP = 1;
-const KILOGRAM_STEP = 2.5;
-const MINUTE_STEP = 1;
-const SECOND_STEP = 5;
+  repCount: DEFAULT_REPS,
+  weight: DEFAULT_WEIGHT,
+});
 
-export const KIND_FIELDS: Record<
-  ExerciseSetKind,
-  readonly { label: string; field: DraftField; step: number }[]
-> = {
-  weight: [
-    { label: "Reps", field: "reps", step: REP_STEP },
-    { label: "Weight (kg)", field: "kilograms", step: KILOGRAM_STEP },
-  ],
-  bodyweight: [{ label: "Reps", field: "reps", step: REP_STEP }],
-  timed: [
-    { label: "Min", field: "minutes", step: MINUTE_STEP },
-    { label: "Sec", field: "seconds", step: SECOND_STEP },
-  ],
-};
-
-const weightSet = (reps: number, kilograms: number): ExerciseSet | undefined => {
-  const repCount = RepsCount.parse(reps);
-  const weight = Weight.parse(kilograms, "kg");
-  if (repCount === undefined || weight === undefined) {
-    return undefined;
-  }
-  return { kind: "weight", repCount, weight };
-};
-
-const bodyweightSet = (reps: number): ExerciseSet | undefined => {
-  const repCount = RepsCount.parse(reps);
-  return repCount === undefined ? undefined : { kind: "bodyweight", repCount };
-};
-
-const timedSet = (seconds: number): ExerciseSet | undefined => {
-  const duration = Duration.parse(`${Math.round(seconds)} s`);
-  return duration === undefined ? undefined : { kind: "timed", duration };
-};
-
-const draftFieldsOf = (set: ExerciseSet): Partial<Draft> => {
+const draftOfSet = (set: ExerciseSet): Draft => {
   switch (set.kind) {
     case "weight":
       return {
-        kind: set.kind,
-        reps: set.repCount.value,
-        kilograms: set.weight.kilograms,
+        kind: "weight",
+        repCount: set.repCount,
+        weight: Weight.of(set.weight.kilograms, "kg"),
       };
     case "bodyweight":
-      return { kind: set.kind, reps: set.repCount.value };
+      return { kind: "bodyweight", repCount: set.repCount };
     case "timed":
-      return { kind: set.kind, ...splitMinutes(set.duration.seconds) };
+      return { kind: "timed", ...splitMinutes(set.duration.seconds) };
   }
 };
 
-export const seedDraft = (lastSet?: ExerciseSet): Draft => ({
-  ...DEFAULT_DRAFT,
-  ...(lastSet && draftFieldsOf(lastSet)),
+export const seedDraft = (lastSet?: ExerciseSet): Draft =>
+  lastSet === undefined ? initialDraft() : draftOfSet(lastSet);
+
+export const withKind = (draft: Draft, kind: ExerciseSetKind): Draft => {
+  if (draft.kind === kind) {
+    return draft;
+  }
+  switch (kind) {
+    case "weight":
+      return {
+        kind: "weight",
+        repCount: draft.kind === "bodyweight" ? draft.repCount : undefined,
+        weight: DEFAULT_WEIGHT,
+      };
+    case "bodyweight":
+      return {
+        kind: "bodyweight",
+        repCount: draft.kind === "weight" ? draft.repCount : undefined,
+      };
+    case "timed":
+      return { kind: "timed", minutes: DEFAULT_MINUTES, seconds: DEFAULT_SECONDS };
+  }
+};
+
+export const withReps = (
+  draft: WeightDraft | BodyweightDraft,
+  value: number | null,
+): WeightDraft | BodyweightDraft => ({
+  ...draft,
+  repCount: RepsCount.parse(value),
 });
 
-export const withField = (
-  draft: Draft,
-  field: DraftField,
-  value: number | null,
-): Draft => {
-  const next = { ...draft };
-  next[field] = value;
-  return next;
+export const withWeight = (draft: WeightDraft, value: number | null): WeightDraft => ({
+  ...draft,
+  weight: Weight.parse(value, "kg"),
+});
+
+export const withMinutes = (draft: TimedDraft, value: number | null): TimedDraft => ({
+  ...draft,
+  minutes: value,
+});
+
+export const withSeconds = (draft: TimedDraft, value: number | null): TimedDraft => ({
+  ...draft,
+  seconds: value,
+});
+
+const timedSet = (
+  minutes: number | null,
+  seconds: number | null,
+): ExerciseSet | undefined => {
+  const duration = Duration.fromSeconds(
+    joinMinutes(Math.round(minutes ?? 0), Math.round(seconds ?? 0)),
+  );
+  return duration === undefined ? undefined : { kind: "timed", duration };
 };
 
 export const setFromDraft = (draft: Draft): ExerciseSet | undefined => {
   switch (draft.kind) {
     case "weight":
-      return weightSet(Math.round(draft.reps ?? 0), draft.kilograms ?? 0);
+      return draft.repCount === undefined || draft.weight === undefined
+        ? undefined
+        : { kind: "weight", repCount: draft.repCount, weight: draft.weight };
     case "bodyweight":
-      return bodyweightSet(Math.round(draft.reps ?? 0));
+      return draft.repCount === undefined
+        ? undefined
+        : { kind: "bodyweight", repCount: draft.repCount };
     case "timed":
-      return timedSet(
-        joinMinutes(Math.round(draft.minutes ?? 0), Math.round(draft.seconds ?? 0)),
-      );
+      return timedSet(draft.minutes, draft.seconds);
   }
 };
 

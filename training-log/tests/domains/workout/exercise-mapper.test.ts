@@ -32,6 +32,8 @@ const timedSet: ExerciseSet = { kind: "timed", duration: timedDuration };
 
 test("deserializeSet reads legacy weighted bullets", () => {
   assert.deepEqual(deserializeSet("- 8 reps × 17.5 kg"), weightSet);
+  assert.deepEqual(deserializeSet("- 8 x 17.5 kg"), weightSet);
+  assert.deepEqual(deserializeSet("- 6 x 135 lbs"), poundsSet);
 });
 
 test("deserializeSet rejects malformed set lines", () => {
@@ -44,8 +46,8 @@ test("deserializeSet rejects malformed set lines", () => {
 });
 
 const canonicalSets: readonly (readonly [string, ExerciseSet])[] = [
-  ["- 8 x 17.5 kg", weightSet],
-  ["- 6 x 135 lbs", poundsSet],
+  ["- 8 reps x 17.5 kg", weightSet],
+  ["- 6 reps x 135 lbs", poundsSet],
   ["- 10 reps", bodyweightSet],
   ["- 1 min 30 s", timedSet],
 ];

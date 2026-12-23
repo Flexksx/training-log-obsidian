@@ -23,13 +23,7 @@ test("adding an exercise selects it and closes and clears the search", () => {
 });
 
 test("saving a draft keeps other drafts and does not retain a mutable input", () => {
-  const draft = {
-    kind: "bodyweight" as const,
-    reps: 8,
-    kilograms: null,
-    minutes: null,
-    seconds: null,
-  };
+  const draft = { kind: "bodyweight" as const, repCount: RepsCount.of(8) };
   const initial = initialLoggerState();
   const saved = updateLoggerState(initial, {
     type: "saveDraft",
@@ -37,10 +31,13 @@ test("saving a draft keeps other drafts and does not retain a mutable input", ()
     draft,
   });
   const next = updateLoggerState(saved, { type: "saveDraft", name: "Dip", draft });
-  draft.reps = 9;
+  draft.repCount = RepsCount.of(9);
 
-  assert.equal(next.drafts["Pull-up"]?.reps, 8);
-  assert.equal(next.drafts.Dip?.reps, 8);
+  assert.deepEqual(next.drafts["Pull-up"], {
+    kind: "bodyweight",
+    repCount: RepsCount.of(8),
+  });
+  assert.deepEqual(next.drafts.Dip, { kind: "bodyweight", repCount: RepsCount.of(8) });
   assert.deepEqual(initial.drafts, {});
 });
 
@@ -57,9 +54,13 @@ test("closing and reopening the search clears its query", () => {
 
 const set: ExerciseSet = { kind: "bodyweight", repCount: RepsCount.of(8) };
 const target = { key: ExerciseKey.of("Pull-up"), index: 0, expectedSets: [set] };
+const bodyweightDraft = (reps: number) => ({
+  kind: "bodyweight" as const,
+  repCount: RepsCount.of(reps),
+});
 
 test("canceling an edit returns to appending without changing the append draft", () => {
-  const appendDraft = { ...seedDraft(set), reps: 12 };
+  const appendDraft = bodyweightDraft(12);
   const appending = updateLoggerState(initialLoggerState(), {
     type: "saveDraft",
     name: target.key.name,
@@ -68,7 +69,7 @@ test("canceling an edit returns to appending without changing the append draft",
   const editing = updateLoggerState(appending, { type: "editSet", target });
   const changed = updateLoggerState(editing, {
     type: "changeEdit",
-    draft: { ...seedDraft(set), reps: 9 },
+    draft: bodyweightDraft(9),
   });
 
   const canceled = updateLoggerState(changed, { type: "cancelEdit" });
@@ -84,7 +85,7 @@ test("canceling an edit returns to appending without changing the append draft",
 
 test("a failed save restores the edit with the unsaved draft", () => {
   const editing = updateLoggerState(initialLoggerState(), { type: "editSet", target });
-  const draft = { ...seedDraft(set), reps: 9 };
+  const draft = bodyweightDraft(9);
   const changed = updateLoggerState(editing, { type: "changeEdit", draft });
   const saving = updateLoggerState(changed, { type: "saveEdit", target });
 

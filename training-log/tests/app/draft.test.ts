@@ -7,7 +7,9 @@ import {
   missingInputMessage,
   seedDraft,
   setFromDraft,
-  withField,
+  withKind,
+  withReps,
+  withWeight,
 } from "../../src/workout/ui/exercise-logger/draft.ts";
 
 const duration = (text: string): Duration => {
@@ -20,10 +22,8 @@ test("a draft becomes a set only when the fields its kind needs are filled", () 
   assert.deepEqual(
     setFromDraft({
       kind: "weight",
-      reps: 8,
-      kilograms: 40,
-      minutes: null,
-      seconds: null,
+      repCount: RepsCount.of(8),
+      weight: Weight.of(40, "kg"),
     }),
     {
       kind: "weight",
@@ -34,38 +34,29 @@ test("a draft becomes a set only when the fields its kind needs are filled", () 
   assert.equal(
     setFromDraft({
       kind: "weight",
-      reps: 8,
-      kilograms: 0,
-      minutes: null,
-      seconds: null,
+      repCount: RepsCount.of(8),
+      weight: undefined,
     }),
     undefined,
   );
   assert.equal(
     setFromDraft({
       kind: "weight",
-      reps: 8,
-      kilograms: null,
-      minutes: null,
-      seconds: null,
+      repCount: undefined,
+      weight: Weight.of(40, "kg"),
     }),
     undefined,
   );
   assert.equal(
     setFromDraft({
       kind: "bodyweight",
-      reps: 0,
-      kilograms: null,
-      minutes: null,
-      seconds: null,
+      repCount: undefined,
     }),
     undefined,
   );
   assert.deepEqual(
     setFromDraft({
       kind: "timed",
-      reps: null,
-      kilograms: null,
       minutes: 1,
       seconds: 30,
     }),
@@ -77,8 +68,6 @@ test("a draft becomes a set only when the fields its kind needs are filled", () 
   assert.equal(
     setFromDraft({
       kind: "timed",
-      reps: null,
-      kilograms: null,
       minutes: 0,
       seconds: 0,
     }),
@@ -92,23 +81,57 @@ test("a seeded draft keeps the last set and its kind", () => {
   assert.equal(setFromDraft(seeded)?.kind, "timed");
 });
 
+test("a seeded weighted draft keeps the last reps and weight", () => {
+  const seeded = seedDraft({
+    kind: "weight",
+    repCount: RepsCount.of(5),
+    weight: Weight.of(100, "kg"),
+  });
+
+  assert.deepEqual(seeded, {
+    kind: "weight",
+    repCount: RepsCount.of(5),
+    weight: Weight.of(100, "kg"),
+  });
+});
+
 test("a draft without logged sets uses the default set kind", () => {
   assert.equal(seedDraft().kind, "weight");
 });
 
-test("editing one field keeps the rest and asks for the right input", () => {
-  const draft = withField(
-    { kind: "bodyweight", reps: 8, kilograms: null, minutes: null, seconds: null },
-    "reps",
-    12,
-  );
-  assert.deepEqual(draft, {
+test("editing one field keeps the rest and rejects invalid values", () => {
+  const draft = { kind: "bodyweight" as const, repCount: RepsCount.of(8) };
+
+  assert.deepEqual(withReps(draft, 12), {
     kind: "bodyweight",
-    reps: 12,
-    kilograms: null,
-    minutes: null,
-    seconds: null,
+    repCount: RepsCount.of(12),
   });
+  assert.deepEqual(withReps(draft, 0), {
+    kind: "bodyweight",
+    repCount: undefined,
+  });
+  assert.deepEqual(
+    withWeight({ kind: "weight", repCount: RepsCount.of(8), weight: undefined }, 40),
+    { kind: "weight", repCount: RepsCount.of(8), weight: Weight.of(40, "kg") },
+  );
   assert.equal(missingInputMessage("weight"), "Enter reps and weight");
   assert.equal(missingInputMessage("timed"), "Enter a time");
+});
+
+test("changing kind keeps reps between weighted and bodyweight drafts", () => {
+  const weight = {
+    kind: "weight" as const,
+    repCount: RepsCount.of(8),
+    weight: Weight.of(40, "kg"),
+  };
+
+  assert.deepEqual(withKind(weight, "bodyweight"), {
+    kind: "bodyweight",
+    repCount: RepsCount.of(8),
+  });
+  assert.deepEqual(withKind({ kind: "timed", minutes: 1, seconds: 30 }, "weight"), {
+    kind: "weight",
+    repCount: undefined,
+    weight: Weight.of(20, "kg"),
+  });
 });
