@@ -17,6 +17,7 @@ import {
   type ExercisePanel,
   focusedExerciseOf,
 } from "./exercise-logger/exercise-panel.ts";
+import type { SetRowActions } from "./exercise-logger/set-row.tsx";
 import type { ExerciseLoggerProps } from "./exercise-logger-props.ts";
 import { AddExercise } from "./exercise-search-bar/AddExercise.tsx";
 import {
@@ -119,6 +120,17 @@ export const ExerciseLogger = ({
     submit(set);
   };
 
+  const rowActionsFor =
+    (exercise: ExerciseLog): ((index: number) => SetRowActions) =>
+    index => {
+      const { key, sets } = exercise;
+      const target = { key, index, expectedSets: sets };
+      return {
+        edit: () => dispatch({ type: "editSet", target }),
+        remove: () => void onRemoveSet(target).catch(showError),
+      };
+    };
+
   const saveEdit = (target: SetTarget, set: ExerciseSet) => {
     const current = loggerState.focus;
     if (current.kind !== "editing-set" || current.target !== target) {
@@ -171,13 +183,6 @@ export const ExerciseLogger = ({
           },
           submit: () =>
             submitDraft(draft, set => void onLogSet(key, set).catch(showError)),
-          rowActions: index => {
-            const target = { key, index, expectedSets: sets };
-            return {
-              edit: () => dispatch({ type: "editSet", target }),
-              remove: () => void onRemoveSet(target).catch(showError),
-            };
-          },
         };
       };
 
@@ -224,6 +229,7 @@ export const ExerciseLogger = ({
                 key={index}
                 exercise={exercise}
                 panel={panelFor(exercise)}
+                rowActions={rowActionsFor(exercise)}
                 Icon={Icon}
               />
             ))}

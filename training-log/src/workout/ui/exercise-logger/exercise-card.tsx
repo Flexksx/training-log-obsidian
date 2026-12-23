@@ -13,7 +13,7 @@ import { TimedDraftInput } from "./draft-input/timed-draft-input.tsx";
 import type { Draft } from "./draft-input/types.ts";
 import { WeightDraftInput } from "./draft-input/weight-draft-input.tsx";
 import type { ExercisePanel } from "./exercise-panel.ts";
-import { SetRow } from "./set-row.tsx";
+import { SetRow, type SetRowActions } from "./set-row.tsx";
 import { summarizeSets } from "./set-summary.ts";
 
 const SET_KIND_OPTIONS = [
@@ -68,24 +68,36 @@ const SetForm = ({ draft, changeDraft, actions, Icon }: SetFormProps) => (
 type SetListProps = {
   sets: readonly ExerciseSet[];
   panel: ExercisePanel;
+  rowActions: (index: number) => SetRowActions;
   Icon: IconComponent;
 };
 
-const SetList = ({ sets, panel, Icon }: SetListProps) => {
+const SetList = ({ sets, panel, rowActions, Icon }: SetListProps) => {
   if (sets.length === 0 || panel.kind === "collapsed") {
     return null;
   }
   return (
     <div>
-      {sets.map((set, index) => (
-        <SetRow
-          key={index}
-          number={index + 1}
-          set={set}
-          Icon={Icon}
-          actions={panel.kind === "appending" ? panel.rowActions(index) : undefined}
-        />
-      ))}
+      {sets.map((set, index) =>
+        panel.kind === "appending" ? (
+          <SetRow
+            key={index}
+            kind="editable"
+            number={index + 1}
+            set={set}
+            actions={rowActions(index)}
+            Icon={Icon}
+          />
+        ) : (
+          <SetRow
+            key={index}
+            kind="readonly"
+            number={index + 1}
+            set={set}
+            Icon={Icon}
+          />
+        ),
+      )}
     </div>
   );
 };
@@ -129,10 +141,16 @@ const SelectedCard = ({ header, children }: SelectedCardProps) => (
 type ExerciseCardProps = {
   exercise: ExerciseLog;
   panel: ExercisePanel;
+  rowActions: (index: number) => SetRowActions;
   Icon: IconComponent;
 };
 
-export const ExerciseCard = ({ exercise, panel, Icon }: ExerciseCardProps) => {
+export const ExerciseCard = ({
+  exercise,
+  panel,
+  rowActions,
+  Icon,
+}: ExerciseCardProps) => {
   const header = (
     <>
       <Text variant="title">{exercise.key.name}</Text>
@@ -150,7 +168,7 @@ export const ExerciseCard = ({ exercise, panel, Icon }: ExerciseCardProps) => {
 
   return (
     <SelectedCard header={header}>
-      <SetList sets={exercise.sets} panel={panel} Icon={Icon} />
+      <SetList sets={exercise.sets} panel={panel} rowActions={rowActions} Icon={Icon} />
       {panel.kind === "saving-set" ? (
         <Text variant="muted">Saving set {panel.number}…</Text>
       ) : (

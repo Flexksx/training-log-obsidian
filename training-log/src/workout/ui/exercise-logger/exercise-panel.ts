@@ -19,17 +19,9 @@ type SetForm = {
   readonly submit: () => void;
 };
 
-export type SetRowActions = {
-  readonly edit: () => void;
-  readonly remove: () => void;
-};
-
 export type ExercisePanel =
   | { readonly kind: "collapsed"; readonly select: () => void }
-  | (SetForm & {
-      readonly kind: "appending";
-      readonly rowActions: (index: number) => SetRowActions;
-    })
+  | (SetForm & { readonly kind: "appending" })
   | (SetForm & {
       readonly kind: "editing-set";
       readonly number: number;
