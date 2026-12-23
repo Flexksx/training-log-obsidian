@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Duration } from "../../src/domains/shared/duration.ts";
 import { RepsCount } from "../../src/domains/shared/reps-count.ts";
 import { TimedSetDuration } from "../../src/domains/shared/timed-set-duration.ts";
 import { Weight } from "../../src/domains/shared/weight.ts";
@@ -15,10 +14,10 @@ import {
   withWeight,
 } from "../../src/workout/ui/exercise-logger/draft-input/draft.ts";
 
-const duration = (text: string): Duration => {
-  const parsed = Duration.parse(text);
-  assert.ok(parsed);
-  return parsed;
+const timedSetDuration = (minutes: number, seconds: number): TimedSetDuration => {
+  const duration = TimedSetDuration.of(minutes, seconds);
+  assert.ok(duration);
+  return duration;
 };
 
 test("a draft becomes a set only when the fields its kind needs are filled", () => {
@@ -60,20 +59,20 @@ test("a draft becomes a set only when the fields its kind needs are filled", () 
   assert.deepEqual(
     setFromDraft({
       kind: "timed",
-      duration: TimedSetDuration.of(1, 30),
+      duration: timedSetDuration(1, 30),
     }),
     {
       kind: "timed",
-      duration: duration("90 s"),
+      duration: timedSetDuration(1, 30),
     },
   );
   assert.equal(setFromDraft({ kind: "timed", duration: undefined }), undefined);
 });
 
 test("a seeded draft keeps the last set and its kind", () => {
-  const seeded = seedDraft({ kind: "timed", duration: duration("125 s") });
+  const seeded = seedDraft({ kind: "timed", duration: timedSetDuration(2, 5) });
   assert.equal(seeded.kind, "timed");
-  assert.deepEqual(seeded.duration, TimedSetDuration.of(2, 5));
+  assert.deepEqual(seeded.duration, timedSetDuration(2, 5));
   assert.equal(setFromDraft(seeded)?.kind, "timed");
 });
 
@@ -129,7 +128,7 @@ test("changing kind keeps reps between weighted and bodyweight drafts", () => {
     repCount: RepsCount.of(8),
   });
   assert.deepEqual(
-    withKind({ kind: "timed", duration: TimedSetDuration.of(1, 30) }, "weight"),
+    withKind({ kind: "timed", duration: timedSetDuration(1, 30) }, "weight"),
     {
       kind: "weight",
       repCount: undefined,
@@ -143,20 +142,20 @@ test("timed fields normalize seconds into minutes", () => {
 
   assert.deepEqual(withSeconds(started, 120), {
     kind: "timed",
-    duration: TimedSetDuration.of(2, 0),
+    duration: timedSetDuration(2, 0),
   });
   assert.deepEqual(
-    withSeconds({ kind: "timed", duration: TimedSetDuration.of(1, 0) }, 120),
+    withSeconds({ kind: "timed", duration: timedSetDuration(1, 0) }, 120),
     {
       kind: "timed",
-      duration: TimedSetDuration.of(3, 0),
+      duration: timedSetDuration(3, 0),
     },
   );
   assert.deepEqual(
-    withMinutes({ kind: "timed", duration: TimedSetDuration.of(0, 30) }, 2),
+    withMinutes({ kind: "timed", duration: timedSetDuration(0, 30) }, 2),
     {
       kind: "timed",
-      duration: TimedSetDuration.of(2, 30),
+      duration: timedSetDuration(2, 30),
     },
   );
 });

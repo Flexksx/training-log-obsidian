@@ -1,5 +1,5 @@
-import { Duration, joinMinutes } from "../../domains/shared/duration.ts";
 import { RepsCount } from "../../domains/shared/reps-count.ts";
+import { TimedSetDuration } from "../../domains/shared/timed-set-duration.ts";
 import { Weight } from "../../domains/shared/weight.ts";
 import type { BodyweightSet, ExerciseSet, TimedSet } from "../core/domain/workout.ts";
 import { describeSet } from "../set-description.ts";
@@ -22,9 +22,7 @@ const timedSet = (
   if (minutes === undefined && seconds === undefined) {
     return undefined;
   }
-  const duration = Duration.fromSeconds(
-    joinMinutes(Number(minutes ?? 0), Number(seconds ?? 0)),
-  );
+  const duration = TimedSetDuration.of(Number(minutes ?? 0), Number(seconds ?? 0));
   return duration === undefined ? undefined : { kind: "timed", duration };
 };
 

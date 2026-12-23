@@ -1,5 +1,3 @@
-import { Duration } from "./duration.ts";
-
 const SECONDS_PER_MINUTE = 60;
 
 const isNonNegativeFinite = (value: number): boolean =>
@@ -31,13 +29,5 @@ export class TimedSetDuration {
 
   get totalSeconds(): number {
     return this.minutes * SECONDS_PER_MINUTE + this.seconds;
-  }
-
-  toDuration(): Duration {
-    const duration = Duration.fromSeconds(this.totalSeconds);
-    if (duration === undefined) {
-      throw new RangeError(`${this.totalSeconds} is not a positive duration`);
-    }
-    return duration;
   }
 }

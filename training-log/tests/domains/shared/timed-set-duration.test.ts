@@ -20,7 +20,7 @@ test("timed set duration rejects negative, non-finite and empty durations", () =
   assert.equal(TimedSetDuration.of(1, Number.POSITIVE_INFINITY), undefined);
 });
 
-test("timed set duration converts to a domain duration", () => {
-  assert.equal(TimedSetDuration.of(1, 30)?.toDuration().seconds, 90);
-  assert.equal(TimedSetDuration.of(0, 61.25)?.toDuration().seconds, 61.25);
+test("timed set duration exposes total seconds", () => {
+  assert.equal(TimedSetDuration.of(1, 30)?.totalSeconds, 90);
+  assert.equal(TimedSetDuration.of(0, 61.25)?.totalSeconds, 61.25);
 });

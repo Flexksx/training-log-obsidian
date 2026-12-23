@@ -11,7 +11,9 @@ const bestOfKind = (sets: readonly ExerciseSet[], last: ExerciseSet): string => 
     case "timed":
       return `best ${formatClock(
         Math.max(
-          ...sets.flatMap(set => (set.kind === "timed" ? [set.duration.seconds] : [])),
+          ...sets.flatMap(set =>
+            set.kind === "timed" ? [set.duration.totalSeconds] : [],
+          ),
         ),
       )}`;
     case "bodyweight":

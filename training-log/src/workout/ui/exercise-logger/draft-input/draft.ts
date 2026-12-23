@@ -28,7 +28,7 @@ const draftOfSet = (set: ExerciseSet): Draft => {
     case "timed":
       return {
         kind: "timed",
-        duration: TimedSetDuration.of(0, set.duration.seconds),
+        duration: set.duration,
       };
   }
 };
@@ -104,7 +104,7 @@ export const setFromDraft = (draft: Draft): ExerciseSet | undefined => {
     case "timed":
       return draft.duration === undefined
         ? undefined
-        : { kind: "timed", duration: draft.duration.toDuration() };
+        : { kind: "timed", duration: draft.duration };
   }
 };
 
