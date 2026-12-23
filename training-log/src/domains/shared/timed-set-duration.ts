@@ -2,6 +2,9 @@ import { Duration } from "./duration.ts";
 
 const SECONDS_PER_MINUTE = 60;
 
+const isNonNegativeFinite = (value: number): boolean =>
+  Number.isFinite(value) && value >= 0;
+
 export class TimedSetDuration {
   readonly minutes: number;
   readonly seconds: number;
@@ -12,12 +15,7 @@ export class TimedSetDuration {
   }
 
   static of(minutes: number, seconds: number): TimedSetDuration | undefined {
-    if (
-      !Number.isFinite(minutes) ||
-      !Number.isFinite(seconds) ||
-      minutes < 0 ||
-      seconds < 0
-    ) {
+    if (!isNonNegativeFinite(minutes) || !isNonNegativeFinite(seconds)) {
       return undefined;
     }
     const totalSeconds = minutes * SECONDS_PER_MINUTE + seconds;
