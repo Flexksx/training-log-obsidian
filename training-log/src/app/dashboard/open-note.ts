@@ -1,4 +1,7 @@
-export const interceptLink = (event: MouseEvent, open: () => void): void => {
+export const interceptLink = (
+  event: { preventDefault: () => void },
+  open: () => void,
+): void => {
   event.preventDefault();
   open();
 };

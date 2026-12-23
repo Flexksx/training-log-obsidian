@@ -1,3 +1,3 @@
-export { default as ExerciseLogger } from "./ExerciseLogger.svelte";
+export { ExerciseLogger } from "./ExerciseLogger.tsx";
 export type { ExerciseLoggerProps } from "./exercise-logger-props.ts";
-export { ExerciseLoggerState } from "./exercise-logger-state.svelte.ts";
+export { ExerciseLoggerState } from "./exercise-logger-state.ts";

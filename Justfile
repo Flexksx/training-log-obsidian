@@ -19,7 +19,7 @@ lint: lint-arrows
 lint-arrows:
     #!/usr/bin/env bash
     if grep -rnE '^[[:space:]]*(export[[:space:]]+)?(default[[:space:]]+)?(async[[:space:]]+)?function[[:space:]]' \
-        --include='*.ts' --include='*.svelte' --exclude-dir=node_modules --exclude-dir=dist training-log; then
+        --include='*.ts' --include='*.tsx' --exclude-dir=node_modules --exclude-dir=dist training-log; then
         echo 'Use an arrow function instead of a function declaration.' >&2
         exit 1
     else

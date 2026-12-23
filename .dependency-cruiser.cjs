@@ -17,10 +17,9 @@ const APP_SOURCE = `${SOURCE}app/`;
 const PLUGIN_ENTRY = `${APP_SOURCE}main\\.ts$`;
 const VAULT_ADAPTERS = `${APP_SOURCE}(main|notes|dashboard/load-dashboard)\\.ts$`;
 const OBSIDIAN = '(^|node_modules/)obsidian(/|$)';
-const SVELTE = 'node_modules/svelte/';
+const REACT = 'node_modules/react(-dom)?/';
 const CONFIG_FILES = '\\.config\\.(js|mjs|cjs)$';
-const COMPONENTS = '\\.svelte$';
-const COMPONENT_OR_STATE = '\\.svelte(\\.ts)?$';
+const COMPONENTS = '\\.tsx$';
 
 const baseRules = base.forbidden.map(rule => {
   if (rule.name === 'no-dev-deps-in-production') {
@@ -29,9 +28,6 @@ const baseRules = base.forbidden.map(rule => {
       from: { ...rule.from, pathNot: [...rule.from.pathNot, CONFIG_FILES] },
       to: { ...rule.to, pathNot: OBSIDIAN, dependencyTypesNot: ['npm-peer'] },
     };
-  }
-  if (rule.name === 'no-duplicate-dep-types') {
-    return { ...rule, to: { ...rule.to, pathNot: SVELTE } };
   }
   if (rule.name === 'no-orphans') {
     return { ...rule, from: { ...rule.from, pathNot: [...rule.from.pathNot, PLUGIN_ENTRY, CONFIG_FILES] } };
@@ -152,11 +148,11 @@ module.exports = {
       to: { path: OBSIDIAN },
     },
     {
-      name: 'domain-libs-do-not-import-svelte',
-      comment: 'activity and workout are plain TypeScript. Only design-system uses Svelte.',
+      name: 'domain-libs-do-not-import-react',
+      comment: 'The activity and workout domains and application are plain TypeScript.',
       severity: 'error',
       from: { path: CORE },
-      to: { path: SVELTE },
+      to: { path: REACT },
     },
     {
       name: 'only-obsidian-adapters-and-components-import-obsidian',
@@ -167,11 +163,11 @@ module.exports = {
     },
     {
       name: 'view-logic-does-not-import-components',
-      comment: 'Plain .ts modules hold view logic. They never depend on a component.',
+      comment: 'Plain .ts modules hold view logic. They never depend on a .tsx component.',
       severity: 'error',
       from: {
         path: [APP_SOURCE, WORKOUT_UI],
-        pathNot: [COMPONENT_OR_STATE, PLUGIN_ENTRY, `${WORKOUT_UI}index\\.ts$`],
+        pathNot: [COMPONENTS, PLUGIN_ENTRY, `${WORKOUT_UI}index\\.ts$`],
       },
       to: { path: COMPONENTS },
     },

@@ -10,7 +10,9 @@ import {
   TFile,
   type WorkspaceLeaf,
 } from "obsidian";
-import { type Component, mount, unmount } from "svelte";
+import { type ComponentType, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import "../styles.css";
 import {
   logExercise,
   logSet,
@@ -30,9 +32,9 @@ import {
   type ExerciseLoggerProps,
   ExerciseLoggerState,
 } from "../workout/ui/index.ts";
-import WorkoutDashboard from "./dashboard/WorkoutDashboard.svelte";
-import ErrorMessage from "./ErrorMessage.svelte";
-import { type SettingsData, TrainingLogSettings } from "./settings.svelte.ts";
+import { WorkoutDashboard } from "./dashboard/WorkoutDashboard.tsx";
+import { ErrorMessage } from "./ErrorMessage.tsx";
+import { type SettingsData, TrainingLogSettings } from "./settings.ts";
 
 const DASHBOARD_VIEW_TYPE = "training-log-dashboard";
 const DASHBOARD_TITLE = "Training dashboard";
@@ -42,14 +44,15 @@ const ACTIVITY_FOLDER_DESCRIPTION =
   "The folder with your activity notes, subfolders included. Leave it empty to read the whole vault.";
 
 const mountView = <Props extends Record<string, unknown>>(
-  view: Component<Props>,
+  view: ComponentType<Props>,
   props: Props,
   element: HTMLElement,
   context: MarkdownPostProcessorContext,
 ): void => {
   const child = new MarkdownRenderChild(element);
-  const mounted = mount(view, { target: element, props });
-  child.register(() => void unmount(mounted));
+  const root = createRoot(element);
+  root.render(createElement(view, props));
+  child.register(() => root.unmount());
   context.addChild(child);
 };
 
@@ -74,11 +77,14 @@ class DashboardView extends ItemView {
   }
 
   override onOpen(): Promise<void> {
-    const mounted = mount(WorkoutDashboard, {
-      target: this.contentEl,
-      props: { app: this.app, settings: this.#settings },
-    });
-    this.register(() => void unmount(mounted));
+    const root = createRoot(this.contentEl);
+    root.render(
+      createElement(WorkoutDashboard, {
+        app: this.app,
+        settings: this.#settings,
+      }),
+    );
+    this.register(() => root.unmount());
     return Promise.resolve();
   }
 }

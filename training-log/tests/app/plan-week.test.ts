@@ -53,26 +53,55 @@ test("each planned day is attended, skipped, due or upcoming", () => {
     rows.map(row => row.state),
     ["done", "skipped", "due", "upcoming"],
   );
-  assert.deepEqual(
-    rows.map(row => row.notePath),
-    ["attended.md", "skipped.md", "", ""],
+});
+
+test("an attended or skipped row exposes the note it belongs to", () => {
+  const visits: Visit[] = [attended(IsoDate.of("2026-10-19"), "attended.md")];
+  const skips: Skip[] = [
+    {
+      date: IsoDate.of("2026-10-21"),
+      activity: CAPOEIRA,
+      notePath: "skipped.md",
+    },
+  ];
+  const [doneRow, skippedRow] = planRows(
+    [plannedOn(IsoDate.of("2026-10-19")), plannedOn(IsoDate.of("2026-10-21"))],
+    visits,
+    skips,
+    TODAY,
   );
+
+  assert.ok(doneRow?.state === "done");
+  assert.ok(skippedRow?.state === "skipped");
+  assert.equal(doneRow.notePath, "attended.md");
+  assert.equal(skippedRow.notePath, "skipped.md");
 });
 
 test("a row records only the properties its schedule declares", () => {
   const visits: Visit[] = [attended(IsoDate.of("2026-10-19"), "attended.md")];
+  const withAllFields = planRows(
+    [plannedOn(IsoDate.of("2026-10-19"))],
+    visits,
+    [],
+    TODAY,
+  )[0];
+  const durationOnly = planRows(
+    [plannedOn(IsoDate.of("2026-10-19"), ["duration"])],
+    visits,
+    [],
+    TODAY,
+  )[0];
+  const noFields = planRows(
+    [plannedOn(IsoDate.of("2026-10-19"), [])],
+    visits,
+    [],
+    TODAY,
+  )[0];
 
-  assert.equal(
-    planRows([plannedOn(IsoDate.of("2026-10-19"))], visits, [], TODAY)[0]?.recorded,
-    "1h 30m · 400 kcal",
-  );
-  assert.equal(
-    planRows([plannedOn(IsoDate.of("2026-10-19"), ["duration"])], visits, [], TODAY)[0]
-      ?.recorded,
-    "1h 30m",
-  );
-  assert.equal(
-    planRows([plannedOn(IsoDate.of("2026-10-19"), [])], visits, [], TODAY)[0]?.recorded,
-    "",
-  );
+  assert.ok(withAllFields?.state === "done");
+  assert.ok(durationOnly?.state === "done");
+  assert.ok(noFields?.state === "done");
+  assert.equal(withAllFields.recorded, "1h 30m · 400 kcal");
+  assert.equal(durationOnly.recorded, "1h 30m");
+  assert.equal(noFields.recorded, "");
 });

@@ -1,4 +1,5 @@
 import type { SetTarget } from "../../core/application/ports.ts";
+import type { ExerciseLog } from "../../core/domain/workout.ts";
 import type { Draft } from "./draft.ts";
 
 type SetEdit = {
@@ -46,4 +47,14 @@ export const focusedExerciseName = (focus: ExerciseFocus): string | undefined =>
     case "saving-set":
       return focus.target.key.name;
   }
+};
+
+export const focusedExerciseOf = (
+  exercises: readonly ExerciseLog[],
+  focus: ExerciseFocus,
+): ExerciseLog | undefined => {
+  const focusedName = focusedExerciseName(focus);
+  return (
+    exercises.find(exercise => exercise.key.name === focusedName) ?? exercises.at(-1)
+  );
 };

@@ -12,14 +12,28 @@ import {
 } from "../../workout/obsidian/index.ts";
 import { loadActivityLog, loadSchedule } from "../notes.ts";
 
+export type TodayWorkout =
+  | { readonly kind: "existing"; readonly notePath: string }
+  | { readonly kind: "missing" };
+
 export type Dashboard = {
   today: IsoDate;
   visits: Visit[];
   skips: Skip[];
   workouts: WorkoutNote[];
   days: ActivityDays;
-  todaysWorkout: WorkoutNote | undefined;
+  todayWorkout: TodayWorkout;
   planned: PlannedVisit[];
+};
+
+const todayWorkoutOf = (
+  workouts: readonly WorkoutNote[],
+  today: IsoDate,
+): TodayWorkout => {
+  const workout = workouts.find(candidate => candidate.date.equals(today));
+  return workout === undefined
+    ? { kind: "missing" }
+    : { kind: "existing", notePath: workout.notePath };
 };
 
 export const loadDashboard = async (
@@ -35,7 +49,7 @@ export const loadDashboard = async (
     skips,
     workouts,
     days: buildActivityDays(visits, today),
-    todaysWorkout: workouts.find(workout => workout.date.equals(today)),
+    todayWorkout: todayWorkoutOf(workouts, today),
     planned: loadSchedule(app, activityFolder).plannedVisits(
       today.weekStart(),
       today.weekEnd(),

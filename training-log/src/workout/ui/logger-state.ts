@@ -28,11 +28,70 @@ export const initialLoggerState = (): LoggerState => ({
   drafts: {},
 });
 
+const withFocus = (state: LoggerState, focus: ExerciseFocus): LoggerState =>
+  focus === state.focus ? state : { ...state, focus };
+
+const editedFocus = (focus: ExerciseFocus, draft: Readonly<Draft>): ExerciseFocus => {
+  switch (focus.kind) {
+    case "editing-set":
+      return { ...focus, draft: { ...draft } };
+    case "last-exercise":
+    case "appending":
+    case "saving-set":
+      return focus;
+  }
+};
+
+const canceledFocus = (focus: ExerciseFocus): ExerciseFocus => {
+  switch (focus.kind) {
+    case "editing-set":
+      return { kind: "appending", name: focus.target.key.name };
+    case "last-exercise":
+    case "appending":
+    case "saving-set":
+      return focus;
+  }
+};
+
+const savingFocus = (focus: ExerciseFocus, target: SetTarget): ExerciseFocus => {
+  switch (focus.kind) {
+    case "editing-set":
+      return focus.target === target ? { ...focus, kind: "saving-set" } : focus;
+    case "last-exercise":
+    case "appending":
+    case "saving-set":
+      return focus;
+  }
+};
+
+const savedFocus = (focus: ExerciseFocus, target: SetTarget): ExerciseFocus => {
+  switch (focus.kind) {
+    case "saving-set":
+      return focus.target === target
+        ? { kind: "appending", name: focus.target.key.name }
+        : focus;
+    case "last-exercise":
+    case "appending":
+    case "editing-set":
+      return focus;
+  }
+};
+
+const failedFocus = (focus: ExerciseFocus, target: SetTarget): ExerciseFocus => {
+  switch (focus.kind) {
+    case "saving-set":
+      return focus.target === target ? { ...focus, kind: "editing-set" } : focus;
+    case "last-exercise":
+    case "appending":
+    case "editing-set":
+      return focus;
+  }
+};
+
 export const updateLoggerState = (
   state: LoggerState,
   action: LoggerAction,
 ): LoggerState => {
-  const { focus } = state;
   switch (action.type) {
     case "select":
       return { ...state, focus: { kind: "appending", name: action.name } };
@@ -47,37 +106,28 @@ export const updateLoggerState = (
       };
     case "editSet": {
       const set = action.target.expectedSets[action.target.index];
-      return set === undefined
-        ? state
-        : {
-            ...state,
-            focus: {
-              kind: "editing-set",
-              target: action.target,
-              draft: seedDraft(set),
-            },
-          };
+      if (set === undefined) {
+        return state;
+      }
+      return {
+        ...state,
+        focus: {
+          kind: "editing-set",
+          target: action.target,
+          draft: seedDraft(set),
+        },
+      };
     }
     case "changeEdit":
-      return focus.kind === "editing-set"
-        ? { ...state, focus: { ...focus, draft: { ...action.draft } } }
-        : state;
+      return withFocus(state, editedFocus(state.focus, action.draft));
     case "cancelEdit":
-      return focus.kind === "editing-set"
-        ? { ...state, focus: { kind: "appending", name: focus.target.key.name } }
-        : state;
+      return withFocus(state, canceledFocus(state.focus));
     case "saveEdit":
-      return focus.kind === "editing-set" && focus.target === action.target
-        ? { ...state, focus: { ...focus, kind: "saving-set" } }
-        : state;
+      return withFocus(state, savingFocus(state.focus, action.target));
     case "editSaved":
-      return focus.kind === "saving-set" && focus.target === action.target
-        ? { ...state, focus: { kind: "appending", name: focus.target.key.name } }
-        : state;
+      return withFocus(state, savedFocus(state.focus, action.target));
     case "editSaveFailed":
-      return focus.kind === "saving-set" && focus.target === action.target
-        ? { ...state, focus: { ...focus, kind: "editing-set" } }
-        : state;
+      return withFocus(state, failedFocus(state.focus, action.target));
     case "exerciseAdded":
       return {
         ...state,
