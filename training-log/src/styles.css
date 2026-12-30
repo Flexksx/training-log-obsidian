@@ -220,8 +220,6 @@
   gap: var(--size-4-1);
   flex: 1;
   min-width: 0;
-  background: var(--interactive-normal);
-  box-shadow: var(--input-shadow);
 }
 .ds-segmented-option svg {
   width: var(--icon-size);
@@ -233,15 +231,16 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.ds-segmented-option:hover {
-  background: var(--interactive-hover);
+.ds-segmented-control > .ds-segmented-option:hover {
+  background-color: var(--interactive-hover);
 }
-.ds-segmented-option-selected {
-  background: var(--interactive-accent);
+.ds-segmented-control > .ds-segmented-option[aria-pressed="true"] {
+  background-color: var(--interactive-accent);
   color: var(--text-on-accent);
 }
-.ds-segmented-option-selected:hover {
-  background: var(--interactive-accent-hover);
+.ds-segmented-control
+  > .ds-segmented-option[aria-pressed="true"]:is(:hover, .mobile-tap) {
+  background-color: var(--interactive-accent-hover);
 }
 
 .ds-stacked-column {
@@ -557,7 +556,6 @@
   gap: var(--size-4-3);
   min-height: var(--input-height);
   padding: 0 var(--size-4-2);
-  border-bottom: var(--border-width) solid var(--background-modifier-border);
 }
 .exercise-card-set .clickable-icon {
   flex: 0 0 auto;
