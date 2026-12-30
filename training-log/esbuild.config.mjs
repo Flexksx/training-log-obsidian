@@ -1,6 +1,7 @@
 import { copyFile, mkdir, rename } from "node:fs/promises";
 import { builtinModules } from "node:module";
 import esbuild from "esbuild";
+import svelte from "esbuild-svelte";
 
 const outputDirectory = process.env.OBSIDIAN_PLUGIN_DIR ?? "dist";
 const isWatch = process.argv.includes("--watch");
@@ -20,13 +21,12 @@ const options = {
   bundle: true,
   format: "cjs",
   target: "es2022",
-  jsx: "automatic",
-  conditions: ["browser"],
-  define: {
-    "process.env.NODE_ENV": isWatch ? '"development"' : '"production"',
-  },
+  conditions: ["svelte", "browser"],
   external: ["obsidian", "electron", "@codemirror/*", "@lezer/*", ...builtinModules],
-  plugins: [renameStylesheet],
+  plugins: [
+    svelte({ compilerOptions: { css: "external", runes: true } }),
+    renameStylesheet,
+  ],
   logLevel: "info",
 };
 

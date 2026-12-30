@@ -6,20 +6,20 @@
     "build": "node esbuild.config.mjs",
     "dev": "node esbuild.config.mjs --watch",
     "test": "node --test",
-    "lint": "biome ci && tsc",
+    "lint": "biome ci && pnpm run typecheck",
+    "typecheck": "svelte-check --fail-on-warnings && tsc",
     "format": "biome check --write"
   },
   "dependencies": {
-    "react": "catalog:",
-    "react-dom": "catalog:"
+    "svelte": "catalog:"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "@types/node": "^26.6.5",
-    "@types/react": "catalog:",
-    "@types/react-dom": "catalog:",
     "esbuild": "^0.28.2",
+    "esbuild-svelte": "^0.9.5",
     "obsidian": "^1.14.4",
+    "svelte-check": "catalog:",
     "typescript": "catalog:"
   }
 }

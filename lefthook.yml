@@ -3,7 +3,7 @@ glob_matcher: doublestar
 pre-commit:
   jobs:
     - name: biome
-      glob: "**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts,json,jsonc,css}"
+      glob: "**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts,json,jsonc,css,svelte}"
       run: pnpm exec biome check --write -- {staged_files}
       stage_fixed: true
 
@@ -32,16 +32,17 @@ pre-commit:
     - name: typecheck
       glob:
         - "training-log/**/*.{ts,tsx}"
+        - "training-log/**/*.svelte"
         - "training-log/tsconfig.json"
         - "tsconfig.base.json"
         - "**/package.json"
         - "pnpm-lock.yaml"
         - "pnpm-workspace.yaml"
-      run: pnpm exec tsc -p training-log/tsconfig.json
+      run: pnpm --filter training-log run typecheck
 
     - name: import-boundaries
       glob:
-        - "training-log/**/*.{ts,tsx,js,jsx,cjs,mjs,css}"
+        - "training-log/**/*.{ts,tsx,js,jsx,cjs,mjs,css,svelte}"
         - "training-log/tsconfig.json"
         - "tsconfig.base.json"
         - "**/package.json"

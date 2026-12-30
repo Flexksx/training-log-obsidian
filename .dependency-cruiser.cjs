@@ -1,6 +1,6 @@
-const base = require('./config/dependency-cruiser.base.cjs');
+const base = require("./config/dependency-cruiser.base.cjs");
 
-const SOURCE = '^training-log/src/';
+const SOURCE = "^training-log/src/";
 const WORKOUT_CORE = `${SOURCE}workout/core/`;
 const WORKOUT_DOMAIN = `${WORKOUT_CORE}domain/`;
 const WORKOUT_APPLICATION = `${WORKOUT_CORE}application/`;
@@ -15,22 +15,29 @@ const LIBRARIES = `${SOURCE}(domains/activity|workout/core|design-system)/`;
 const CORE = `${SOURCE}(domains|workout/core)/`;
 const APP_SOURCE = `${SOURCE}app/`;
 const PLUGIN_ENTRY = `${APP_SOURCE}main\\.ts$`;
-const VAULT_ADAPTERS = `${APP_SOURCE}(main|notes|dashboard/load-dashboard)\\.ts$`;
-const OBSIDIAN = '(^|node_modules/)obsidian(/|$)';
-const REACT = 'node_modules/react(-dom)?/';
-const CONFIG_FILES = '\\.config\\.(js|mjs|cjs)$';
-const COMPONENTS = '\\.tsx$';
+const VAULT_ADAPTERS = `${APP_SOURCE}(main|notes|dashboard/load-dashboard|workout-note-logger)\\.ts$`;
+const OBSIDIAN = "(^|node_modules/)obsidian(/|$)";
+const SVELTE = "node_modules/svelte/";
+const CONFIG_FILES = "\\.config\\.(js|mjs|cjs)$";
+const COMPONENTS = "\\.svelte$";
+const VIEW_MOUNTS = `${APP_SOURCE}(main|workout-note-logger)\\.ts$`;
 
 const baseRules = base.forbidden.map(rule => {
-  if (rule.name === 'no-dev-deps-in-production') {
+  if (rule.name === "no-dev-deps-in-production") {
     return {
       ...rule,
       from: { ...rule.from, pathNot: [...rule.from.pathNot, CONFIG_FILES] },
-      to: { ...rule.to, pathNot: OBSIDIAN, dependencyTypesNot: ['npm-peer'] },
+      to: { ...rule.to, pathNot: OBSIDIAN, dependencyTypesNot: ["npm-peer"] },
     };
   }
-  if (rule.name === 'no-orphans') {
-    return { ...rule, from: { ...rule.from, pathNot: [...rule.from.pathNot, PLUGIN_ENTRY, CONFIG_FILES] } };
+  if (rule.name === "no-orphans") {
+    return {
+      ...rule,
+      from: {
+        ...rule.from,
+        pathNot: [...rule.from.pathNot, PLUGIN_ENTRY, CONFIG_FILES],
+      },
+    };
   }
   return rule;
 });
@@ -40,49 +47,50 @@ module.exports = {
   forbidden: [
     ...baseRules,
     {
-      name: 'imports-resolve',
-      comment: 'A package an import needs must be in the package.json.',
-      severity: 'error',
+      name: "imports-resolve",
+      comment: "A package an import needs must be in the package.json.",
+      severity: "error",
       from: {},
       to: { couldNotResolve: true, pathNot: OBSIDIAN },
     },
     {
-      name: 'libs-do-not-import-each-other',
-      comment: 'The app composes the domain and design-system modules. A module never depends on a sibling module.',
-      severity: 'error',
+      name: "libs-do-not-import-each-other",
+      comment:
+        "The app composes the domain and design-system modules. A module never depends on a sibling module.",
+      severity: "error",
       from: { path: LIBRARIES },
-      to: { path: LIBRARIES, pathNot: '^training-log/src/$1/' },
+      to: { path: LIBRARIES, pathNot: "^training-log/src/$1/" },
     },
     {
-      name: 'libs-do-not-import-apps',
-      severity: 'error',
+      name: "libs-do-not-import-apps",
+      severity: "error",
       from: { path: LIBRARIES },
       to: { path: APP_SOURCE },
     },
     {
-      name: 'workout-domain-depends-only-on-domain',
-      severity: 'error',
+      name: "workout-domain-depends-only-on-domain",
+      severity: "error",
       from: { path: WORKOUT_DOMAIN },
-      to: { pathNot: [WORKOUT_DOMAIN, SHARED_DOMAIN], dependencyTypesNot: ['core'] },
+      to: { pathNot: [WORKOUT_DOMAIN, SHARED_DOMAIN], dependencyTypesNot: ["core"] },
     },
     {
-      name: 'workout-application-depends-only-on-application-and-domain',
-      severity: 'error',
+      name: "workout-application-depends-only-on-application-and-domain",
+      severity: "error",
       from: { path: WORKOUT_APPLICATION },
       to: {
         pathNot: [WORKOUT_APPLICATION, WORKOUT_DOMAIN, SHARED_DOMAIN],
-        dependencyTypesNot: ['core'],
+        dependencyTypesNot: ["core"],
       },
     },
     {
-      name: 'shared-domain-does-not-depend-on-outer-layers',
-      severity: 'error',
+      name: "shared-domain-does-not-depend-on-outer-layers",
+      severity: "error",
       from: { path: SHARED_DOMAIN },
-      to: { pathNot: SHARED_DOMAIN, dependencyTypesNot: ['core'] },
+      to: { pathNot: SHARED_DOMAIN, dependencyTypesNot: ["core"] },
     },
     {
-      name: 'workout-ui-depends-only-on-workout-and-presentation',
-      severity: 'error',
+      name: "workout-ui-depends-only-on-workout-and-presentation",
+      severity: "error",
       from: { path: WORKOUT_UI },
       to: {
         path: SOURCE,
@@ -97,14 +105,14 @@ module.exports = {
       },
     },
     {
-      name: 'workout-ui-does-not-import-obsidian',
-      severity: 'error',
+      name: "workout-ui-does-not-import-obsidian",
+      severity: "error",
       from: { path: WORKOUT_UI },
       to: { path: OBSIDIAN },
     },
     {
-      name: 'workout-obsidian-uses-ports-not-use-cases-or-wiring',
-      severity: 'error',
+      name: "workout-obsidian-uses-ports-not-use-cases-or-wiring",
+      severity: "error",
       from: { path: WORKOUT_OBSIDIAN },
       to: {
         path: SOURCE,
@@ -120,20 +128,20 @@ module.exports = {
       },
     },
     {
-      name: 'shared-vault-code-does-not-import-feature-adapters-or-wiring',
-      severity: 'error',
+      name: "shared-vault-code-does-not-import-feature-adapters-or-wiring",
+      severity: "error",
       from: { path: SHARED_OBSIDIAN },
       to: { path: SOURCE, pathNot: [SHARED_OBSIDIAN, SHARED_DOMAIN, ACTIVITY_DOMAIN] },
     },
     {
-      name: 'workout-set-description-depends-only-on-domain',
-      severity: 'error',
+      name: "workout-set-description-depends-only-on-domain",
+      severity: "error",
       from: { path: WORKOUT_SET_DESCRIPTION },
       to: { pathNot: [WORKOUT_DOMAIN, SHARED_DOMAIN] },
     },
     {
-      name: 'app-uses-workout-adapter-entry-points',
-      severity: 'error',
+      name: "app-uses-workout-adapter-entry-points",
+      severity: "error",
       from: { path: APP_SOURCE },
       to: {
         path: [WORKOUT_UI, WORKOUT_OBSIDIAN],
@@ -141,39 +149,41 @@ module.exports = {
       },
     },
     {
-      name: 'libs-do-not-import-obsidian',
-      comment: 'Only the app and Obsidian adapters talk to Obsidian.',
-      severity: 'error',
+      name: "libs-do-not-import-obsidian",
+      comment: "Only the app and Obsidian adapters talk to Obsidian.",
+      severity: "error",
       from: { path: LIBRARIES },
       to: { path: OBSIDIAN },
     },
     {
-      name: 'domain-libs-do-not-import-react',
-      comment: 'The activity and workout domains and application are plain TypeScript.',
-      severity: 'error',
+      name: "domain-libs-do-not-import-svelte",
+      comment: "The activity and workout domains and application are plain TypeScript.",
+      severity: "error",
       from: { path: CORE },
-      to: { path: REACT },
+      to: { path: SVELTE },
     },
     {
-      name: 'only-obsidian-adapters-and-components-import-obsidian',
-      comment: 'Plain view logic does not depend on Obsidian. Adapters use its vault or fuzzy search API.',
-      severity: 'error',
+      name: "only-obsidian-adapters-and-components-import-obsidian",
+      comment:
+        "Plain view logic does not depend on Obsidian. Adapters use its vault or fuzzy search API.",
+      severity: "error",
       from: { path: APP_SOURCE, pathNot: [VAULT_ADAPTERS, COMPONENTS] },
       to: { path: OBSIDIAN },
     },
     {
-      name: 'view-logic-does-not-import-components',
-      comment: 'Plain .ts modules hold view logic. They never depend on a .tsx component.',
-      severity: 'error',
+      name: "view-logic-does-not-import-components",
+      comment:
+        "Plain view logic never imports components. Mounts and public entry points may import them.",
+      severity: "error",
       from: {
         path: [APP_SOURCE, WORKOUT_UI],
-        pathNot: [COMPONENTS, PLUGIN_ENTRY, `${WORKOUT_UI}index\\.ts$`],
+        pathNot: [COMPONENTS, VIEW_MOUNTS, `${WORKOUT_UI}index\\.ts$`],
       },
       to: { path: COMPONENTS },
     },
   ],
   options: {
     ...base.options,
-    exclude: { path: '(^|/)dist/' },
+    exclude: { path: "(^|/)dist/" },
   },
 };

@@ -17,7 +17,7 @@ tests.
   settings, and activity-note operations.
 - `training-log/src/workout/core`: gym sessions. `domain` holds the workout
   model and built-in exercise catalog. `application` holds use cases and ports.
-- `training-log/src/workout/ui`: the React logger, form drafts, and exercise
+- `training-log/src/workout/ui`: the Svelte logger, form drafts, and exercise
   selection. It takes data and callbacks without importing Obsidian.
 - `training-log/src/workout/obsidian`: workout-note reads, writes, change
   listeners, Markdown parsing, and Obsidian exercise search.
@@ -26,7 +26,9 @@ tests.
   notes become active days, week streaks, and weekly time and calories.
   Schedule notes name the weekdays an activity is planned on, and the plan
   turns those weekdays into the dates of a week.
-- `training-log/src/design-system`: React components for the plugin's views.
+- `training-log/src/design-system`: Svelte components for the plugin's views.
+- Svelte component filenames use PascalCase. TypeScript modules keep their
+  existing naming conventions.
 
 ## Boundaries
 
@@ -44,18 +46,17 @@ tests.
   `Schedule` in `training-log/src/domains/activity`, and `ExerciseKey` in
   `training-log/src/workout/core/domain`. A method returns a new object. Free
   functions stay pure and run over them.
-- The package ships TypeScript source with no build step. Imports use relative
-  paths and keep the `.ts` or `.tsx` extension, so `node --test` runs the tests
-  with type stripping.
+- Tests import plain TypeScript with relative `.ts` paths so `node --test` can
+  strip types without a build. The plugin build compiles the Svelte views.
 - One plugin serves desktop and mobile, because Obsidian loads the same
   `main.js` on both. Branch on `Platform.isMobile` where a view differs.
 - Node and pnpm come from `nix/node.nix`, shared by every TypeScript unit.
 
 ## Formatting and linting
 
-- Biome formats and lints every TypeScript, TSX, JavaScript, JSON and CSS
+- Biome formats and lints every TypeScript, Svelte, JavaScript, JSON and CSS
   file. The root `biome.json` is its only config.
-- `tsc` type-checks the plugin and its TypeScript and TSX modules.
+- `svelte-check` checks components and `tsc` checks TypeScript modules.
 - dependency-cruiser enforces the import boundaries between the app, domain
   modules, design system and layers. The rules and their reasons are in
   `.dependency-cruiser.cjs`. `just lint` runs them.

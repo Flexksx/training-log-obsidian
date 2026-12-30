@@ -3,22 +3,16 @@
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "formatter": { "indentStyle": "space", "lineWidth": 88 },
   "javascript": {
-    "formatter": {
-      "arrowParentheses": "asNeeded",
-      "jsxQuoteStyle": "double"
-    },
-    "jsxRuntime": "transparent",
+    "formatter": { "arrowParentheses": "asNeeded" },
     "parser": { "jsxEverywhere": false }
   },
   "html": { "experimentalFullSupportEnabled": true },
   "linter": {
-    "domains": { "react": "recommended" },
     "rules": {
       "preset": "recommended",
       "complexity": { "noStaticOnlyClass": "warn", "useArrowFunction": "error" },
       "style": { "noNestedTernary": "warn", "useBlockStatements": "error" },
       "suspicious": {
-        "noArrayIndexKey": "off",
         "noEmptyBlockStatements": "warn"
       }
     }

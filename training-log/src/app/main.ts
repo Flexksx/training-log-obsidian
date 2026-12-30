@@ -6,12 +6,11 @@ import {
   type SettingDefinitionItem,
   type WorkspaceLeaf,
 } from "obsidian";
-import { createElement } from "react";
-import { createRoot } from "react-dom/client";
+import { mount, unmount } from "svelte";
 import "../styles.css";
-import { WorkoutDashboard } from "./dashboard/WorkoutDashboard.tsx";
+import WorkoutDashboard from "./dashboard/WorkoutDashboard.svelte";
 import { type SettingsData, TrainingLogSettings } from "./settings.ts";
-import { registerWorkoutNoteLogger } from "./workout-note-logger.tsx";
+import { registerWorkoutNoteLogger } from "./workout-note-logger.ts";
 
 const DASHBOARD_VIEW_TYPE = "training-log-dashboard";
 const DASHBOARD_TITLE = "Training dashboard";
@@ -41,14 +40,14 @@ class DashboardView extends ItemView {
   }
 
   override onOpen(): Promise<void> {
-    const root = createRoot(this.contentEl);
-    root.render(
-      createElement(WorkoutDashboard, {
+    const dashboard = mount(WorkoutDashboard, {
+      target: this.contentEl,
+      props: {
         app: this.app,
         settings: this.#settings,
-      }),
-    );
-    this.register(() => root.unmount());
+      },
+    });
+    this.register(() => void unmount(dashboard));
     return Promise.resolve();
   }
 }

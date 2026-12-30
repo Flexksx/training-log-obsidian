@@ -120,7 +120,10 @@ export const setNoteStatus = async (
   if (!(note instanceof TFile)) {
     throw new NoteNotFoundError(notePath);
   }
-  await app.fileManager.processFrontMatter(note, frontmatter => {
-    frontmatter.status = status;
-  });
+  await app.fileManager.processFrontMatter(
+    note,
+    (frontmatter: Record<string, unknown>) => {
+      frontmatter.status = status;
+    },
+  );
 };

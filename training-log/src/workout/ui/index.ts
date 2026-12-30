@@ -1,2 +1,2 @@
-export { ExerciseLogger } from "./ExerciseLogger.tsx";
-export type { ExerciseLoggerProps } from "./exercise-logger-props.ts";
+export { default as ExerciseLogger } from "./ExerciseLogger.svelte";
+export type { ExerciseLoggerProps, IconComponent } from "./exercise-logger-props.ts";
