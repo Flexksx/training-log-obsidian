@@ -9,8 +9,8 @@ One package at `training-log` holds the plugin, its domain modules and the
 design system. Directories separate them, with `src` for code and `tests` for
 tests.
 
-- `training-log/src/app`: the Obsidian plugin. The `workout-logger` code block
-  goes inside a workout note and logs sets. A ribbon icon opens the dashboard
+- `training-log/src/app`: the Obsidian plugin. Notes with `type: training-log-workout`
+  show the set logger automatically. A ribbon icon opens the dashboard
   in its own tab. It shows consistency, time and calories, and recent sessions.
   The settings tab sets the activity folder, the only place
   the plugin reads. The app wires the workout logger and holds the dashboard,

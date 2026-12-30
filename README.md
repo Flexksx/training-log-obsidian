@@ -11,8 +11,21 @@ Your notes remain the source of truth. The dashboard shows consistency, weekly t
 3. Open the training dashboard using the dumbbell ribbon icon. Select **Start today's workout** to create a workout
    note, then add exercises and log sets in the note.
 
-Workout notes use the `workout` type and a date property. The dashboard also recognises notes with the `capoeira`
-type. Add `duration` and `kcal` properties to activity notes to include their time and calories in the dashboard.
+To create a workout note by hand, add these properties:
+
+```yaml
+---
+type: training-log-workout
+date: 2026-10-01
+---
+```
+
+The logger appears above the note automatically. No code block is needed. Older notes with `type: workout` still
+count toward your dashboard and workout history. To enable the logger in one, change its type to
+`training-log-workout` and remove the old `workout-logger` block.
+
+The dashboard also recognises notes with the `capoeira` type. Add `duration` and `kcal` properties to activity notes
+to include their time and calories in the dashboard.
 
 ## Training schedule
 

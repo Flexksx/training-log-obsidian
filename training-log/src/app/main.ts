@@ -1,37 +1,17 @@
 import {
   ItemView,
-  type MarkdownPostProcessorContext,
-  MarkdownRenderChild,
-  Notice,
   Plugin,
   PluginSettingTab,
   Setting,
   type SettingDefinitionItem,
-  TFile,
   type WorkspaceLeaf,
 } from "obsidian";
-import { type ComponentType, createElement } from "react";
+import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import "../styles.css";
-import {
-  logExercise,
-  logSet,
-  removeSet,
-  replaceSet,
-} from "../workout/core/application/use-cases.ts";
-import {
-  loadPreviousWorkoutSessions,
-  rankExerciseMatches,
-  readWorkoutSession,
-  updateWorkoutSession,
-  WORKOUT_LOGGER_BLOCK,
-  watchWorkoutNote,
-} from "../workout/obsidian/index.ts";
-import { ExerciseLogger, type ExerciseLoggerProps } from "../workout/ui/index.ts";
 import { WorkoutDashboard } from "./dashboard/WorkoutDashboard.tsx";
-import { ErrorMessage } from "./ErrorMessage.tsx";
-import { ObsidianIcon } from "./obsidian-icon.tsx";
 import { type SettingsData, TrainingLogSettings } from "./settings.ts";
+import { registerWorkoutNoteLogger } from "./workout-note-logger.tsx";
 
 const DASHBOARD_VIEW_TYPE = "training-log-dashboard";
 const DASHBOARD_TITLE = "Training dashboard";
@@ -39,19 +19,6 @@ const DASHBOARD_ICON = "dumbbell";
 const OPEN_DASHBOARD_LABEL = "Open training dashboard";
 const ACTIVITY_FOLDER_DESCRIPTION =
   "The folder with your activity notes, subfolders included. Leave it empty to read the whole vault.";
-
-const mountView = <Props extends Record<string, unknown>>(
-  view: ComponentType<Props>,
-  props: Props,
-  element: HTMLElement,
-  context: MarkdownPostProcessorContext,
-): void => {
-  const child = new MarkdownRenderChild(element);
-  const root = createRoot(element);
-  root.render(createElement(view, props));
-  child.register(() => root.unmount());
-  context.addChild(child);
-};
 
 class DashboardView extends ItemView {
   readonly #settings: TrainingLogSettings;
@@ -144,40 +111,7 @@ export default class WorkoutTrackerPlugin extends Plugin {
       name: "Open Dashboard",
       callback: () => this.#openDashboard(),
     });
-    this.registerMarkdownCodeBlockProcessor(
-      WORKOUT_LOGGER_BLOCK,
-      (_source, element, context) => {
-        const file = this.app.vault.getAbstractFileByPath(context.sourcePath);
-        if (!(file instanceof TFile)) {
-          mountView(
-            ErrorMessage,
-            { message: `Exercise logger: cannot find ${context.sourcePath}` },
-            element,
-            context,
-          );
-          return;
-        }
-        const updateSession = updateWorkoutSession(this.app, file);
-        mountView<ExerciseLoggerProps>(
-          ExerciseLogger,
-          {
-            Icon: ObsidianIcon,
-            readSession: () => readWorkoutSession(this.app, file),
-            watchSession: onChange => watchWorkoutNote(this.app, file, onChange),
-            loadWorkoutHistory: () =>
-              loadPreviousWorkoutSessions(this.app, settings.activityFolder, file),
-            rankMatches: rankExerciseMatches,
-            onAddExercise: key => logExercise(key, updateSession),
-            onLogSet: (key, set) => logSet(key, set, updateSession),
-            onReplaceSet: (target, set) => replaceSet(target, set, updateSession),
-            onRemoveSet: target => removeSet(target, updateSession),
-            notify: message => new Notice(message),
-          },
-          element,
-          context,
-        );
-      },
-    );
+    registerWorkoutNoteLogger(this, settings);
   }
 
   async #openDashboard(): Promise<void> {

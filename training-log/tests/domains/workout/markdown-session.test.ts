@@ -14,10 +14,9 @@ import {
 const DATE = IsoDate.of("2026-10-01");
 
 const NOTE = `---
-type: workout
+type: training-log-workout
+date: 2026-10-01
 ---
-\`\`\`workout-logger
-\`\`\`
 
 ## Incline Bench Press
 - 10 reps × 40 kg

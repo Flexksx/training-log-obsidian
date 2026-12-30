@@ -1,7 +1,9 @@
+const LEGACY_WORKOUT_NOTE_TYPE = "workout";
+
 export const GYM = {
   key: "gym",
   label: "Gym",
-  noteType: "workout",
+  noteType: "training-log-workout",
   noteTitle: "Workout",
 } as const;
 export const CAPOEIRA = {
@@ -16,7 +18,9 @@ export type Activity = (typeof ACTIVITIES)[number];
 export type ActivityKey = Activity["key"];
 
 export const activityOfNoteType = (noteType: unknown): Activity | undefined =>
-  ACTIVITIES.find(activity => activity.noteType === noteType);
+  noteType === LEGACY_WORKOUT_NOTE_TYPE
+    ? GYM
+    : ACTIVITIES.find(activity => activity.noteType === noteType);
 
 export const activityOfName = (value: unknown): Activity | undefined => {
   const name = String(value ?? "")

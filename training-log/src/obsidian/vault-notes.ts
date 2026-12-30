@@ -47,8 +47,11 @@ export const notesIn = (app: App, folderPath: string): TFile[] => {
   return notes;
 };
 
+export const findNoteDate = (app: App, file: TFile): IsoDate | undefined =>
+  IsoDate.firstOf(frontmatterOf(app, file).date, file.basename);
+
 export const noteDate = (app: App, file: TFile): IsoDate => {
-  const date = IsoDate.firstOf(frontmatterOf(app, file).date, file.basename);
+  const date = findNoteDate(app, file);
   if (!date) {
     throw new NoteDateError(file.path);
   }

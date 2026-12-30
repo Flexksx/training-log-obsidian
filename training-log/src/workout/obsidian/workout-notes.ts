@@ -1,5 +1,5 @@
 import type { App, TFile } from "obsidian";
-import { GYM } from "../../domains/activity/activities.ts";
+import { activityOfNoteType, GYM } from "../../domains/activity/activities.ts";
 import type { IsoDate } from "../../domains/shared/iso-date.ts";
 import {
   frontmatterOf,
@@ -17,12 +17,10 @@ export type WorkoutNote = {
   readonly session: WorkoutSession;
 };
 
-export const WORKOUT_LOGGER_BLOCK = "workout-logger";
-
 const workoutNotesIn = (app: App, activityFolder: string): TFile[] =>
   notesIn(app, activityFolder).filter(file => {
     const frontmatter = frontmatterOf(app, file);
-    return frontmatter.type === GYM.noteType && !isSkipped(frontmatter);
+    return activityOfNoteType(frontmatter.type) === GYM && !isSkipped(frontmatter);
   });
 
 export const loadWorkoutsNewestFirst = async (

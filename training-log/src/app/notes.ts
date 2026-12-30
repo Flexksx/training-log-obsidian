@@ -3,7 +3,6 @@ import {
   type Activity,
   activityOfName,
   activityOfNoteType,
-  GYM,
 } from "../domains/activity/activities.ts";
 import { Kilocalories } from "../domains/activity/kilocalories.ts";
 import {
@@ -24,10 +23,8 @@ import {
   noteDate,
   notesIn,
 } from "../obsidian/vault-notes.ts";
-import { WORKOUT_LOGGER_BLOCK } from "../workout/obsidian/index.ts";
 
 const FRONTMATTER_FENCE = "---";
-const CODE_FENCE = "```";
 
 export type ActivityLog = { visits: Visit[]; skips: Skip[] };
 
@@ -88,9 +85,6 @@ const activityNoteText = (
     `status: ${status}`,
     ...fields.map(field => `${field}:`),
     FRONTMATTER_FENCE,
-    ...(activity.key === GYM.key
-      ? [`${CODE_FENCE}${WORKOUT_LOGGER_BLOCK}`, CODE_FENCE]
-      : []),
     "",
   ].join("\n");
 
