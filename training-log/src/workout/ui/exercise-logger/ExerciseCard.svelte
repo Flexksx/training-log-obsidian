@@ -9,9 +9,7 @@
   import type { ExerciseLog, ExerciseSetKind } from "../../core/domain/workout.ts";
   import { assertNever } from "../assert-never.ts";
   import type { IconComponent } from "../exercise-logger-props.ts";
-  import BodyweightDraftInput from "./draft-input/BodyweightDraftInput.svelte";
-  import TimedDraftInput from "./draft-input/TimedDraftInput.svelte";
-  import WeightDraftInput from "./draft-input/WeightDraftInput.svelte";
+  import ExerciseDraftInput from "./draft-input/ExerciseDraftInput.svelte";
   import type { ExercisePanel } from "./exercise-panel.ts";
   import SetRow, { type SetRowActions } from "./SetRow.svelte";
   import { summarizeSets } from "./set-summary.ts";
@@ -57,15 +55,7 @@
     "exercise-card-entry",
     { "exercise-card-single": draft.kind === "bodyweight" },
   ]}>
-    {#if draft.kind === "weight"}
-      <WeightDraftInput {draft} {changeDraft} />
-    {:else if draft.kind === "bodyweight"}
-      <BodyweightDraftInput {draft} {changeDraft} />
-    {:else if draft.kind === "timed"}
-      <TimedDraftInput {draft} {changeDraft} />
-    {:else}
-      {assertNever(draft)}
-    {/if}
+    <ExerciseDraftInput {draft} {changeDraft} />
     <div class="exercise-card-actions">
       {#if form.kind === "appending"}
         <Button variant="primary" onClick={form.submit}>

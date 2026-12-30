@@ -1,5 +1,6 @@
 <script lang="ts">
   import { type App, debounce, Notice, Platform } from "obsidian";
+  import type { Snippet } from "svelte";
   import Button from "../../design-system/Button.svelte";
   import Text from "../../design-system/Text.svelte";
   import Theme from "../../design-system/Theme.svelte";
@@ -102,38 +103,59 @@
         return;
     }
   };
+
+  type DashboardViewSnippet<Kind extends DashboardState["kind"]> = Snippet<
+    [Extract<DashboardState, { kind: Kind }>]
+  >;
+  type RenderDashboardView = Snippet<[DashboardState]>;
+
+  const dashboardViews: {
+    [Kind in DashboardState["kind"]]: DashboardViewSnippet<Kind>;
+  } = {
+    loading: loadingView,
+    failed: failedView,
+    ready: readyView,
+  };
+
+  const View = $derived(dashboardViews[view.kind] as RenderDashboardView);
 </script>
 
 <Theme>
-  {#if view.kind === "failed"}
-    <Text variant="error">Workout dashboard error: {view.error.message}</Text>
-  {:else if view.kind === "ready"}
-    {const dashboard = $derived(view.dashboard)}
-    {const plan = $derived(planRows(dashboard.planned, dashboard.visits, dashboard.skips, dashboard.today))}
-    <div class="app-dashboard">
-      {#if dashboard.todayWorkout.kind === "existing"}
-        {const notePath = $derived(dashboard.todayWorkout.notePath)}
-        <Button variant="primary" onClick={() => openNote(notePath)}>
-          Open today's workout
-        </Button>
-      {:else if dashboard.todayWorkout.kind === "missing"}
-        <Button variant="primary" onClick={() => startWorkout(dashboard.today)}>
-          Start today's workout
-        </Button>
-      {/if}
-      {#if plan.length}
-        <PlanWeek rows={plan} onStatus={answerPlanned} onOpen={openNote} />
-      {/if}
-      <SummaryTiles days={dashboard.days} today={dashboard.today} visits={dashboard.visits} />
-      <ConsistencyHeatmap
-        days={dashboard.days}
-        today={dashboard.today}
-        weekCount={Platform.isMobile ? HEATMAP_WEEKS_MOBILE : HEATMAP_WEEKS_DESKTOP}
-      />
-      {#if dashboard.visits.length}
-        <RecentSessions visits={dashboard.visits} workouts={dashboard.workouts} onOpen={openNote} />
-      {/if}
-      <WeeklyEnergy visits={dashboard.visits} today={dashboard.today} />
-    </div>
-  {/if}
+  {@render View(view)}
 </Theme>
+
+{#snippet loadingView()}{/snippet}
+
+{#snippet failedView(failed: Extract<DashboardState, { kind: "failed" }>)}
+  <Text variant="error">Workout dashboard error: {failed.error.message}</Text>
+{/snippet}
+
+{#snippet readyView(ready: Extract<DashboardState, { kind: "ready" }>)}
+  {const dashboard = $derived(ready.dashboard)}
+  {const plan = $derived(planRows(dashboard.planned, dashboard.visits, dashboard.skips, dashboard.today))}
+  <div class="app-dashboard">
+    {#if dashboard.todayWorkout.kind === "existing"}
+      {const notePath = $derived(dashboard.todayWorkout.notePath)}
+      <Button variant="primary" onClick={() => openNote(notePath)}>
+        Open today's workout
+      </Button>
+    {:else if dashboard.todayWorkout.kind === "missing"}
+      <Button variant="primary" onClick={() => startWorkout(dashboard.today)}>
+        Start today's workout
+      </Button>
+    {/if}
+    {#if plan.length}
+      <PlanWeek rows={plan} onStatus={answerPlanned} onOpen={openNote} />
+    {/if}
+    <SummaryTiles days={dashboard.days} today={dashboard.today} visits={dashboard.visits} />
+    <ConsistencyHeatmap
+      days={dashboard.days}
+      today={dashboard.today}
+      weekCount={Platform.isMobile ? HEATMAP_WEEKS_MOBILE : HEATMAP_WEEKS_DESKTOP}
+    />
+    {#if dashboard.visits.length}
+      <RecentSessions visits={dashboard.visits} workouts={dashboard.workouts} onOpen={openNote} />
+    {/if}
+    <WeeklyEnergy visits={dashboard.visits} today={dashboard.today} />
+  </div>
+{/snippet}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import Text from "../../design-system/Text.svelte";
   import Theme from "../../design-system/Theme.svelte";
   import type { SetTarget } from "../core/application/ports.ts";
@@ -11,7 +12,6 @@
     WorkoutSession,
   } from "../core/domain/workout.ts";
   import { setsFromLastExerciseLog } from "../core/domain/workout-history.ts";
-  import { assertNever } from "./assert-never.ts";
   import {
     missingInputMessage,
     seedAppendDraft,
@@ -36,6 +36,7 @@
   import {
     initialLoggerLoadState,
     type LoggerLoadAction,
+    type LoggerLoadView,
     loggerLoadViewOf,
     updateLoggerLoadState,
   } from "./logger-load-state.ts";
@@ -229,37 +230,55 @@
     }
   };
 
+  type LoggerViewSnippet<Kind extends LoggerLoadView["kind"]> = Snippet<
+    [Extract<LoggerLoadView, { kind: Kind }>]
+  >;
+  type RenderLoggerView = Snippet<[LoggerLoadView]>;
+
+  const loggerViews: {
+    [Kind in LoggerLoadView["kind"]]: LoggerViewSnippet<Kind>;
+  } = {
+    loading: loadingView,
+    failed: failedView,
+    ready: readyView,
+  };
+
   const view = $derived(loggerLoadViewOf(loadState));
+  const View = $derived(loggerViews[view.kind] as RenderLoggerView);
 </script>
 
 <Theme>
-  {#if view.kind === "failed"}
-    <Text variant="error">Exercise logger error: {view.error.message}</Text>
-  {:else if view.kind === "ready"}
-    {const { session, history } = $derived(view)}
-    {const takenKeys = $derived(session.exercises.map(exercise => exercise.key))}
-    {const recentKeys = $derived(
-      history.flatMap(workout => workout.exercises.map(exercise => exercise.key)),
-    )}
-    {const catalog = $derived(mergeCatalog(BUILT_IN_CATALOG, recentKeys))}
-    {const focusedExercise = $derived(focusedExerciseOf(session.exercises, loggerState.focus))}
-    {const searchView = $derived(searchViewOf(loggerState.search, takenKeys, {
-      changeQuery,
-      add: addExercise,
-      close: closeAdd,
-    }))}
-    <div class="exercise-logger">
-      {#each session.exercises as exercise, index (index)}
-        <ExerciseCard
-          {exercise}
-          panel={panelFor(exercise, focusedExercise, history)}
-          rowActions={rowActionsFor(exercise)}
-          {Icon}
-        />
-      {/each}
-      <AddExercise {catalog} {takenKeys} {rankMatches} view={searchView} />
-    </div>
-  {:else if view.kind !== "loading"}
-    {assertNever(view)}
-  {/if}
+  {@render View(view)}
 </Theme>
+
+{#snippet failedView(failed: Extract<LoggerLoadView, { kind: "failed" }>)}
+  <Text variant="error">Exercise logger error: {failed.error.message}</Text>
+{/snippet}
+
+{#snippet loadingView()}{/snippet}
+
+{#snippet readyView(ready: Extract<LoggerLoadView, { kind: "ready" }>)}
+  {const { session, history } = $derived(ready)}
+  {const takenKeys = $derived(session.exercises.map(exercise => exercise.key))}
+  {const recentKeys = $derived(
+    history.flatMap(workout => workout.exercises.map(exercise => exercise.key)),
+  )}
+  {const catalog = $derived(mergeCatalog(BUILT_IN_CATALOG, recentKeys))}
+  {const focusedExercise = $derived(focusedExerciseOf(session.exercises, loggerState.focus))}
+  {const searchView = $derived(searchViewOf(loggerState.search, takenKeys, {
+    changeQuery,
+    add: addExercise,
+    close: closeAdd,
+  }))}
+  <div class="exercise-logger">
+    {#each session.exercises as exercise, index (index)}
+      <ExerciseCard
+        {exercise}
+        panel={panelFor(exercise, focusedExercise, history)}
+        rowActions={rowActionsFor(exercise)}
+        {Icon}
+      />
+    {/each}
+    <AddExercise {catalog} {takenKeys} {rankMatches} view={searchView} />
+  </div>
+{/snippet}
