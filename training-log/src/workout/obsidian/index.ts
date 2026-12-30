@@ -1,6 +1,6 @@
 export { rankExerciseMatches } from "./exercise-search.ts";
 export {
-  loadRecentExerciseKeys,
+  loadPreviousWorkoutSessions,
   loadWorkoutsNewestFirst,
   readWorkoutSession,
   updateWorkoutSession,

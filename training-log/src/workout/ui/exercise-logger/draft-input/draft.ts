@@ -9,7 +9,9 @@ const DEFAULT_WEIGHT = Weight.of(20, "kg");
 const DEFAULT_MINUTES = 1;
 const DEFAULT_SECONDS = 0;
 
-const initialDraft = (): Draft => ({
+const weightInKilograms = (weight: Weight): Weight => Weight.of(weight.kilograms, "kg");
+
+const initialDraft = (): WeightDraft => ({
   kind: "weight",
   repCount: DEFAULT_REPS,
   weight: DEFAULT_WEIGHT,
@@ -21,7 +23,7 @@ const draftOfSet = (set: ExerciseSet): Draft => {
       return {
         kind: "weight",
         repCount: set.repCount,
-        weight: Weight.of(set.weight.kilograms, "kg"),
+        weight: weightInKilograms(set.weight),
       };
     case "bodyweight":
       return { kind: "bodyweight", repCount: set.repCount };
@@ -33,12 +35,25 @@ const draftOfSet = (set: ExerciseSet): Draft => {
   }
 };
 
-export const seedDraft = (lastSet?: ExerciseSet): Draft =>
-  lastSet === undefined ? initialDraft() : draftOfSet(lastSet);
+export const seedDraft = (set?: ExerciseSet): Draft =>
+  set === undefined ? initialDraft() : draftOfSet(set);
 
-export const withKind = (draft: Draft, kind: ExerciseSetKind): Draft => {
+export const seedAppendDraft = (
+  currentSets: readonly ExerciseSet[],
+  previousSets: readonly ExerciseSet[],
+): Draft => seedDraft(currentSets.at(-1) ?? previousSets[0]);
+
+export const withKind = (
+  draft: Draft,
+  kind: ExerciseSetKind,
+  previousSets: readonly ExerciseSet[] = [],
+): Draft => {
   if (draft.kind === kind) {
     return draft;
+  }
+  const matchingSet = previousSets.find(set => set.kind === kind);
+  if (matchingSet !== undefined) {
+    return draftOfSet(matchingSet);
   }
   switch (kind) {
     case "weight":

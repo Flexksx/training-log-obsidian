@@ -9,7 +9,7 @@ export type ExerciseLoggerProps = {
   Icon: IconComponent;
   readSession: () => Promise<WorkoutSession>;
   watchSession: (onChange: () => void) => () => void;
-  loadRecentKeys: () => Promise<ExerciseKey[]>;
+  loadWorkoutHistory: () => Promise<readonly WorkoutSession[]>;
   rankMatches: RankExerciseMatches;
   onAddExercise: (key: ExerciseKey) => Promise<WorkoutSession>;
   onLogSet: (key: ExerciseKey, set: ExerciseSet) => Promise<WorkoutSession>;

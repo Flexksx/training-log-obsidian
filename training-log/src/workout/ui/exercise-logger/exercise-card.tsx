@@ -5,10 +5,13 @@ import { CardBody } from "../../../design-system/CardBody.tsx";
 import { CardHeader } from "../../../design-system/CardHeader.tsx";
 import { SegmentedControl } from "../../../design-system/SegmentedControl.tsx";
 import { Text } from "../../../design-system/Text.tsx";
-import type { ExerciseLog, ExerciseSet } from "../../core/domain/workout.ts";
+import type {
+  ExerciseLog,
+  ExerciseSet,
+  ExerciseSetKind,
+} from "../../core/domain/workout.ts";
 import type { IconComponent } from "../exercise-logger-props.ts";
 import { BodyweightDraftInput } from "./draft-input/bodyweight-draft-input.tsx";
-import { withKind } from "./draft-input/draft.ts";
 import { TimedDraftInput } from "./draft-input/timed-draft-input.tsx";
 import type { Draft } from "./draft-input/types.ts";
 import { WeightDraftInput } from "./draft-input/weight-draft-input.tsx";
@@ -25,6 +28,7 @@ const SET_KIND_OPTIONS = [
 type SetFormProps = {
   draft: Readonly<Draft>;
   changeDraft: (next: Readonly<Draft>) => Readonly<Draft>;
+  selectKind: (kind: ExerciseSetKind) => void;
   actions: ReactNode;
   Icon: IconComponent;
 };
@@ -42,7 +46,7 @@ const SetFields = ({ draft, changeDraft }: SetFieldsProps) => {
   }
 };
 
-const SetForm = ({ draft, changeDraft, actions, Icon }: SetFormProps) => (
+const SetForm = ({ draft, changeDraft, selectKind, actions, Icon }: SetFormProps) => (
   <>
     <SegmentedControl
       options={SET_KIND_OPTIONS.map(option => ({
@@ -50,7 +54,7 @@ const SetForm = ({ draft, changeDraft, actions, Icon }: SetFormProps) => (
         icon: <Icon name={option.icon} />,
       }))}
       selected={draft.kind}
-      onSelect={kind => changeDraft(withKind(draft, kind))}
+      onSelect={selectKind}
     />
     <div
       className={
@@ -175,6 +179,7 @@ export const ExerciseCard = ({
         <SetForm
           draft={panel.draft}
           changeDraft={panel.changeDraft}
+          selectKind={panel.selectKind}
           actions={<SetFormActions panel={panel} setCount={exercise.sets.length} />}
           Icon={Icon}
         />

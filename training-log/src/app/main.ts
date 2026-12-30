@@ -20,7 +20,7 @@ import {
   replaceSet,
 } from "../workout/core/application/use-cases.ts";
 import {
-  loadRecentExerciseKeys,
+  loadPreviousWorkoutSessions,
   rankExerciseMatches,
   readWorkoutSession,
   updateWorkoutSession,
@@ -164,8 +164,8 @@ export default class WorkoutTrackerPlugin extends Plugin {
             Icon: ObsidianIcon,
             readSession: () => readWorkoutSession(this.app, file),
             watchSession: onChange => watchWorkoutNote(this.app, file, onChange),
-            loadRecentKeys: () =>
-              loadRecentExerciseKeys(this.app, settings.activityFolder, file),
+            loadWorkoutHistory: () =>
+              loadPreviousWorkoutSessions(this.app, settings.activityFolder, file),
             rankMatches: rankExerciseMatches,
             onAddExercise: key => logExercise(key, updateSession),
             onLogSet: (key, set) => logSet(key, set, updateSession),

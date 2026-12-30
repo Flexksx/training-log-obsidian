@@ -1,5 +1,6 @@
-import type { ExerciseKey } from "../core/domain/exercise-key.ts";
 import type { WorkoutSession } from "../core/domain/workout.ts";
+
+type WorkoutHistory = readonly WorkoutSession[];
 
 export type ResourceState<Value> =
   | { readonly kind: "loading" }
@@ -8,14 +9,14 @@ export type ResourceState<Value> =
 
 export type LoggerLoadState = {
   readonly session: ResourceState<WorkoutSession>;
-  readonly recentKeys: ResourceState<readonly ExerciseKey[]>;
+  readonly history: ResourceState<WorkoutHistory>;
 };
 
 export type LoggerLoadAction =
   | { readonly type: "sessionLoaded"; readonly session: WorkoutSession }
   | { readonly type: "sessionFailed"; readonly error: Error }
-  | { readonly type: "recentKeysLoaded"; readonly recentKeys: readonly ExerciseKey[] }
-  | { readonly type: "recentKeysFailed"; readonly error: Error };
+  | { readonly type: "historyLoaded"; readonly history: WorkoutHistory }
+  | { readonly type: "historyFailed"; readonly error: Error };
 
 export type LoggerLoadView =
   | { readonly kind: "loading" }
@@ -23,12 +24,12 @@ export type LoggerLoadView =
   | {
       readonly kind: "ready";
       readonly session: WorkoutSession;
-      readonly recentKeys: readonly ExerciseKey[];
+      readonly history: WorkoutHistory;
     };
 
 export const initialLoggerLoadState = (): LoggerLoadState => ({
   session: { kind: "loading" },
-  recentKeys: { kind: "loading" },
+  history: { kind: "loading" },
 });
 
 export const updateLoggerLoadState = (
@@ -40,21 +41,19 @@ export const updateLoggerLoadState = (
       return { ...state, session: { kind: "ready", value: action.session } };
     case "sessionFailed":
       return { ...state, session: { kind: "failed", error: action.error } };
-    case "recentKeysLoaded":
-      return { ...state, recentKeys: { kind: "ready", value: action.recentKeys } };
-    case "recentKeysFailed":
-      return { ...state, recentKeys: { kind: "failed", error: action.error } };
+    case "historyLoaded":
+      return { ...state, history: { kind: "ready", value: action.history } };
+    case "historyFailed":
+      return { ...state, history: { kind: "failed", error: action.error } };
   }
 };
 
 const failedView = (error: Error): LoggerLoadView => ({ kind: "failed", error });
 
-const loadingOrFailureOf = (
-  recentKeys: ResourceState<readonly ExerciseKey[]>,
-): LoggerLoadView => {
-  switch (recentKeys.kind) {
+const loadingOrFailureOf = (history: ResourceState<WorkoutHistory>): LoggerLoadView => {
+  switch (history.kind) {
     case "failed":
-      return failedView(recentKeys.error);
+      return failedView(history.error);
     case "loading":
     case "ready":
       return { kind: "loading" };
@@ -63,15 +62,15 @@ const loadingOrFailureOf = (
 
 const readyOrFailureOf = (
   session: WorkoutSession,
-  recentKeys: ResourceState<readonly ExerciseKey[]>,
+  history: ResourceState<WorkoutHistory>,
 ): LoggerLoadView => {
-  switch (recentKeys.kind) {
+  switch (history.kind) {
     case "failed":
-      return failedView(recentKeys.error);
+      return failedView(history.error);
     case "loading":
       return { kind: "loading" };
     case "ready":
-      return { kind: "ready", session, recentKeys: recentKeys.value };
+      return { kind: "ready", session, history: history.value };
   }
 };
 
@@ -80,8 +79,8 @@ export const loggerLoadViewOf = (state: LoggerLoadState): LoggerLoadView => {
     case "failed":
       return failedView(state.session.error);
     case "loading":
-      return loadingOrFailureOf(state.recentKeys);
+      return loadingOrFailureOf(state.history);
     case "ready":
-      return readyOrFailureOf(state.session.value, state.recentKeys);
+      return readyOrFailureOf(state.session.value, state.history);
   }
 };

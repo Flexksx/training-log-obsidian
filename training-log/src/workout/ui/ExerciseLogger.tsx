@@ -6,10 +6,12 @@ import { BUILT_IN_CATALOG } from "../core/domain/built-in-catalog.ts";
 import { mergeCatalog } from "../core/domain/exercise-catalog.ts";
 import type { ExerciseKey } from "../core/domain/exercise-key.ts";
 import type { ExerciseLog, ExerciseSet } from "../core/domain/workout.ts";
+import { setsFromLastExerciseLog } from "../core/domain/workout-history.ts";
 import {
   missingInputMessage,
-  seedDraft,
+  seedAppendDraft,
   setFromDraft,
+  withKind,
 } from "./exercise-logger/draft-input/draft.ts";
 import type { Draft } from "./exercise-logger/draft-input/types.ts";
 import { ExerciseCard } from "./exercise-logger/exercise-card.tsx";
@@ -37,7 +39,7 @@ export const ExerciseLogger = ({
   Icon,
   readSession,
   watchSession,
-  loadRecentKeys,
+  loadWorkoutHistory,
   rankMatches,
   onAddExercise,
   onLogSet,
@@ -77,22 +79,22 @@ export const ExerciseLogger = ({
 
   useEffect(() => {
     let current = true;
-    void loadRecentKeys().then(
-      recentKeys => {
+    void loadWorkoutHistory().then(
+      history => {
         if (current) {
-          dispatchLoad({ type: "recentKeysLoaded", recentKeys });
+          dispatchLoad({ type: "historyLoaded", history });
         }
       },
       (error: Error) => {
         if (current) {
-          dispatchLoad({ type: "recentKeysFailed", error });
+          dispatchLoad({ type: "historyFailed", error });
         }
       },
     );
     return () => {
       current = false;
     };
-  }, [loadRecentKeys]);
+  }, [loadWorkoutHistory]);
 
   const showError = (error: Error) => notify(`Exercise logger: ${error.message}`);
 
@@ -158,8 +160,11 @@ export const ExerciseLogger = ({
         </Theme>
       );
     case "ready": {
-      const { session, recentKeys } = view;
+      const { session, history } = view;
       const takenKeys = session.exercises.map(exercise => exercise.key);
+      const recentKeys = history.flatMap(workout =>
+        workout.exercises.map(exercise => exercise.key),
+      );
       const catalog = mergeCatalog(BUILT_IN_CATALOG, recentKeys);
       const focus = loggerState.focus;
       const focusedExercise = focusedExerciseOf(session.exercises, focus);
@@ -173,14 +178,18 @@ export const ExerciseLogger = ({
         exercise: ExerciseLog,
       ): Extract<ExercisePanel, { kind: "appending" }> => {
         const { key, sets } = exercise;
-        const draft = loggerState.drafts[key.name] ?? seedDraft(sets.at(-1));
+        const previousSets = setsFromLastExerciseLog(key, history);
+        const draft =
+          loggerState.drafts[key.name] ?? seedAppendDraft(sets, previousSets);
+        const changeDraft = (next: Readonly<Draft>) => {
+          dispatch({ type: "saveDraft", name: key.name, draft: next });
+          return next;
+        };
         return {
           kind: "appending",
           draft,
-          changeDraft: draft => {
-            dispatch({ type: "saveDraft", name: key.name, draft });
-            return draft;
-          },
+          changeDraft,
+          selectKind: kind => changeDraft(withKind(draft, kind, previousSets)),
           submit: () =>
             submitDraft(draft, set => void onLogSet(key, set).catch(showError)),
         };
@@ -197,22 +206,25 @@ export const ExerciseLogger = ({
           case "last-exercise":
           case "appending":
             return appendingPanel(exercise);
-          case "editing-set":
+          case "editing-set": {
             if (exercise.key.name !== focus.target.key.name) {
               return appendingPanel(exercise);
             }
+            const changeDraft = (draft: Readonly<Draft>) => {
+              dispatch({ type: "changeEdit", draft });
+              return draft;
+            };
             return {
               kind: "editing-set",
               number: focus.target.index + 1,
               draft: focus.draft,
-              changeDraft: draft => {
-                dispatch({ type: "changeEdit", draft });
-                return draft;
-              },
+              changeDraft,
+              selectKind: kind => changeDraft(withKind(focus.draft, kind)),
               submit: () =>
                 submitDraft(focus.draft, set => saveEdit(focus.target, set)),
               cancel: () => dispatch({ type: "cancelEdit" }),
             };
+          }
           case "saving-set":
             if (exercise.key.name !== focus.target.key.name) {
               return appendingPanel(exercise);

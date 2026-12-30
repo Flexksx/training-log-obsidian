@@ -8,7 +8,6 @@ import {
   notesIn,
 } from "../../obsidian/vault-notes.ts";
 import type { UpdateWorkoutSession } from "../core/application/ports.ts";
-import type { ExerciseKey } from "../core/domain/exercise-key.ts";
 import type { WorkoutSession } from "../core/domain/workout.ts";
 import { applySessionChange, parseNote, sessionOf } from "./markdown-session.ts";
 
@@ -44,14 +43,17 @@ export const loadWorkoutsNewestFirst = async (
   return workouts.toSorted((a, b) => b.date.compare(a.date));
 };
 
-export const loadRecentExerciseKeys = async (
+export const loadPreviousWorkoutSessions = async (
   app: App,
   activityFolder: string,
   note: TFile,
-): Promise<ExerciseKey[]> =>
-  (await loadWorkoutsNewestFirst(app, activityFolder))
-    .filter(workout => workout.notePath !== note.path)
-    .flatMap(workout => workout.session.exercises.map(exercise => exercise.key));
+): Promise<WorkoutSession[]> => {
+  const date = noteDate(app, note);
+  const workouts = await loadWorkoutsNewestFirst(app, activityFolder);
+  return workouts
+    .filter(workout => workout.notePath !== note.path && !workout.date.isAfter(date))
+    .map(workout => workout.session);
+};
 
 export const readWorkoutSession = async (
   app: App,

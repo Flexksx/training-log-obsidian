@@ -5,6 +5,7 @@ import { TimedSetDuration } from "../../src/domains/shared/timed-set-duration.ts
 import { Weight } from "../../src/domains/shared/weight.ts";
 import {
   missingInputMessage,
+  seedAppendDraft,
   seedDraft,
   setFromDraft,
   withKind,
@@ -92,6 +93,39 @@ test("a seeded weighted draft keeps the last reps and weight", () => {
 
 test("a draft without logged sets uses the default set kind", () => {
   assert.equal(seedDraft().kind, "weight");
+});
+
+test("a fresh draft copies the first set's type and values from the last log", () => {
+  const firstSet = { kind: "timed" as const, duration: timedSetDuration(0, 45) };
+  const secondSet = { kind: "bodyweight" as const, repCount: RepsCount.of(10) };
+
+  assert.deepEqual(seedAppendDraft([], [firstSet, secondSet]), firstSet);
+});
+
+test("an append draft still starts from today's latest set when one exists", () => {
+  const current = { kind: "bodyweight" as const, repCount: RepsCount.of(10) };
+  const previous = { kind: "timed" as const, duration: timedSetDuration(0, 45) };
+
+  assert.deepEqual(seedAppendDraft([current], [previous]), current);
+});
+
+test("switching set type copies the first matching set from the last log", () => {
+  const draft = { kind: "bodyweight" as const, repCount: RepsCount.of(12) };
+  const firstWeighted = {
+    kind: "weight" as const,
+    repCount: RepsCount.of(8),
+    weight: Weight.of(100, "lbs"),
+  };
+  const secondWeighted = {
+    kind: "weight" as const,
+    repCount: RepsCount.of(5),
+    weight: Weight.of(60, "kg"),
+  };
+  assert.deepEqual(withKind(draft, "weight", [draft, firstWeighted, secondWeighted]), {
+    kind: "weight",
+    repCount: firstWeighted.repCount,
+    weight: Weight.of(firstWeighted.weight.kilograms, "kg"),
+  });
 });
 
 test("editing one field keeps the rest and supports clearing it", () => {

@@ -1,5 +1,5 @@
 import type { SetTarget } from "../../core/application/ports.ts";
-import type { ExerciseLog } from "../../core/domain/workout.ts";
+import type { ExerciseLog, ExerciseSetKind } from "../../core/domain/workout.ts";
 import type { Draft } from "./draft-input/types.ts";
 
 type SetEdit = {
@@ -16,6 +16,7 @@ export type ExerciseFocus =
 type SetForm = {
   readonly draft: Readonly<Draft>;
   readonly changeDraft: (draft: Readonly<Draft>) => Readonly<Draft>;
+  readonly selectKind: (kind: ExerciseSetKind) => void;
   readonly submit: () => void;
 };
 

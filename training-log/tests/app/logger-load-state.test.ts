@@ -14,7 +14,13 @@ const SESSION: WorkoutSession = {
   date: IsoDate.of("2026-01-01"),
   exercises: [],
 };
-const RECENT_KEYS = [ExerciseKey.of("Squat")];
+const HISTORY: readonly WorkoutSession[] = [
+  {
+    kind: "workout",
+    date: IsoDate.of("2025-12-29"),
+    exercises: [{ key: ExerciseKey.of("Squat"), sets: [] }],
+  },
+];
 
 test("the logger view waits until both resources load", () => {
   const initial = initialLoggerLoadState();
@@ -28,20 +34,20 @@ test("the logger view waits until both resources load", () => {
   assert.deepEqual(loggerLoadViewOf(sessionLoaded), { kind: "loading" });
 });
 
-test("the logger view is ready once the session and recent keys load", () => {
+test("the logger view is ready once the session and workout history load", () => {
   const sessionLoaded = updateLoggerLoadState(initialLoggerLoadState(), {
     type: "sessionLoaded",
     session: SESSION,
   });
   const loaded = updateLoggerLoadState(sessionLoaded, {
-    type: "recentKeysLoaded",
-    recentKeys: RECENT_KEYS,
+    type: "historyLoaded",
+    history: HISTORY,
   });
 
   assert.deepEqual(loggerLoadViewOf(loaded), {
     kind: "ready",
     session: SESSION,
-    recentKeys: RECENT_KEYS,
+    history: HISTORY,
   });
 });
 
@@ -55,10 +61,10 @@ test("a failed session load fails the logger view with its error", () => {
   assert.deepEqual(loggerLoadViewOf(failed), { kind: "failed", error });
 });
 
-test("a failed recent keys load fails the logger view before the session resolves", () => {
-  const error = new Error("search unavailable");
+test("a failed history load fails the logger view before the session resolves", () => {
+  const error = new Error("history unavailable");
   const failed = updateLoggerLoadState(initialLoggerLoadState(), {
-    type: "recentKeysFailed",
+    type: "historyFailed",
     error,
   });
 
@@ -66,9 +72,9 @@ test("a failed recent keys load fails the logger view before the session resolve
 });
 
 test("a resource that loads after failing produces a ready view", () => {
-  const error = new Error("search unavailable");
+  const error = new Error("history unavailable");
   const failed = updateLoggerLoadState(initialLoggerLoadState(), {
-    type: "recentKeysFailed",
+    type: "historyFailed",
     error,
   });
   const sessionLoaded = updateLoggerLoadState(failed, {
@@ -76,13 +82,13 @@ test("a resource that loads after failing produces a ready view", () => {
     session: SESSION,
   });
   const recovered = updateLoggerLoadState(sessionLoaded, {
-    type: "recentKeysLoaded",
-    recentKeys: RECENT_KEYS,
+    type: "historyLoaded",
+    history: HISTORY,
   });
 
   assert.deepEqual(loggerLoadViewOf(recovered), {
     kind: "ready",
     session: SESSION,
-    recentKeys: RECENT_KEYS,
+    history: HISTORY,
   });
 });
