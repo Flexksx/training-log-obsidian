@@ -139,6 +139,11 @@ export default class WorkoutTrackerPlugin extends Plugin {
       OPEN_DASHBOARD_LABEL,
       () => void this.#openDashboard(),
     );
+    this.addCommand({
+      id: "open-dashboard",
+      name: "Open Dashboard",
+      callback: () => this.#openDashboard(),
+    });
     this.registerMarkdownCodeBlockProcessor(
       WORKOUT_LOGGER_BLOCK,
       (_source, element, context) => {
