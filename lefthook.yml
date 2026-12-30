@@ -1,7 +1,52 @@
+glob_matcher: doublestar
+
 pre-commit:
-  commands:
-    format:
-      run: just format
+  jobs:
+    - name: biome
+      glob: "**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts,json,jsonc,css}"
+      run: pnpm exec biome check --write -- {staged_files}
       stage_fixed: true
-    lint:
-      run: just lint
+
+    - name: markdown
+      glob: "**/*.md"
+      run: rumdl check --fix -- {staged_files}
+      stage_fixed: true
+
+    - name: nix
+      glob: "**/*.nix"
+      run: alejandra -- {staged_files}
+      stage_fixed: true
+
+    - name: biome-config
+      glob: biome.json
+      run: pnpm exec biome ci training-log
+
+    - name: markdown-config
+      glob: .rumdl.toml
+      run: rumdl check .
+
+    - name: arrow-functions
+      glob: "training-log/**/*.{ts,tsx}"
+      run: just lint-arrows
+
+    - name: typecheck
+      glob:
+        - "training-log/**/*.{ts,tsx}"
+        - "training-log/tsconfig.json"
+        - "tsconfig.base.json"
+        - "**/package.json"
+        - "pnpm-lock.yaml"
+        - "pnpm-workspace.yaml"
+      run: pnpm exec tsc -p training-log/tsconfig.json
+
+    - name: import-boundaries
+      glob:
+        - "training-log/**/*.{ts,tsx,js,jsx,cjs,mjs,css}"
+        - "training-log/tsconfig.json"
+        - "tsconfig.base.json"
+        - "**/package.json"
+        - "pnpm-lock.yaml"
+        - "pnpm-workspace.yaml"
+        - ".dependency-cruiser.cjs"
+        - "config/dependency-cruiser.base.cjs"
+      run: just lint-imports

@@ -11,9 +11,13 @@ format:
 # Lint packages and check repo-wide rules
 lint: lint-arrows
     pnpm --recursive run lint
-    pnpm exec depcruise training-log --config .dependency-cruiser.cjs
+    just lint-imports
     rumdl check .
     alejandra --check .
+
+[private]
+lint-imports:
+    pnpm exec depcruise training-log --config .dependency-cruiser.cjs
 
 [private]
 lint-arrows:
