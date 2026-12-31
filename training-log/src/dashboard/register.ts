@@ -13,10 +13,8 @@ import { IsoDate } from "../domains/shared/iso-date.ts";
 import type { ActivityFolder } from "../obsidian/activity-folder.ts";
 import {
   type Activity,
-  activityForAttendance,
   type ActivityAttendanceStatus,
-  logAttendance,
-  returnToPlanned,
+  changeAttendance,
 } from "../scheduled-activity/core/index.ts";
 import { saveActivityStatusIn } from "../scheduled-activity/obsidian/index.ts";
 import { type Dashboard as DashboardData, loadDashboard } from "./core/index.ts";
@@ -87,21 +85,11 @@ const changeSessionAttendance = async (
   activity: Activity,
   status: ActivityAttendanceStatus,
 ): Promise<void> => {
-  const session = activityForAttendance(activity, IsoDate.today());
   const save = saveActivityStatusIn(app, folder.getSnapshot());
-  if (status === "planned") {
-    if (session.day !== "today") {
-      new Notice("Training Log: Only today's sessions can return to planned.");
-      return;
-    }
-    await returnToPlanned(session, save);
-    return;
+  const result = await changeAttendance(activity, status, save, IsoDate.today());
+  if (result.kind === "rejected") {
+    new Notice(`Training Log: ${result.reason}`);
   }
-  if (session.day === "future") {
-    new Notice("Training Log: This session is not due yet.");
-    return;
-  }
-  await logAttendance(session, status, save);
 };
 
 const dashboardProps = (

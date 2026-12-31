@@ -1,4 +1,9 @@
-export { logAttendance, returnToPlanned } from "./application/use-cases.ts";
+export {
+  type AttendanceChange,
+  changeAttendance,
+  logAttendance,
+  returnToPlanned,
+} from "./application/use-cases.ts";
 export {
   type Activity,
   activityForAttendance,
