@@ -18,11 +18,23 @@
           "run": "onSave"
         }
       }
+    },
+    "typescript-ls": {
+      "settings": {
+        "package_version": "7.1.2"
+      }
     }
   },
   "languages": {
     "TypeScript": {
-      "language_servers": ["typescript-ls", "oxlint", "oxfmt"],
+      "language_servers": [
+        "typescript-ls",
+        "oxlint",
+        "oxfmt",
+        "!vtsls",
+        "!typescript-language-server",
+        "!biome"
+      ],
       "formatter": [
         {
           "language_server": {
@@ -38,7 +50,14 @@
       }
     },
     "JavaScript": {
-      "language_servers": ["typescript-ls", "oxlint", "oxfmt"],
+      "language_servers": [
+        "typescript-ls",
+        "oxlint",
+        "oxfmt",
+        "!vtsls",
+        "!typescript-language-server",
+        "!biome"
+      ],
       "formatter": [
         {
           "language_server": {
@@ -54,7 +73,7 @@
       }
     },
     "Svelte": {
-      "language_servers": ["svelte-language-server", "oxlint", "oxfmt"],
+      "language_servers": ["svelte-language-server", "oxlint", "oxfmt", "!biome"],
       "formatter": [
         {
           "language_server": {
@@ -70,7 +89,7 @@
       }
     },
     "CSS": {
-      "language_servers": ["oxfmt"],
+      "language_servers": ["vscode-css-language-server", "oxfmt", "!biome"],
       "formatter": [
         {
           "language_server": {
@@ -83,7 +102,7 @@
       }
     },
     "JSON": {
-      "language_servers": ["oxfmt"],
+      "language_servers": ["json-language-server", "oxfmt", "!biome"],
       "formatter": [
         {
           "language_server": {
@@ -96,7 +115,7 @@
       }
     },
     "JSONC": {
-      "language_servers": ["oxfmt"],
+      "language_servers": ["json-language-server", "oxfmt", "!biome"],
       "formatter": [
         {
           "language_server": {
@@ -122,7 +141,11 @@
           "command": "rumdl",
           "arguments": ["fmt", "--stdin", "--stdin-filename", "{buffer_path}"]
         }
-      }
+      },
+      "language_servers": ["!biome", "..."]
+    },
+    "YAML": {
+      "language_servers": ["!biome", "..."]
     }
   }
 }

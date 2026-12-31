@@ -7,13 +7,14 @@
     "dev": "node esbuild.config.mjs --watch",
     "test": "node --test",
     "lint": "oxfmt --check . && oxlint && pnpm run typecheck",
-    "typecheck": "svelte-check --fail-on-warnings && tsc",
+    "typecheck": "svelte-check --fail-on-warnings && tsc --runExternalCode",
     "format": "oxlint --fix . && oxfmt ."
   },
   "dependencies": {
     "svelte": "catalog:"
   },
   "devDependencies": {
+    "@sveltejs/ts-content-mapper": "^0.2.2",
     "@types/node": "^26.6.5",
     "esbuild": "^0.28.2",
     "esbuild-svelte": "^0.9.5",

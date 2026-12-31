@@ -6,7 +6,7 @@
     "build": "pnpm --recursive run build"
   },
   "devDependencies": {
-    "dependency-cruiser": "^18.7.0",
+    "dependency-cruiser": "^18.9.1",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "typescript": "catalog:"
