@@ -1,7 +1,7 @@
-import { totalDuration, type WeekTrainingTime } from "../../dashboard/core/index.ts";
 import type { Series } from "../../design-system/types.ts";
-import { formatDayMonth, pluralize } from "../format.ts";
-import { seriesOfActivity } from "../series.ts";
+import { totalDuration, type WeekTrainingTime } from "../core/index.ts";
+import { formatDayMonth, pluralize } from "./format.ts";
+import { seriesOfActivity } from "./series.ts";
 
 export const WEEK_COUNT = 8;
 

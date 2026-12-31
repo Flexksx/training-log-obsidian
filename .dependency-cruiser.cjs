@@ -12,14 +12,21 @@ const SCHEDULE_DOMAIN = `${SCHEDULE_CORE}domain/`;
 const SCHEDULE_APPLICATION = `${SCHEDULE_CORE}application/`;
 const SCHEDULE_OBSIDIAN = `${SOURCE}scheduled-activity/obsidian/`;
 const SCHEDULE_UI = `${SOURCE}scheduled-activity/ui/`;
+const DASHBOARD = `${SOURCE}dashboard/`;
+const DASHBOARD_CORE = `${DASHBOARD}core/`;
+const DASHBOARD_DOMAIN = `${DASHBOARD_CORE}domain/`;
+const DASHBOARD_APPLICATION = `${DASHBOARD_CORE}application/`;
+const DASHBOARD_OBSIDIAN = `${DASHBOARD}obsidian/`;
+const DASHBOARD_UI = `${DASHBOARD}ui/`;
+const DASHBOARD_WIRING = `${DASHBOARD}register\\.ts$`;
 const SHARED_DOMAIN = `${SOURCE}domains/shared/`;
 const SHARED_OBSIDIAN = `${SOURCE}obsidian/`;
 const DESIGN_SYSTEM = `${SOURCE}design-system/`;
 const LIBRARIES = `${SOURCE}(scheduled-activity/core|workout/core|design-system)/`;
-const CORE = `${SOURCE}(domains|scheduled-activity/core|workout/core)/`;
+const CORE = `${SOURCE}(domains|dashboard/core|scheduled-activity/core|workout/core)/`;
 const APP_SOURCE = `${SOURCE}app/`;
 const PLUGIN_ENTRY = `${APP_SOURCE}main\\.ts$`;
-const VAULT_ADAPTERS = `${APP_SOURCE}(main|dashboard/load-dashboard)\\.ts$`;
+const VAULT_ADAPTERS = `${APP_SOURCE}main\\.ts$`;
 const OBSIDIAN = "(^|node_modules/)obsidian(/|$)";
 const SVELTE = "node_modules/svelte/";
 const CONFIG_FILES = "\\.config\\.(js|mjs|cjs)$";
@@ -213,6 +220,109 @@ module.exports = {
       },
     },
     {
+      name: "dashboard-domain-depends-only-on-domain",
+      severity: "error",
+      from: { path: DASHBOARD_DOMAIN },
+      to: {
+        pathNot: [
+          DASHBOARD_DOMAIN,
+          SHARED_DOMAIN,
+          `${SCHEDULE_CORE}index\\.ts$`,
+          `${WORKOUT_CORE}index\\.ts$`,
+        ],
+        dependencyTypesNot: ["core"],
+      },
+    },
+    {
+      name: "dashboard-application-depends-only-on-application-and-domain",
+      severity: "error",
+      from: { path: DASHBOARD_APPLICATION },
+      to: {
+        pathNot: [
+          DASHBOARD_APPLICATION,
+          DASHBOARD_DOMAIN,
+          SHARED_DOMAIN,
+          `${SCHEDULE_CORE}index\\.ts$`,
+          `${WORKOUT_CORE}index\\.ts$`,
+        ],
+        dependencyTypesNot: ["core"],
+      },
+    },
+    {
+      name: "dashboard-ui-uses-core-and-presentation",
+      severity: "error",
+      from: { path: DASHBOARD_UI },
+      to: {
+        path: SOURCE,
+        pathNot: [
+          DASHBOARD_UI,
+          `${DASHBOARD_CORE}index\\.ts$`,
+          DESIGN_SYSTEM,
+          SHARED_DOMAIN,
+          `${SCHEDULE_CORE}index\\.ts$`,
+          `${SCHEDULE_UI}index\\.ts$`,
+          `${WORKOUT_CORE}index\\.ts$`,
+        ],
+      },
+    },
+    {
+      name: "dashboard-ui-does-not-import-obsidian",
+      severity: "error",
+      from: { path: DASHBOARD_UI },
+      to: { path: OBSIDIAN },
+    },
+    {
+      name: "dashboard-obsidian-uses-ports-not-use-cases-or-wiring",
+      severity: "error",
+      from: { path: DASHBOARD_OBSIDIAN },
+      to: {
+        path: SOURCE,
+        pathNot: [
+          DASHBOARD_OBSIDIAN,
+          `${DASHBOARD_APPLICATION}ports\\.ts$`,
+          DASHBOARD_DOMAIN,
+          SHARED_DOMAIN,
+          `${SCHEDULE_OBSIDIAN}index\\.ts$`,
+          `${WORKOUT_OBSIDIAN}index\\.ts$`,
+        ],
+      },
+    },
+    {
+      name: "dashboard-uses-feature-entry-points",
+      severity: "error",
+      from: { path: DASHBOARD },
+      to: {
+        path: [
+          SCHEDULE_CORE,
+          SCHEDULE_OBSIDIAN,
+          SCHEDULE_UI,
+          WORKOUT_CORE,
+          WORKOUT_OBSIDIAN,
+          WORKOUT_UI,
+        ],
+        pathNot: [
+          `${SCHEDULE_CORE}index\\.ts$`,
+          `${SCHEDULE_OBSIDIAN}index\\.ts$`,
+          `${SCHEDULE_UI}index\\.ts$`,
+          `${WORKOUT_CORE}index\\.ts$`,
+          `${WORKOUT_OBSIDIAN}index\\.ts$`,
+          `${WORKOUT_UI}index\\.ts$`,
+        ],
+      },
+    },
+    {
+      name: "dashboard-does-not-import-app",
+      severity: "error",
+      from: { path: DASHBOARD },
+      to: { path: APP_SOURCE },
+    },
+    {
+      name: "app-uses-dashboard-wiring",
+      severity: "error",
+      from: { path: APP_SOURCE },
+      to: { path: DASHBOARD, pathNot: DASHBOARD_WIRING },
+    },
+    {
       name: "libs-do-not-import-obsidian",
       comment: "Only the app and Obsidian adapters talk to Obsidian.",
       severity: "error",
@@ -221,7 +331,7 @@ module.exports = {
     },
     {
       name: "domain-libs-do-not-import-svelte",
-      comment: "The scheduled activity and workout cores are plain TypeScript.",
+      comment: "The feature cores are plain TypeScript.",
       severity: "error",
       from: { path: CORE },
       to: { path: SVELTE },
@@ -231,7 +341,10 @@ module.exports = {
       comment:
         "Plain view logic does not depend on Obsidian. Adapters use its vault or fuzzy search API.",
       severity: "error",
-      from: { path: APP_SOURCE, pathNot: [VAULT_ADAPTERS, COMPONENTS] },
+      from: {
+        path: [APP_SOURCE, DASHBOARD],
+        pathNot: [VAULT_ADAPTERS, DASHBOARD_OBSIDIAN, DASHBOARD_WIRING, COMPONENTS],
+      },
       to: { path: OBSIDIAN },
     },
     {
@@ -240,8 +353,14 @@ module.exports = {
         "Plain view logic never imports components. Mounts and public entry points may import them.",
       severity: "error",
       from: {
-        path: [APP_SOURCE, WORKOUT_UI],
-        pathNot: [COMPONENTS, VIEW_MOUNTS, `${WORKOUT_UI}index\\.ts$`],
+        path: [APP_SOURCE, WORKOUT_UI, DASHBOARD_UI, DASHBOARD],
+        pathNot: [
+          COMPONENTS,
+          VIEW_MOUNTS,
+          `${WORKOUT_UI}index\\.ts$`,
+          `${DASHBOARD_UI}index\\.ts$`,
+          DASHBOARD_WIRING,
+        ],
       },
       to: { path: COMPONENTS },
     },

@@ -1,18 +1,17 @@
 <script lang="ts">
-  import type { Visit } from "../../dashboard/core/index.ts";
   import Dot from "../../design-system/Dot.svelte";
   import ListRow from "../../design-system/ListRow.svelte";
   import Section from "../../design-system/Section.svelte";
   import Text from "../../design-system/Text.svelte";
-  import type { WorkoutNote } from "../../workout/obsidian/index.ts";
-  import { formatShortDate } from "../format.ts";
-  import { seriesOfActivity } from "../series.ts";
+  import type { Visit, WorkoutRecord } from "../core/index.ts";
+  import { formatShortDate } from "./format.ts";
   import { interceptLink } from "./open-note.ts";
   import { recentSessionRows } from "./recent-sessions.ts";
+  import { seriesOfActivity } from "./series.ts";
 
   type Props = {
     visits: readonly Visit[];
-    workouts: readonly WorkoutNote[];
+    workouts: readonly WorkoutRecord[];
     onOpen: (notePath: string) => void;
   };
 
@@ -28,8 +27,8 @@
         href={visit.notePath}
         onClick={event => interceptLink(event, () => onOpen(visit.notePath))}
       >
-        <div class="app-recent-sessions-session">
-          <span class="app-recent-sessions-date">
+        <div class="dashboard-recent-sessions-session">
+          <span class="dashboard-recent-sessions-date">
             <Text variant="emphasis">
               <Dot series={seriesOfActivity(visit.activity.key)} />
               {formatShortDate(visit.date)}

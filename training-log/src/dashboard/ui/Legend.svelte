@@ -8,9 +8,9 @@
   let { entries }: { entries: readonly LegendEntry[] } = $props();
 </script>
 
-<div class="app-legend">
+<div class="dashboard-legend">
   {#each entries as entry (entry.label)}
-    <span class="app-legend-key">
+    <span class="dashboard-legend-key">
       <Swatch variant={entry.variant} size="key" />
       <Text variant="caption">{entry.label}</Text>
     </span>

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import type { PlanRow } from "../../dashboard/core/index.ts";
   import Link from "../../design-system/Link.svelte";
   import ListRow from "../../design-system/ListRow.svelte";
   import Section from "../../design-system/Section.svelte";
@@ -14,7 +13,8 @@
     AttendanceActions,
     attendanceViewOf,
   } from "../../scheduled-activity/ui/index.ts";
-  import { formatShortDate } from "../format.ts";
+  import type { PlanRow } from "../core/index.ts";
+  import { formatShortDate } from "./format.ts";
   import { interceptLink } from "./open-note.ts";
 
   type Props = {
@@ -32,11 +32,11 @@
     {#each rows as row (activityKey(row.activity))}
       {const view = $derived(attendanceViewOf(row))}
       <ListRow variant="compact">
-        <div class="app-plan-week-row">
-          <span class="app-plan-week-when">
+        <div class="dashboard-plan-week-row">
+          <span class="dashboard-plan-week-when">
             <Text variant="emphasis">{formatShortDate(row.activity.date)}</Text>
           </span>
-          <span class="app-plan-week-what">
+          <span class="dashboard-plan-week-what">
             {#if row.state === "attended" || row.state === "skipped"}
               {const notePath = $derived(row.notePath)}
               <Link
@@ -51,7 +51,7 @@
             <Text variant="meta">{ATTENDANCE_STATUS_LABELS[row.activity.status]}</Text>
           </span>
           {#if view.kind === "editable"}
-            <div class="app-plan-week-actions">
+            <div class="dashboard-plan-week-actions">
               <AttendanceActions
                 {view}
                 onChoose={status => onChangeAttendance(row.activity, status)}

@@ -1,7 +1,6 @@
-import type { Visit } from "../../dashboard/core/index.ts";
 import type { WorkoutSession } from "../../workout/core/index.ts";
-import type { WorkoutNote } from "../../workout/obsidian/index.ts";
-import { formatCount, pluralize } from "../format.ts";
+import type { Visit, WorkoutRecord } from "../core/index.ts";
+import { formatCount, pluralize } from "./format.ts";
 
 const RECENT_SESSION_COUNT = 6;
 
@@ -23,7 +22,7 @@ const sessionTotals = (session: WorkoutSession) => {
 
 const describeVisit = (
   visit: Visit,
-  workout: WorkoutNote | undefined,
+  workout: WorkoutRecord | undefined,
 ): { title: string; numbers: string[] } => {
   const durationDetails = visit.duration ? [visit.duration.format()] : [];
   if (!workout) {
@@ -46,7 +45,7 @@ const describeVisit = (
 
 export const recentSessionRows = (
   visits: readonly Visit[],
-  workouts: readonly WorkoutNote[],
+  workouts: readonly WorkoutRecord[],
 ): SessionRow[] => {
   const workoutsByPath = new Map(workouts.map(workout => [workout.notePath, workout]));
   return visits

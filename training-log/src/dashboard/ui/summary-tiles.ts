@@ -1,3 +1,5 @@
+import { Duration } from "../../domains/shared/duration.ts";
+import type { IsoDate } from "../../domains/shared/iso-date.ts";
 import {
   type ActivityDays,
   countActivities,
@@ -6,10 +8,8 @@ import {
   WEEKLY_TARGET,
   weekStreaks,
   type Visit,
-} from "../../dashboard/core/index.ts";
-import { Duration } from "../../domains/shared/duration.ts";
-import type { IsoDate } from "../../domains/shared/iso-date.ts";
-import { formatDate, formatRelativeDay, pluralize } from "../format.ts";
+} from "../core/index.ts";
+import { formatDate, formatRelativeDay, pluralize } from "./format.ts";
 
 const LOOKBACK_WEEKS = 4;
 const AVERAGE_DECIMALS = 1;

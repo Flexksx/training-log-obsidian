@@ -1,10 +1,9 @@
 <script lang="ts">
-  import type { ActivityDays } from "../../dashboard/core/index.ts";
   import HeatCell from "../../design-system/HeatCell.svelte";
   import Section from "../../design-system/Section.svelte";
   import Text from "../../design-system/Text.svelte";
   import type { IsoDate } from "../../domains/shared/iso-date.ts";
-  import { ACTIVITY_LEGEND } from "../series.ts";
+  import type { ActivityDays } from "../core/index.ts";
   import {
     cellVariant,
     DAY_LABELS,
@@ -13,6 +12,7 @@
     monthLabels,
   } from "./heatmap.ts";
   import Legend from "./Legend.svelte";
+  import { ACTIVITY_LEGEND } from "./series.ts";
 
   const LEGEND_ENTRIES = [
     ...ACTIVITY_LEGEND,
@@ -33,19 +33,19 @@
 </script>
 
 <Section title="Consistency" note={`last ${weekCount} weeks`}>
-  <div class="app-heatmap" style:--weeks={weekCount}>
+  <div class="dashboard-heatmap" style:--weeks={weekCount}>
     <span></span>
-    <div class="app-heatmap-months">
+    <div class="dashboard-heatmap-months">
       {#each labels as label}
         <Text variant="axis">{label}</Text>
       {/each}
     </div>
-    <div class="app-heatmap-days">
+    <div class="dashboard-heatmap-days">
       {#each DAY_LABELS as label}
         <Text variant="axis">{label}</Text>
       {/each}
     </div>
-    <div class="app-heatmap-cells">
+    <div class="dashboard-heatmap-cells">
       {#each dates as date (date.value)}
         <HeatCell
           variant={cellVariant(days.get(date.value))}
@@ -56,8 +56,8 @@
       {/each}
     </div>
   </div>
-  <div class="app-heatmap-foot">
-    <div class="app-heatmap-detail" aria-live="polite">
+  <div class="dashboard-heatmap-foot">
+    <div class="dashboard-heatmap-detail" aria-live="polite">
       <Text variant="body">{detail}</Text>
     </div>
     <Legend entries={LEGEND_ENTRIES} />

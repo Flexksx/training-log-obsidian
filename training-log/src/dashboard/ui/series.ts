@@ -1,5 +1,5 @@
-import { GYM } from "../dashboard/core/index.ts";
-import type { Series } from "../design-system/types.ts";
+import type { Series } from "../../design-system/types.ts";
+import { GYM } from "../core/index.ts";
 
 export const seriesOfActivity = (key: string): Series =>
   key === GYM.key ? "primary" : "secondary";

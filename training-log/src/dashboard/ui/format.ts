@@ -1,4 +1,4 @@
-import type { IsoDate } from "../domains/shared/iso-date.ts";
+import type { IsoDate } from "../../domains/shared/iso-date.ts";
 
 const LOCALE = "en-GB";
 const DAYS_SHOWN_AS_RELATIVE = 7;
