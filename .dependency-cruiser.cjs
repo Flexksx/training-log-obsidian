@@ -11,6 +11,7 @@ const SCHEDULE_CORE = `${SOURCE}scheduled-activity/core/`;
 const SCHEDULE_DOMAIN = `${SCHEDULE_CORE}domain/`;
 const SCHEDULE_APPLICATION = `${SCHEDULE_CORE}application/`;
 const SCHEDULE_OBSIDIAN = `${SOURCE}scheduled-activity/obsidian/`;
+const SCHEDULE_UI = `${SOURCE}scheduled-activity/ui/`;
 const SHARED_DOMAIN = `${SOURCE}domains/shared/`;
 const SHARED_OBSIDIAN = `${SOURCE}obsidian/`;
 const DESIGN_SYSTEM = `${SOURCE}design-system/`;
@@ -49,6 +50,21 @@ module.exports = {
   ...base,
   forbidden: [
     ...baseRules,
+    {
+      name: "scheduled-activity-ui-uses-core-and-presentation",
+      severity: "error",
+      from: { path: SCHEDULE_UI },
+      to: {
+        path: SOURCE,
+        pathNot: [SCHEDULE_UI, `${SCHEDULE_CORE}index\\.ts$`, DESIGN_SYSTEM],
+      },
+    },
+    {
+      name: "scheduled-activity-ui-does-not-import-obsidian",
+      severity: "error",
+      from: { path: SCHEDULE_UI },
+      to: { path: OBSIDIAN },
+    },
     {
       name: "imports-resolve",
       comment: "A package an import needs must be in the package.json.",
@@ -120,8 +136,12 @@ module.exports = {
       severity: "error",
       from: { path: APP_SOURCE },
       to: {
-        path: [SCHEDULE_CORE, SCHEDULE_OBSIDIAN],
-        pathNot: [`${SCHEDULE_CORE}index\\.ts$`, `${SCHEDULE_OBSIDIAN}index\\.ts$`],
+        path: [SCHEDULE_CORE, SCHEDULE_OBSIDIAN, SCHEDULE_UI],
+        pathNot: [
+          `${SCHEDULE_CORE}index\\.ts$`,
+          `${SCHEDULE_OBSIDIAN}index\\.ts$`,
+          `${SCHEDULE_UI}index\\.ts$`,
+        ],
       },
     },
     {

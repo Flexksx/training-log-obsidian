@@ -6,6 +6,7 @@
     variant: ChipVariant;
     onClick: () => void;
     children: Snippet;
+    disabled?: boolean;
   };
 
   const CLASS_BY_VARIANT: Record<ChipVariant, string> = {
@@ -13,9 +14,9 @@
     primary: "ds-tag ds-tag-primary",
   };
 
-  let { variant, onClick, children }: ChipProps = $props();
+  let { variant, onClick, children, disabled = false }: ChipProps = $props();
 </script>
 
-<button type="button" class={CLASS_BY_VARIANT[variant]} onclick={onClick}>
+<button type="button" class={CLASS_BY_VARIANT[variant]} onclick={onClick} {disabled}>
   {@render children()}
 </button>

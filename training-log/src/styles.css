@@ -469,8 +469,6 @@
   min-width: 0;
 }
 .app-plan-week-actions {
-  display: flex;
-  gap: var(--size-4-1);
   margin-left: auto;
 }
 

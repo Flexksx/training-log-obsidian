@@ -20,7 +20,7 @@ date: 2026-10-01
 ---
 ```
 
-The logger appears below the note title automatically. No code block is needed. Older notes with `type: workout` still
+The logger appears below the note Properties automatically. No code block is needed. Older notes with `type: workout` still
 count toward your dashboard and workout history. To enable the logger in one, change its type to
 `training-log-workout` and remove the old `workout-logger` block.
 
@@ -44,6 +44,10 @@ The dashboard lists this week's planned sessions, with one slot per activity per
 `status: attended` or `status: skipped` to an attendance note with type `training-schedule-<activity>`, for example
 `training-schedule-capoeira`. Click the activity name to open the note. Skipped sessions stay out of the charts.
 Workout notes do not mark planned activities as attended.
+
+Open an attendance note in Reading view or Live Preview to see its date, status, and available actions below Properties.
+You can also create one by hand with `type: training-schedule-capoeira` and a `date` property. Omit `status` to start
+as planned. The note remains editable without a matching recurring schedule.
 
 You can log attendance for today or a past date. Only today's activities can return to planned. Returning to planned
 keeps the note but clears its attendance from the dashboard. Future activities have no attendance actions.

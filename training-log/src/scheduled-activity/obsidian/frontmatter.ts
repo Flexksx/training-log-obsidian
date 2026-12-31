@@ -1,5 +1,7 @@
-import type { IsoDate } from "../../domains/shared/iso-date.ts";
+import { IsoDate } from "../../domains/shared/iso-date.ts";
 import {
+  type Activity,
+  activityKey,
   type ActivityName,
   activityNameKey,
   parseActivityName,
@@ -47,17 +49,51 @@ export const activityOfAttendanceType = (type: unknown): ActivityName | undefine
   return name && attendanceType(name) === type ? name : undefined;
 };
 
-export const attendanceOf = (
+export type AttendanceNoteState =
+  | { readonly kind: "unrelated" }
+  | { readonly kind: "missing-date" }
+  | { readonly kind: "invalid-status" }
+  | { readonly kind: "attendance"; readonly activity: Activity };
+
+export const attendanceNoteOf = (
   frontmatter: Record<string, unknown>,
-  date: IsoDate,
-  name: ActivityName,
-): RecordedActivity | undefined => {
-  const status = String(frontmatter.status ?? "")
-    .trim()
-    .toLowerCase();
-  return status === "attended" || status === "skipped"
-    ? { status, name, date }
-    : undefined;
+  basename: string,
+): AttendanceNoteState => {
+  const name = activityOfAttendanceType(frontmatter.type);
+  if (!name) {
+    return { kind: "unrelated" };
+  }
+  const date = IsoDate.firstOf(frontmatter.date, basename);
+  if (!date) {
+    return { kind: "missing-date" };
+  }
+  const status =
+    String(frontmatter.status ?? "")
+      .trim()
+      .toLowerCase() || "planned";
+  switch (status) {
+    case "planned":
+    case "attended":
+    case "skipped":
+      return { kind: "attendance", activity: { name, date, status } };
+    default:
+      return { kind: "invalid-status" };
+  }
+};
+
+export const writeAttendanceStatus = (
+  frontmatter: Record<string, unknown>,
+  basename: string,
+  activity: Activity,
+): void => {
+  const date = IsoDate.firstOf(frontmatter.date, basename);
+  if (
+    frontmatter.type !== attendanceType(activity.name) ||
+    !date?.equals(activity.date)
+  ) {
+    throw new Error(`This note no longer matches ${activityKey(activity)}.`);
+  }
+  frontmatter.status = activity.status;
 };
 
 export const attendanceNoteText = (attendance: RecordedActivity): string =>

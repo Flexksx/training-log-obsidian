@@ -8,7 +8,7 @@
   import {
     type Activity,
     activityForAttendance,
-    type AttendanceChoice,
+    type ActivityAttendanceStatus,
     logAttendance,
     returnToPlanned,
   } from "../../scheduled-activity/core/index.ts";
@@ -87,26 +87,27 @@
     );
   };
 
-  const logSessionAttendance = (activity: Activity, choice: AttendanceChoice) => {
+  const changeSessionAttendance = (
+    activity: Activity,
+    status: ActivityAttendanceStatus,
+  ) => {
     const session = activityForAttendance(activity, IsoDate.today());
+    const save = saveActivityStatusIn(app, settings.getSnapshot());
+    if (status === "planned") {
+      if (session.day !== "today") {
+        new Notice("Training Log: Only today's sessions can return to planned.");
+        refresh();
+        return;
+      }
+      void returnToPlanned(session, save).then(refresh, notify);
+      return;
+    }
     if (session.day === "future") {
       new Notice("Training Log: This session is not due yet.");
       refresh();
       return;
     }
-    const save = saveActivityStatusIn(app, settings.getSnapshot());
-    void logAttendance(session, choice, save).then(refresh, notify);
-  };
-
-  const returnSessionToPlanned = (activity: Activity) => {
-    const session = activityForAttendance(activity, IsoDate.today());
-    if (session.day !== "today") {
-      new Notice("Training Log: Only today's sessions can return to planned.");
-      refresh();
-      return;
-    }
-    const save = saveActivityStatusIn(app, settings.getSnapshot());
-    void returnToPlanned(session, save).then(refresh, notify);
+    void logAttendance(session, status, save).then(refresh, notify);
   };
 
   type DashboardViewSnippet<Kind extends DashboardState["kind"]> = Snippet<
@@ -151,8 +152,7 @@
     {#if dashboard.plan.length}
       <PlanWeek
         rows={dashboard.plan}
-        onAttendance={logSessionAttendance}
-        onReturnToPlanned={returnSessionToPlanned}
+        onChangeAttendance={changeSessionAttendance}
         onOpen={openNote}
       />
     {/if}
