@@ -1,5 +1,5 @@
 import { splitMinutes } from "../../../domains/shared/duration.ts";
-import type { ExerciseSet } from "../../core/domain/workout.ts";
+import type { ExerciseSet } from "../../core/index.ts";
 
 const formatClock = (totalSeconds: number): string => {
   const { minutes, seconds } = splitMinutes(totalSeconds);

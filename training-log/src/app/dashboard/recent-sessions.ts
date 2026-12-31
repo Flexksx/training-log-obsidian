@@ -1,4 +1,4 @@
-import type { WorkoutSession } from "../../workout/core/domain/workout.ts";
+import type { WorkoutSession } from "../../workout/core/index.ts";
 import type { WorkoutNote } from "../../workout/obsidian/index.ts";
 import { formatCount, pluralize } from "../format.ts";
 import type { Visit } from "./visit.ts";

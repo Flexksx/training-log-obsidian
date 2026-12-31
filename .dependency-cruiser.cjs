@@ -158,8 +158,7 @@ module.exports = {
         path: SOURCE,
         pathNot: [
           WORKOUT_UI,
-          WORKOUT_APPLICATION,
-          WORKOUT_DOMAIN,
+          `${WORKOUT_CORE}index\\.ts$`,
           WORKOUT_SET_DESCRIPTION,
           SHARED_DOMAIN,
           DESIGN_SYSTEM,
@@ -201,12 +200,16 @@ module.exports = {
       to: { pathNot: [WORKOUT_DOMAIN, SHARED_DOMAIN] },
     },
     {
-      name: "app-uses-workout-adapter-entry-points",
+      name: "app-uses-workout-entry-points",
       severity: "error",
       from: { path: APP_SOURCE },
       to: {
-        path: [WORKOUT_UI, WORKOUT_OBSIDIAN],
-        pathNot: [`${WORKOUT_UI}index\\.ts$`, `${WORKOUT_OBSIDIAN}index\\.ts$`],
+        path: [WORKOUT_CORE, WORKOUT_UI, WORKOUT_OBSIDIAN],
+        pathNot: [
+          `${WORKOUT_CORE}index\\.ts$`,
+          `${WORKOUT_UI}index\\.ts$`,
+          `${WORKOUT_OBSIDIAN}index\\.ts$`,
+        ],
       },
     },
     {

@@ -9,7 +9,7 @@
   import Button from "../../../design-system/Button.svelte";
   import ListRow from "../../../design-system/ListRow.svelte";
   import Text from "../../../design-system/Text.svelte";
-  import type { ExerciseSet } from "../../core/domain/workout.ts";
+  import type { ExerciseSet } from "../../core/index.ts";
   import { describeSet } from "../../set-description.ts";
   import { assertNever } from "../assert-never.ts";
   import type { IconComponent } from "../exercise-logger-props.ts";

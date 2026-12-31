@@ -2,12 +2,7 @@ import { type App, Notice, type Plugin, type TFile } from "obsidian";
 import { mount, unmount } from "svelte";
 import { registerNotePanel } from "../obsidian/note-panels.ts";
 import { findNoteDate, frontmatterOf } from "../obsidian/vault-notes.ts";
-import {
-  logExercise,
-  logSet,
-  removeSet,
-  replaceSet,
-} from "../workout/core/application/use-cases.ts";
+import { logExercise, logSet, removeSet, replaceSet } from "../workout/core/index.ts";
 import {
   loadPreviousWorkoutSessions,
   rankExerciseMatches,

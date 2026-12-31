@@ -1,11 +1,11 @@
-import type { RankExerciseMatches } from "../../core/application/ports.ts";
-import { searchExercises } from "../../core/application/use-cases.ts";
 import {
+  ExerciseKey,
   isKnownExercise,
+  type RankExerciseMatches,
   resolveExerciseKey,
   type SearchEntry,
-} from "../../core/domain/exercise-catalog.ts";
-import { ExerciseKey } from "../../core/domain/exercise-key.ts";
+  searchExercises,
+} from "../../core/index.ts";
 
 export type ExerciseSearchResults = {
   readonly results: readonly SearchEntry[];

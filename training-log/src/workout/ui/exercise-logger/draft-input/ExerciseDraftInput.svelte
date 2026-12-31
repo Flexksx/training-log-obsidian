@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Component } from "svelte";
-  import type { ExerciseSetKind } from "../../../core/domain/workout.ts";
+  import type { ExerciseSetKind } from "../../../core/index.ts";
   import BodyweightDraftInput from "./BodyweightDraftInput.svelte";
   import TimedDraftInput from "./TimedDraftInput.svelte";
   import type { Draft, DraftInputProps } from "./types.ts";
