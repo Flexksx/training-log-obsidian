@@ -3,17 +3,12 @@
   import { Weight } from "../../../../domains/shared/weight.ts";
   import { withReps, withWeight } from "./draft.ts";
   import RepsInput from "./RepsInput.svelte";
-  import type { Draft, WeightDraft } from "./types.ts";
+  import type { DraftInputProps, WeightDraft } from "./types.ts";
 
   const KILOGRAM_STEP = 2.5;
   const KILOGRAM_UNIT = "kg";
 
-  type WeightDraftInputProps = {
-    draft: Readonly<WeightDraft>;
-    changeDraft: (draft: WeightDraft) => Readonly<Draft>;
-  };
-
-  let { draft, changeDraft }: WeightDraftInputProps = $props();
+  let { draft, changeDraft }: DraftInputProps<WeightDraft> = $props();
 </script>
 
 <RepsInput

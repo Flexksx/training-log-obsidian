@@ -1,14 +1,9 @@
 <script lang="ts">
   import { withReps } from "./draft.ts";
   import RepsInput from "./RepsInput.svelte";
-  import type { BodyweightDraft, Draft } from "./types.ts";
+  import type { BodyweightDraft, DraftInputProps } from "./types.ts";
 
-  type BodyweightDraftInputProps = {
-    draft: Readonly<BodyweightDraft>;
-    changeDraft: (draft: BodyweightDraft) => Readonly<Draft>;
-  };
-
-  let { draft, changeDraft }: BodyweightDraftInputProps = $props();
+  let { draft, changeDraft }: DraftInputProps<BodyweightDraft> = $props();
 </script>
 
 <RepsInput

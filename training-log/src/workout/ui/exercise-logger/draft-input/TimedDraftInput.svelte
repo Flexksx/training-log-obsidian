@@ -1,17 +1,12 @@
 <script lang="ts">
   import Stepper from "../../../../design-system/Stepper.svelte";
   import { withMinutes, withSeconds } from "./draft.ts";
-  import type { Draft, TimedDraft } from "./types.ts";
+  import type { DraftInputProps, TimedDraft } from "./types.ts";
 
   const MINUTE_STEP = 1;
   const SECOND_STEP = 5;
 
-  type TimedDraftInputProps = {
-    draft: Readonly<TimedDraft>;
-    changeDraft: (draft: TimedDraft) => Readonly<Draft>;
-  };
-
-  let { draft, changeDraft }: TimedDraftInputProps = $props();
+  let { draft, changeDraft }: DraftInputProps<TimedDraft> = $props();
 </script>
 
 <Stepper
