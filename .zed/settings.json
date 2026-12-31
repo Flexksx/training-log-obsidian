@@ -1,67 +1,118 @@
 {
+  "lsp": {
+    "oxlint": {
+      "initialization_options": {
+        "settings": {
+          "configPath": null,
+          "run": "onType",
+          "fixKind": "safe_fix",
+          "disableNestedConfig": false,
+          "unusedDisableDirectives": "deny"
+        }
+      }
+    },
+    "oxfmt": {
+      "initialization_options": {
+        "settings": {
+          "fmt.configPath": null,
+          "run": "onSave"
+        }
+      }
+    }
+  },
   "languages": {
     "TypeScript": {
-      "language_servers": [
-        "typescript-ls",
-        "biome"
-      ],
-      "formatter": {
-        "language_server": {
-          "name": "biome"
+      "language_servers": ["typescript-ls", "oxlint", "oxfmt"],
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        },
+        {
+          "code_action": "source.fixAll.oxc"
         }
-      },
-      "code_actions_on_format": {
-        "source.fixAll.biome": true,
-        "source.organizeImports.biome": true
+      ],
+      "prettier": {
+        "allowed": false
       }
     },
     "JavaScript": {
-      "language_servers": [
-        "typescript-ls",
-        "biome"
-      ],
-      "formatter": {
-        "language_server": {
-          "name": "biome"
+      "language_servers": ["typescript-ls", "oxlint", "oxfmt"],
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        },
+        {
+          "code_action": "source.fixAll.oxc"
         }
-      },
-      "code_actions_on_format": {
-        "source.fixAll.biome": true,
-        "source.organizeImports.biome": true
+      ],
+      "prettier": {
+        "allowed": false
+      }
+    },
+    "Svelte": {
+      "language_servers": ["svelte-language-server", "oxlint", "oxfmt"],
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
+        },
+        {
+          "code_action": "source.fixAll.oxc"
+        }
+      ],
+      "prettier": {
+        "allowed": false
       }
     },
     "CSS": {
-      "formatter": {
-        "language_server": {
-          "name": "biome"
+      "language_servers": ["oxfmt"],
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
         }
-      },
-      "code_actions_on_format": {
-        "source.fixAll.biome": true
+      ],
+      "prettier": {
+        "allowed": false
       }
     },
     "JSON": {
-      "formatter": {
-        "language_server": {
-          "name": "biome"
+      "language_servers": ["oxfmt"],
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
         }
+      ],
+      "prettier": {
+        "allowed": false
       }
     },
     "JSONC": {
-      "formatter": {
-        "language_server": {
-          "name": "biome"
+      "language_servers": ["oxfmt"],
+      "formatter": [
+        {
+          "language_server": {
+            "name": "oxfmt"
+          }
         }
+      ],
+      "prettier": {
+        "allowed": false
       }
     },
     "Nix": {
       "formatter": {
         "external": {
           "command": "alejandra",
-          "arguments": [
-            "--quiet",
-            "-"
-          ]
+          "arguments": ["--quiet", "-"]
         }
       }
     },
@@ -69,12 +120,7 @@
       "formatter": {
         "external": {
           "command": "rumdl",
-          "arguments": [
-            "fmt",
-            "--stdin",
-            "--stdin-filename",
-            "{buffer_path}"
-          ]
+          "arguments": ["fmt", "--stdin", "--stdin-filename", "{buffer_path}"]
         }
       }
     }

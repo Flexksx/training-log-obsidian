@@ -22,9 +22,9 @@ lint-imports:
 [private]
 lint-arrows:
     #!/usr/bin/env bash
-    if grep -rnE '^[[:space:]]*(export[[:space:]]+)?(default[[:space:]]+)?(async[[:space:]]+)?function[[:space:]]' \
+    if grep -rnE '(^|[^[:alnum:]_$])function[[:space:](*]' \
         --include='*.ts' --include='*.tsx' --exclude-dir=node_modules --exclude-dir=dist training-log; then
-        echo 'Use an arrow function instead of a function declaration.' >&2
+        echo 'Use an arrow function instead of the function keyword.' >&2
         exit 1
     else
         test "$?" -eq 1

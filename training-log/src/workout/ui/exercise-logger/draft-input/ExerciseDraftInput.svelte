@@ -7,7 +7,9 @@
   import WeightDraftInput from "./WeightDraftInput.svelte";
 
   type DraftInputsByKind = {
-    [Kind in ExerciseSetKind]: Component<DraftInputProps<Extract<Draft, { kind: Kind }>>>;
+    [Kind in ExerciseSetKind]: Component<
+      DraftInputProps<Extract<Draft, { kind: Kind }>>
+    >;
   };
 
   const draftInputs = {
@@ -17,9 +19,7 @@
   } satisfies DraftInputsByKind;
 
   let { draft, changeDraft }: DraftInputProps = $props();
-  const Input = $derived(
-    draftInputs[draft.kind] as Component<DraftInputProps>,
-  );
+  const Input = $derived(draftInputs[draft.kind] as Component<DraftInputProps>);
 </script>
 
 <Input {draft} {changeDraft} />

@@ -2,9 +2,14 @@ glob_matcher: doublestar
 
 pre-commit:
   jobs:
-    - name: biome
+    - name: oxfmt
       glob: "**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts,json,jsonc,css,svelte}"
-      run: pnpm exec biome check --write -- {staged_files}
+      run: pnpm exec oxfmt --write -- {staged_files}
+      stage_fixed: true
+
+    - name: oxlint
+      glob: "**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts,svelte}"
+      run: pnpm exec oxlint --fix -- {staged_files}
       stage_fixed: true
 
     - name: markdown
@@ -17,9 +22,9 @@ pre-commit:
       run: alejandra -- {staged_files}
       stage_fixed: true
 
-    - name: biome-config
-      glob: biome.json
-      run: pnpm exec biome ci training-log
+    - name: oxc-config
+      glob: ".ox*.json"
+      run: pnpm exec oxfmt --check training-log && pnpm exec oxlint training-log
 
     - name: markdown-config
       glob: .rumdl.toml

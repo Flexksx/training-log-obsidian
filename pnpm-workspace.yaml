@@ -1,11 +1,12 @@
 packages:
-  - 'training-log'
+  - "training-log"
 
 allowBuilds:
   esbuild: true
 
 catalog:
-  '@biomejs/biome': 2.6.11
+  oxfmt: 0.85.0
+  oxlint: 1.100.0
   svelte: ^5.63.0
   svelte-check: ^4.8.2
   typescript: ^6.0.3

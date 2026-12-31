@@ -6,8 +6,9 @@
     "build": "pnpm --recursive run build"
   },
   "devDependencies": {
-    "@biomejs/biome": "catalog:",
     "dependency-cruiser": "^18.7.0",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
     "typescript": "catalog:"
   }
 }

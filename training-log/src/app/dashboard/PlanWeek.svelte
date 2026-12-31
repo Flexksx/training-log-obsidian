@@ -20,7 +20,10 @@
     skipped: { done: "default", skipped: "primary" },
     due: { done: "default", skipped: "default" },
     upcoming: null,
-  } satisfies Record<PlanRow["state"], Record<SessionStatus, "primary" | "default"> | null>;
+  } satisfies Record<
+    PlanRow["state"],
+    Record<SessionStatus, "primary" | "default"> | null
+  >;
 
   let { rows, onStatus, onOpen }: Props = $props();
   const done = $derived(rows.filter(row => row.state === "done").length);
@@ -38,7 +41,10 @@
           <span class="app-plan-week-what">
             {#if row.state === "done" || row.state === "skipped"}
               {const notePath = $derived(row.notePath)}
-              <Link href={notePath} onClick={event => interceptLink(event, () => onOpen(notePath))}>
+              <Link
+                href={notePath}
+                onClick={event => interceptLink(event, () => onOpen(notePath))}
+              >
                 <Text variant="body">{row.activity.label}</Text>
               </Link>
             {:else}
@@ -50,8 +56,12 @@
           </span>
           <span class="app-plan-week-actions">
             {#if actions}
-              <Chip variant={actions.done} onClick={() => onStatus(row, "done")}>Done</Chip>
-              <Chip variant={actions.skipped} onClick={() => onStatus(row, "skipped")}>Skip</Chip>
+              <Chip variant={actions.done} onClick={() => onStatus(row, "done")}>
+                Done
+              </Chip>
+              <Chip variant={actions.skipped} onClick={() => onStatus(row, "skipped")}>
+                Skip
+              </Chip>
             {/if}
           </span>
         </div>

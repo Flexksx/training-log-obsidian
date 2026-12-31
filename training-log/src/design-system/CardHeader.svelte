@@ -7,7 +7,11 @@
 </script>
 
 {#if onClick}
-  <button type="button" class="ds-card-header ds-card-header-clickable" onclick={onClick}>
+  <button
+    type="button"
+    class="ds-card-header ds-card-header-clickable"
+    onclick={onClick}
+  >
     {@render children()}
   </button>
 {:else}

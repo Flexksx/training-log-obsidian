@@ -6,4 +6,9 @@
   let { variant, size, marked }: SwatchProps = $props();
 </script>
 
-<i class={[`ds-swatch ds-swatch-${variant} ds-swatch-${size}`, marked && "ds-swatch-marked"]}></i>
+<i
+  class={[
+    `ds-swatch ds-swatch-${variant} ds-swatch-${size}`,
+    marked && "ds-swatch-marked",
+  ]}
+></i>

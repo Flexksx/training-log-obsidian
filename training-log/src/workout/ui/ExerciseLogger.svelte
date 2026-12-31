@@ -6,12 +6,13 @@
   import { BUILT_IN_CATALOG } from "../core/domain/built-in-catalog.ts";
   import { mergeCatalog } from "../core/domain/exercise-catalog.ts";
   import type { ExerciseKey } from "../core/domain/exercise-key.ts";
+  import { setsFromLastExerciseLog } from "../core/domain/workout-history.ts";
   import type {
     ExerciseLog,
     ExerciseSet,
     WorkoutSession,
   } from "../core/domain/workout.ts";
-  import { setsFromLastExerciseLog } from "../core/domain/workout-history.ts";
+  import type { ExerciseLoggerProps } from "./exercise-logger-props.ts";
   import {
     missingInputMessage,
     seedAppendDraft,
@@ -19,13 +20,12 @@
     withKind,
   } from "./exercise-logger/draft-input/draft.ts";
   import type { Draft } from "./exercise-logger/draft-input/types.ts";
-  import ExerciseCard from "./exercise-logger/ExerciseCard.svelte";
   import {
     type ExercisePanel,
     focusedExerciseOf,
   } from "./exercise-logger/exercise-panel.ts";
+  import ExerciseCard from "./exercise-logger/ExerciseCard.svelte";
   import type { SetRowActions } from "./exercise-logger/SetRow.svelte";
-  import type { ExerciseLoggerProps } from "./exercise-logger-props.ts";
   import AddExercise from "./exercise-search-bar/AddExercise.svelte";
   import {
     type CatalogSearch,
@@ -171,8 +171,7 @@
   ): Extract<ExercisePanel, { kind: "appending" }> => {
     const { key, sets } = exercise;
     const previousSets = setsFromLastExerciseLog(key, history);
-    const draft =
-      loggerState.drafts[key.name] ?? seedAppendDraft(sets, previousSets);
+    const draft = loggerState.drafts[key.name] ?? seedAppendDraft(sets, previousSets);
     const changeDraft = (next: Readonly<Draft>) => {
       dispatch({ type: "saveDraft", name: key.name, draft: next });
       return next;
@@ -182,8 +181,7 @@
       draft,
       changeDraft,
       selectKind: kind => changeDraft(withKind(draft, kind, previousSets)),
-      submit: () =>
-        submitDraft(draft, set => void onLogSet(key, set).catch(showError)),
+      submit: () => submitDraft(draft, set => void onLogSet(key, set).catch(showError)),
     };
   };
 
@@ -217,8 +215,7 @@
           draft: focus.draft,
           changeDraft,
           selectKind: kind => changeDraft(withKind(focus.draft, kind)),
-          submit: () =>
-            submitDraft(focus.draft, set => saveEdit(focus.target, set)),
+          submit: () => submitDraft(focus.draft, set => saveEdit(focus.target, set)),
           cancel: () => dispatch({ type: "cancelEdit" }),
         };
       }
@@ -264,12 +261,16 @@
     history.flatMap(workout => workout.exercises.map(exercise => exercise.key)),
   )}
   {const catalog = $derived(mergeCatalog(BUILT_IN_CATALOG, recentKeys))}
-  {const focusedExercise = $derived(focusedExerciseOf(session.exercises, loggerState.focus))}
-  {const searchView = $derived(searchViewOf(loggerState.search, takenKeys, {
-    changeQuery,
-    add: addExercise,
-    close: closeAdd,
-  }))}
+  {const focusedExercise = $derived(
+    focusedExerciseOf(session.exercises, loggerState.focus),
+  )}
+  {const searchView = $derived(
+    searchViewOf(loggerState.search, takenKeys, {
+      changeQuery,
+      add: addExercise,
+      close: closeAdd,
+    }),
+  )}
   <div class="exercise-logger">
     {#each session.exercises as exercise, index (index)}
       <ExerciseCard

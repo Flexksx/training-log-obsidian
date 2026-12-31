@@ -23,7 +23,7 @@
   let { label, step, value, onChange }: StepperProps = $props();
   const id = $props.id();
   let input = $state<HTMLInputElement>();
-  const initialValue = untrack(() => value === null ? "" : String(value));
+  const initialValue = untrack(() => (value === null ? "" : String(value)));
 
   $effect(() => {
     const next = value;
@@ -43,7 +43,11 @@
     <Text variant="label">{label}</Text>
   </label>
   <div class="ds-stepper-row">
-    <Button variant="stepper" ariaLabel={`Decrease ${label}`} onClick={() => nudge(-step)}>
+    <Button
+      variant="stepper"
+      ariaLabel={`Decrease ${label}`}
+      onClick={() => nudge(-step)}
+    >
       −
     </Button>
     <input
@@ -56,7 +60,11 @@
       defaultValue={initialValue}
       oninput={event => onChange(parseInput(event.currentTarget.value))}
     />
-    <Button variant="stepper" ariaLabel={`Increase ${label}`} onClick={() => nudge(step)}>
+    <Button
+      variant="stepper"
+      ariaLabel={`Increase ${label}`}
+      onClick={() => nudge(step)}
+    >
       +
     </Button>
   </div>

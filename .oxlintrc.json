@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "warn" },
+  "plugins": ["unicorn", "typescript", "oxc"],
+  "options": { "denyWarnings": true },
+  "rules": {
+    "unicorn/no-static-only-class": "warn",
+    "eslint/curly": "error",
+    "eslint/no-nested-ternary": "error",
+    "eslint/no-empty": "warn",
+    "eslint/prefer-arrow-callback": "error",
+    "eslint/func-style": ["error", "expression"],
+    "eslint/class-methods-use-this": ["warn", { "ignoreOverrideMethods": true }]
+  }
+}

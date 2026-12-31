@@ -1,7 +1,8 @@
 import type { ExerciseKey } from "../../core/domain/exercise-key.ts";
 
 export type CatalogSearch =
-  { readonly kind: "closed" } | { readonly kind: "searching"; readonly query: string };
+  | { readonly kind: "closed" }
+  | { readonly kind: "searching"; readonly query: string };
 
 export const closedSearch = (): CatalogSearch => ({ kind: "closed" });
 

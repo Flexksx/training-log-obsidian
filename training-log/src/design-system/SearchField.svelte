@@ -9,7 +9,8 @@
     onKeyDown: KeyboardEventHandler<HTMLInputElement>;
   };
 
-  let { value, placeholder, focusOnMount, onChange, onKeyDown }: SearchFieldProps = $props();
+  let { value, placeholder, focusOnMount, onChange, onKeyDown }: SearchFieldProps =
+    $props();
   let input = $state<HTMLInputElement>();
 
   $effect(() => {

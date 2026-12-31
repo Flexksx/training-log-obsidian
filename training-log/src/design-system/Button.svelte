@@ -23,6 +23,11 @@
   let { variant, children, onClick, ariaLabel }: ButtonProps = $props();
 </script>
 
-<button type="button" class={CLASS_BY_VARIANT[variant]} onclick={onClick} aria-label={ariaLabel}>
+<button
+  type="button"
+  class={CLASS_BY_VARIANT[variant]}
+  onclick={onClick}
+  aria-label={ariaLabel}
+>
   {@render children()}
 </button>

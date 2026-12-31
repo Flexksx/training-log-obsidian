@@ -4,13 +4,13 @@ import { IsoDate } from "../../../src/domains/shared/iso-date.ts";
 import { RepsCount } from "../../../src/domains/shared/reps-count.ts";
 import { Weight } from "../../../src/domains/shared/weight.ts";
 import { ExerciseKey } from "../../../src/workout/core/domain/exercise-key.ts";
+import { setsFromLastExerciseLog } from "../../../src/workout/core/domain/workout-history.ts";
 import type {
   BodyweightSet,
   ExerciseLog,
   WeightedSet,
   WorkoutSession,
 } from "../../../src/workout/core/domain/workout.ts";
-import { setsFromLastExerciseLog } from "../../../src/workout/core/domain/workout-history.ts";
 
 const BENCH = ExerciseKey.of("Bench Press");
 const BODYWEIGHT_SET: BodyweightSet = { kind: "bodyweight", repCount: RepsCount.of(8) };

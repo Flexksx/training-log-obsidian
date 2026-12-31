@@ -13,8 +13,8 @@
   import ConsistencyHeatmap from "./ConsistencyHeatmap.svelte";
   import type { DashboardState } from "./dashboard-state.ts";
   import { type Dashboard, loadDashboard } from "./load-dashboard.ts";
-  import PlanWeek from "./PlanWeek.svelte";
   import { type PlanRow, planRows } from "./plan-week.ts";
+  import PlanWeek from "./PlanWeek.svelte";
   import RecentSessions from "./RecentSessions.svelte";
   import SummaryTiles from "./SummaryTiles.svelte";
   import WeeklyEnergy from "./WeeklyEnergy.svelte";
@@ -48,7 +48,11 @@
       );
     };
 
-    const onMetadataChange = debounce(refreshDashboard, RELOAD_DELAY_MILLISECONDS, true);
+    const onMetadataChange = debounce(
+      refreshDashboard,
+      RELOAD_DELAY_MILLISECONDS,
+      true,
+    );
     const reference = source.metadataCache.on("changed", onMetadataChange);
     const unsubscribe = preferences.subscribe(() => {
       onMetadataChange.cancel();
@@ -132,7 +136,9 @@
 
 {#snippet readyView(ready: Extract<DashboardState, { kind: "ready" }>)}
   {const dashboard = $derived(ready.dashboard)}
-  {const plan = $derived(planRows(dashboard.planned, dashboard.visits, dashboard.skips, dashboard.today))}
+  {const plan = $derived(
+    planRows(dashboard.planned, dashboard.visits, dashboard.skips, dashboard.today),
+  )}
   <div class="app-dashboard">
     {#if dashboard.todayWorkout.kind === "existing"}
       {const notePath = $derived(dashboard.todayWorkout.notePath)}
@@ -147,14 +153,22 @@
     {#if plan.length}
       <PlanWeek rows={plan} onStatus={answerPlanned} onOpen={openNote} />
     {/if}
-    <SummaryTiles days={dashboard.days} today={dashboard.today} visits={dashboard.visits} />
+    <SummaryTiles
+      days={dashboard.days}
+      today={dashboard.today}
+      visits={dashboard.visits}
+    />
     <ConsistencyHeatmap
       days={dashboard.days}
       today={dashboard.today}
       weekCount={Platform.isMobile ? HEATMAP_WEEKS_MOBILE : HEATMAP_WEEKS_DESKTOP}
     />
     {#if dashboard.visits.length}
-      <RecentSessions visits={dashboard.visits} workouts={dashboard.workouts} onOpen={openNote} />
+      <RecentSessions
+        visits={dashboard.visits}
+        workouts={dashboard.workouts}
+        onOpen={openNote}
+      />
     {/if}
     <WeeklyEnergy visits={dashboard.visits} today={dashboard.today} />
   </div>

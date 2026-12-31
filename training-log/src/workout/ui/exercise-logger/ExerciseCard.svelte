@@ -11,8 +11,8 @@
   import type { IconComponent } from "../exercise-logger-props.ts";
   import ExerciseDraftInput from "./draft-input/ExerciseDraftInput.svelte";
   import type { ExercisePanel } from "./exercise-panel.ts";
-  import SetRow, { type SetRowActions } from "./SetRow.svelte";
   import { summarizeSets } from "./set-summary.ts";
+  import SetRow, { type SetRowActions } from "./SetRow.svelte";
 
   type SetKindOptions = {
     [Kind in ExerciseSetKind]: { value: Kind; label: string; icon: Snippet };
@@ -51,10 +51,12 @@
     selected={draft.kind}
     onSelect={selectKind}
   />
-  <div class={[
-    "exercise-card-entry",
-    { "exercise-card-single": draft.kind === "bodyweight" },
-  ]}>
+  <div
+    class={[
+      "exercise-card-entry",
+      { "exercise-card-single": draft.kind === "bodyweight" },
+    ]}
+  >
     <ExerciseDraftInput {draft} {changeDraft} />
     <div class="exercise-card-actions">
       {#if form.kind === "appending"}
