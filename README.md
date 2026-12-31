@@ -20,7 +20,7 @@ date: 2026-10-01
 ---
 ```
 
-The logger appears above the note automatically. No code block is needed. Older notes with `type: workout` still
+The logger appears below the note title automatically. No code block is needed. Older notes with `type: workout` still
 count toward your dashboard and workout history. To enable the logger in one, change its type to
 `training-log-workout` and remove the old `workout-logger` block.
 

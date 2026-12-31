@@ -19,12 +19,14 @@ import { ExerciseLogger, type ExerciseLoggerProps } from "../workout/ui/index.ts
 import ObsidianIcon from "./ObsidianIcon.svelte";
 import type { TrainingLogSettings } from "./settings.ts";
 
-const LOGGER_LAYOUT = "workout-note-layout";
+const EDITOR_TITLE = ":scope > .markdown-source-view .cm-sizer > .inline-title";
+const READING_TITLE =
+  ":scope > .markdown-reading-view .markdown-preview-sizer > .mod-header > .inline-title";
 
 type MountedLogger = {
   readonly file: TFile;
   readonly date: string | undefined;
-  readonly attach: (content: HTMLElement) => void;
+  readonly attach: () => void;
   readonly remove: () => void;
 };
 
@@ -35,9 +37,27 @@ const mountLogger = (
   settings: TrainingLogSettings,
 ): MountedLogger => {
   const { app } = view;
-  let content = view.contentEl;
-  const element = content.createDiv({ cls: "workout-note-logger", prepend: true });
-  content.addClass(LOGGER_LAYOUT);
+  const panel = view.contentEl.ownerDocument.createElement("div");
+  panel.className = "workout-note-logger";
+  const placeBelowTitle = () => {
+    const selector = view.getMode() === "source" ? EDITOR_TITLE : READING_TITLE;
+    const title = view.contentEl.querySelector(selector);
+    if (title && title.nextElementSibling !== panel) {
+      title.after(panel);
+    }
+  };
+  const observer = new MutationObserver(placeBelowTitle);
+  let observedContent: HTMLElement | undefined;
+  const attach = () => {
+    const { contentEl } = view;
+    if (observedContent !== contentEl) {
+      observer.disconnect();
+      observer.observe(contentEl, { childList: true, subtree: true });
+      observedContent = contentEl;
+    }
+    placeBelowTitle();
+  };
+  attach();
   const updateSession = updateWorkoutSession(app, file);
   const props: ExerciseLoggerProps = {
     Icon: ObsidianIcon,
@@ -52,22 +72,15 @@ const mountLogger = (
     onRemoveSet: target => removeSet(target, updateSession),
     notify: message => new Notice(message),
   };
-  const logger = mount(ExerciseLogger, { target: element, props });
+  const logger = mount(ExerciseLogger, { target: panel, props });
   return {
     file,
     date,
-    attach: target => {
-      if (element.parentElement !== target) {
-        content.removeClass(LOGGER_LAYOUT);
-        target.prepend(element);
-        target.addClass(LOGGER_LAYOUT);
-        content = target;
-      }
-    },
+    attach,
     remove: () => {
+      observer.disconnect();
       void unmount(logger);
-      element.remove();
-      content.removeClass(LOGGER_LAYOUT);
+      panel.remove();
     },
   };
 };
@@ -100,7 +113,7 @@ export const registerWorkoutNoteLogger = (
         current?.remove();
         mounted.set(view, mountLogger(view, file, date, settings));
       } else {
-        current.attach(view.contentEl);
+        current.attach();
       }
     });
     for (const [view, logger] of mounted) {
