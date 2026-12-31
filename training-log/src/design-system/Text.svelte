@@ -14,7 +14,6 @@
     | "emphasis"
     | "truncate"
     | "axis"
-    | "axis-muted"
     | "readout"
     | "error";
 

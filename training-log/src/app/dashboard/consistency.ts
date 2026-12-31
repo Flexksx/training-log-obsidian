@@ -1,8 +1,7 @@
-import { IsoDate } from "../shared/iso-date.ts";
-import { ACTIVITIES, type ActivityKey } from "./activities.ts";
+import { IsoDate } from "../../domains/shared/iso-date.ts";
 import type { Visit } from "./visit.ts";
 
-export type ActivityDays = ReadonlyMap<string, ReadonlySet<ActivityKey>>;
+export type ActivityDays = ReadonlyMap<string, ReadonlyMap<string, string>>;
 
 export const WEEKLY_TARGET = 3;
 
@@ -10,11 +9,14 @@ export const buildActivityDays = (
   visits: readonly Visit[],
   today: IsoDate,
 ): ActivityDays => {
-  const days = new Map<string, Set<ActivityKey>>();
+  const days = new Map<string, Map<string, string>>();
   for (const visit of visits.filter(candidate => !candidate.date.isAfter(today))) {
     days.set(
       visit.date.value,
-      (days.get(visit.date.value) ?? new Set()).add(visit.activity.key),
+      (days.get(visit.date.value) ?? new Map()).set(
+        visit.activity.key,
+        visit.activity.label,
+      ),
     );
   }
   return days;
@@ -36,16 +38,17 @@ export const countByActivity = (
   days: ActivityDays,
   from: IsoDate,
   to: IsoDate,
-): Record<ActivityKey, number> => {
+): ReadonlyMap<string, { readonly label: string; readonly count: number }> => {
   const inRange = [...days]
     .filter(([date]) => date >= from.value && date <= to.value)
     .map(([, day]) => day);
-  return Object.fromEntries(
-    ACTIVITIES.map(activity => [
-      activity.key,
-      inRange.filter(day => day.has(activity.key)).length,
-    ]),
-  ) as Record<ActivityKey, number>;
+  const counts = new Map<string, { label: string; count: number }>();
+  for (const day of inRange) {
+    for (const [key, label] of day) {
+      counts.set(key, { label, count: (counts.get(key)?.count ?? 0) + 1 });
+    }
+  }
+  return counts;
 };
 
 export const weekStreaks = (
@@ -84,12 +87,12 @@ export const weekStreaks = (
 export const lastActivity = (
   days: ActivityDays,
   today: IsoDate,
-): { date: IsoDate; activities: ActivityKey[] } | undefined => {
+): { date: IsoDate; labels: string[] } | undefined => {
   const date = [...days.keys()]
     .filter(day => day <= today.value && days.get(day)?.size)
     .sort()
     .at(-1);
   return date === undefined
     ? undefined
-    : { date: IsoDate.of(date), activities: [...(days.get(date) ?? [])] };
+    : { date: IsoDate.of(date), labels: [...(days.get(date)?.values() ?? [])] };
 };

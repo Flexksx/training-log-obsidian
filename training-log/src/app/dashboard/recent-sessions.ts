@@ -1,8 +1,7 @@
-import { GYM } from "../../domains/activity/activities.ts";
-import type { Visit } from "../../domains/activity/visit.ts";
 import type { WorkoutSession } from "../../workout/core/domain/workout.ts";
 import type { WorkoutNote } from "../../workout/obsidian/index.ts";
 import { formatCount, pluralize } from "../format.ts";
+import type { Visit } from "./visit.ts";
 
 const RECENT_SESSION_COUNT = 6;
 
@@ -26,21 +25,18 @@ const describeVisit = (
   visit: Visit,
   workout: WorkoutNote | undefined,
 ): { title: string; numbers: string[] } => {
-  const watch = [
-    visit.duration?.format() ?? "",
-    visit.kilocalories?.format() ?? "",
-  ].filter(Boolean);
-  if (visit.activity.key !== GYM.key) {
-    return { title: visit.activity.label, numbers: watch };
+  const durationDetails = visit.duration ? [visit.duration.format()] : [];
+  if (!workout) {
+    return { title: visit.activity.label, numbers: durationDetails };
   }
-  const totals = workout ? sessionTotals(workout.session) : undefined;
-  if (!totals?.exerciseNames.length) {
-    return { title: "Gym · no sets logged", numbers: watch };
+  const totals = sessionTotals(workout.session);
+  if (!totals.exerciseNames.length) {
+    return { title: "Gym · no sets logged", numbers: durationDetails };
   }
   return {
     title: totals.exerciseNames.join(", "),
     numbers: [
-      ...watch,
+      ...durationDetails,
       pluralize(totals.exerciseNames.length, "exercise"),
       `${totals.setCount} sets`,
       `${formatCount(totals.volumeKilograms)} kg`,

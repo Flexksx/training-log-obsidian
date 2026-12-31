@@ -1,9 +1,8 @@
 import type { SwatchVariant } from "../../design-system/types.ts";
-import { type ActivityKey, activityLabel } from "../../domains/activity/activities.ts";
-import type { ActivityDays } from "../../domains/activity/consistency.ts";
 import { DAYS_PER_WEEK, type IsoDate } from "../../domains/shared/iso-date.ts";
 import { formatDate, formatShortDate } from "../format.ts";
-import { SERIES_OF_ACTIVITY } from "../series.ts";
+import { seriesOfActivity } from "../series.ts";
+import type { ActivityDays } from "./consistency.ts";
 
 export const DAY_LABELS = ["Mon", "", "Wed", "", "Fri", "", "Sun"];
 
@@ -15,18 +14,18 @@ const firstWeekOf = (today: IsoDate, weekCount: number): IsoDate =>
   today.weekStart().addWeeks(-(weekCount - 1));
 
 export const cellVariant = (
-  activities: ReadonlySet<ActivityKey> | undefined,
+  activities: ReadonlyMap<string, string> | undefined,
 ): SwatchVariant => {
-  const done = [...(activities ?? [])];
+  const done = [...(activities?.keys() ?? [])];
   if (done.length > 1) {
     return "mixed";
   }
   const [only] = done;
-  return only ? SERIES_OF_ACTIVITY[only] : "empty";
+  return only ? seriesOfActivity(only) : "empty";
 };
 
 export const describeDay = (days: ActivityDays, date: IsoDate): string => {
-  const done = [...(days.get(date.value) ?? [])].map(activityLabel);
+  const done = [...(days.get(date.value)?.values() ?? [])];
   return `${formatShortDate(date)} · ${done.join(" + ") || "rest"}`;
 };
 

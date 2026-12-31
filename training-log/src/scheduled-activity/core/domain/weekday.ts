@@ -1,4 +1,4 @@
-import type { IsoDate } from "../shared/iso-date.ts";
+import type { IsoDate } from "../../../domains/shared/iso-date.ts";
 
 export const WEEKDAY_NAMES = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 export type WeekdayName = (typeof WEEKDAY_NAMES)[number];

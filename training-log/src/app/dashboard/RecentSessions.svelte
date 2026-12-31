@@ -3,12 +3,12 @@
   import ListRow from "../../design-system/ListRow.svelte";
   import Section from "../../design-system/Section.svelte";
   import Text from "../../design-system/Text.svelte";
-  import type { Visit } from "../../domains/activity/visit.ts";
   import type { WorkoutNote } from "../../workout/obsidian/index.ts";
   import { formatShortDate } from "../format.ts";
-  import { SERIES_OF_ACTIVITY } from "../series.ts";
+  import { seriesOfActivity } from "../series.ts";
   import { interceptLink } from "./open-note.ts";
   import { recentSessionRows } from "./recent-sessions.ts";
+  import type { Visit } from "./visit.ts";
 
   type Props = {
     visits: readonly Visit[];
@@ -31,7 +31,7 @@
         <div class="app-recent-sessions-session">
           <span class="app-recent-sessions-date">
             <Text variant="emphasis">
-              <Dot series={SERIES_OF_ACTIVITY[visit.activity.key]} />
+              <Dot series={seriesOfActivity(visit.activity.key)} />
               {formatShortDate(visit.date)}
             </Text>
           </span>

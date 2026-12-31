@@ -1,27 +1,49 @@
-import type { App, TFile } from "obsidian";
-import { activityOfNoteType, GYM } from "../../domains/activity/activities.ts";
+import { type App, normalizePath, TFile } from "obsidian";
+import { Duration } from "../../domains/shared/duration.ts";
 import type { IsoDate } from "../../domains/shared/iso-date.ts";
 import {
   frontmatterOf,
-  isSkipped,
+  MARKDOWN_EXTENSION,
   noteDate,
   notesIn,
 } from "../../obsidian/vault-notes.ts";
 import type { UpdateWorkoutSession } from "../core/application/ports.ts";
 import type { WorkoutSession } from "../core/domain/workout.ts";
 import { applySessionChange, parseNote, sessionOf } from "./markdown-session.ts";
+import { isWorkoutNoteType, WORKOUT_NOTE_TYPE } from "./workout-note-type.ts";
 
 export type WorkoutNote = {
   readonly date: IsoDate;
   readonly notePath: string;
   readonly session: WorkoutSession;
+  readonly duration?: Duration;
 };
 
 const workoutNotesIn = (app: App, activityFolder: string): TFile[] =>
   notesIn(app, activityFolder).filter(file => {
     const frontmatter = frontmatterOf(app, file);
-    return activityOfNoteType(frontmatter.type) === GYM && !isSkipped(frontmatter);
+    const status = String(frontmatter.status ?? "")
+      .trim()
+      .toLowerCase();
+    return isWorkoutNoteType(frontmatter.type) && status !== "skipped";
   });
+
+export const ensureWorkoutNote = async (
+  app: App,
+  activityFolder: string,
+  date: IsoDate,
+): Promise<TFile> => {
+  const path = normalizePath(
+    `${activityFolder}/${date.value} Workout.${MARKDOWN_EXTENSION}`,
+  );
+  const existing = app.vault.getAbstractFileByPath(path);
+  return existing instanceof TFile
+    ? existing
+    : app.vault.create(
+        path,
+        `---\ntype: ${WORKOUT_NOTE_TYPE}\ndate: ${date.value}\nstatus: done\nduration:\n---\n`,
+      );
+};
 
 export const loadWorkoutsNewestFirst = async (
   app: App,
@@ -30,11 +52,13 @@ export const loadWorkoutsNewestFirst = async (
   const workouts = await Promise.all(
     workoutNotesIn(app, activityFolder).map(async file => {
       const date = noteDate(app, file);
+      const frontmatter = frontmatterOf(app, file);
       const text = await app.vault.cachedRead(file);
       return {
         date,
         notePath: file.path,
         session: sessionOf(date, parseNote(text)),
+        duration: Duration.parse(frontmatter.duration),
       };
     }),
   );

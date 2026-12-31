@@ -1,7 +1,10 @@
 import type { Series } from "../design-system/types.ts";
-import type { ActivityKey } from "../domains/activity/activities.ts";
+import { GYM } from "./dashboard/visit.ts";
 
-export const SERIES_OF_ACTIVITY: Record<ActivityKey, Series> = {
-  gym: "primary",
-  capoeira: "secondary",
-};
+export const seriesOfActivity = (key: string): Series =>
+  key === GYM.key ? "primary" : "secondary";
+
+export const ACTIVITY_LEGEND = [
+  { variant: "primary", label: GYM.label },
+  { variant: "secondary", label: "Other activities" },
+] as const;

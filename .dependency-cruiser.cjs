@@ -7,15 +7,18 @@ const WORKOUT_APPLICATION = `${WORKOUT_CORE}application/`;
 const WORKOUT_UI = `${SOURCE}workout/ui/`;
 const WORKOUT_OBSIDIAN = `${SOURCE}workout/obsidian/`;
 const WORKOUT_SET_DESCRIPTION = `${SOURCE}workout/set-description\\.ts$`;
+const SCHEDULE_CORE = `${SOURCE}scheduled-activity/core/`;
+const SCHEDULE_DOMAIN = `${SCHEDULE_CORE}domain/`;
+const SCHEDULE_APPLICATION = `${SCHEDULE_CORE}application/`;
+const SCHEDULE_OBSIDIAN = `${SOURCE}scheduled-activity/obsidian/`;
 const SHARED_DOMAIN = `${SOURCE}domains/shared/`;
 const SHARED_OBSIDIAN = `${SOURCE}obsidian/`;
-const ACTIVITY_DOMAIN = `${SOURCE}domains/activity/`;
 const DESIGN_SYSTEM = `${SOURCE}design-system/`;
-const LIBRARIES = `${SOURCE}(domains/activity|workout/core|design-system)/`;
-const CORE = `${SOURCE}(domains|workout/core)/`;
+const LIBRARIES = `${SOURCE}(scheduled-activity/core|workout/core|design-system)/`;
+const CORE = `${SOURCE}(domains|scheduled-activity/core|workout/core)/`;
 const APP_SOURCE = `${SOURCE}app/`;
 const PLUGIN_ENTRY = `${APP_SOURCE}main\\.ts$`;
-const VAULT_ADAPTERS = `${APP_SOURCE}(main|notes|dashboard/load-dashboard|workout-note-logger)\\.ts$`;
+const VAULT_ADAPTERS = `${APP_SOURCE}(main|dashboard/load-dashboard|workout-note-logger)\\.ts$`;
 const OBSIDIAN = "(^|node_modules/)obsidian(/|$)";
 const SVELTE = "node_modules/svelte/";
 const CONFIG_FILES = "\\.config\\.(js|mjs|cjs)$";
@@ -83,6 +86,45 @@ module.exports = {
       },
     },
     {
+      name: "scheduled-activity-domain-depends-only-on-domain",
+      severity: "error",
+      from: { path: SCHEDULE_DOMAIN },
+      to: { pathNot: [SCHEDULE_DOMAIN, SHARED_DOMAIN], dependencyTypesNot: ["core"] },
+    },
+    {
+      name: "scheduled-activity-application-depends-only-on-application-and-domain",
+      severity: "error",
+      from: { path: SCHEDULE_APPLICATION },
+      to: {
+        pathNot: [SCHEDULE_APPLICATION, SCHEDULE_DOMAIN, SHARED_DOMAIN],
+        dependencyTypesNot: ["core"],
+      },
+    },
+    {
+      name: "scheduled-activity-obsidian-uses-ports-not-use-cases-or-wiring",
+      severity: "error",
+      from: { path: SCHEDULE_OBSIDIAN },
+      to: {
+        path: SOURCE,
+        pathNot: [
+          SCHEDULE_OBSIDIAN,
+          `${SCHEDULE_APPLICATION}ports\\.ts$`,
+          SCHEDULE_DOMAIN,
+          SHARED_DOMAIN,
+          SHARED_OBSIDIAN,
+        ],
+      },
+    },
+    {
+      name: "app-uses-scheduled-activity-entry-points",
+      severity: "error",
+      from: { path: APP_SOURCE },
+      to: {
+        path: [SCHEDULE_CORE, SCHEDULE_OBSIDIAN],
+        pathNot: [`${SCHEDULE_CORE}index\\.ts$`, `${SCHEDULE_OBSIDIAN}index\\.ts$`],
+      },
+    },
+    {
       name: "shared-domain-does-not-depend-on-outer-layers",
       severity: "error",
       from: { path: SHARED_DOMAIN },
@@ -123,7 +165,6 @@ module.exports = {
           WORKOUT_SET_DESCRIPTION,
           SHARED_DOMAIN,
           SHARED_OBSIDIAN,
-          ACTIVITY_DOMAIN,
         ],
       },
     },
@@ -131,7 +172,7 @@ module.exports = {
       name: "shared-vault-code-does-not-import-feature-adapters-or-wiring",
       severity: "error",
       from: { path: SHARED_OBSIDIAN },
-      to: { path: SOURCE, pathNot: [SHARED_OBSIDIAN, SHARED_DOMAIN, ACTIVITY_DOMAIN] },
+      to: { path: SOURCE, pathNot: [SHARED_OBSIDIAN, SHARED_DOMAIN] },
     },
     {
       name: "workout-set-description-depends-only-on-domain",
@@ -157,7 +198,7 @@ module.exports = {
     },
     {
       name: "domain-libs-do-not-import-svelte",
-      comment: "The activity and workout domains and application are plain TypeScript.",
+      comment: "The scheduled activity and workout cores are plain TypeScript.",
       severity: "error",
       from: { path: CORE },
       to: { path: SVELTE },

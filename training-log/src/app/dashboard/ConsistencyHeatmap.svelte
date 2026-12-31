@@ -2,10 +2,9 @@
   import HeatCell from "../../design-system/HeatCell.svelte";
   import Section from "../../design-system/Section.svelte";
   import Text from "../../design-system/Text.svelte";
-  import { ACTIVITIES } from "../../domains/activity/activities.ts";
-  import type { ActivityDays } from "../../domains/activity/consistency.ts";
   import type { IsoDate } from "../../domains/shared/iso-date.ts";
-  import { SERIES_OF_ACTIVITY } from "../series.ts";
+  import { ACTIVITY_LEGEND } from "../series.ts";
+  import type { ActivityDays } from "./consistency.ts";
   import {
     cellVariant,
     DAY_LABELS,
@@ -16,11 +15,8 @@
   import Legend from "./Legend.svelte";
 
   const LEGEND_ENTRIES = [
-    ...ACTIVITIES.map(activity => ({
-      variant: SERIES_OF_ACTIVITY[activity.key],
-      label: activity.label,
-    })),
-    { variant: "mixed" as const, label: "Both" },
+    ...ACTIVITY_LEGEND,
+    { variant: "mixed" as const, label: "Multiple activities" },
   ];
 
   type Props = {

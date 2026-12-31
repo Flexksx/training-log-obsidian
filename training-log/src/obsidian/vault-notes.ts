@@ -6,7 +6,6 @@ import {
   TFolder,
   Vault,
 } from "obsidian";
-import { parseSessionStatus } from "../domains/activity/visit.ts";
 import { IsoDate } from "../domains/shared/iso-date.ts";
 
 export const MARKDOWN_EXTENSION = "md";
@@ -29,9 +28,6 @@ export class NoteDateError extends Error {
 
 export const frontmatterOf = (app: App, file: TFile): FrontMatterCache =>
   app.metadataCache.getFileCache(file)?.frontmatter ?? {};
-
-export const isSkipped = (frontmatter: FrontMatterCache): boolean =>
-  parseSessionStatus(frontmatter.status) === "skipped";
 
 export const notesIn = (app: App, folderPath: string): TFile[] => {
   const folder = app.vault.getAbstractFileByPath(normalizePath(folderPath));

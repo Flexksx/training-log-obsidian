@@ -1,10 +1,10 @@
 <script lang="ts">
   import Pips from "../../design-system/Pips.svelte";
   import StatTile from "../../design-system/StatTile.svelte";
-  import type { ActivityDays } from "../../domains/activity/consistency.ts";
-  import type { Visit } from "../../domains/activity/visit.ts";
   import type { IsoDate } from "../../domains/shared/iso-date.ts";
+  import type { ActivityDays } from "./consistency.ts";
   import { summarizeTiles } from "./summary-tiles.ts";
+  import type { Visit } from "./visit.ts";
 
   type Props = {
     days: ActivityDays;

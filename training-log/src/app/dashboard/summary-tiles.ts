@@ -1,8 +1,6 @@
-import {
-  ACTIVITIES,
-  type ActivityKey,
-  activityLabel,
-} from "../../domains/activity/activities.ts";
+import { Duration } from "../../domains/shared/duration.ts";
+import type { IsoDate } from "../../domains/shared/iso-date.ts";
+import { formatDate, formatRelativeDay, pluralize } from "../format.ts";
 import {
   type ActivityDays,
   countActivities,
@@ -10,11 +8,8 @@ import {
   lastActivity,
   WEEKLY_TARGET,
   weekStreaks,
-} from "../../domains/activity/consistency.ts";
-import type { Visit } from "../../domains/activity/visit.ts";
-import { Duration } from "../../domains/shared/duration.ts";
-import type { IsoDate } from "../../domains/shared/iso-date.ts";
-import { formatDate, formatRelativeDay, pluralize } from "../format.ts";
+} from "./consistency.ts";
+import type { Visit } from "./visit.ts";
 
 const LOOKBACK_WEEKS = 4;
 const AVERAGE_DECIMALS = 1;
@@ -37,13 +32,13 @@ export type SummaryTiles = {
 const describeLast = (
   visits: readonly Visit[],
   date: IsoDate,
-  activities: readonly ActivityKey[],
+  labels: readonly string[],
 ): string => {
   const duration = Duration.total(
     visits.filter(visit => visit.date.equals(date)).map(visit => visit.duration),
   );
   return [
-    activities.map(activityLabel).join(" + "),
+    labels.join(" + "),
     formatDate(date, { weekday: "short" }),
     ...(duration.seconds ? [duration.format()] : []),
   ].join(" · ");
@@ -83,16 +78,14 @@ export const summarizeTiles = (
       label: `Last ${LOOKBACK_WEEKS} weeks`,
       value: lookbackAverage.toFixed(AVERAGE_DECIMALS),
       unit: "/ week",
-      detail: ACTIVITIES.map(
-        activity => `${activity.label} ${split[activity.key]}`,
-      ).join(" · "),
+      detail: [...split.values()]
+        .map(({ label, count }) => `${label} ${count}`)
+        .join(" · "),
     },
     lastSession: {
       label: "Last session",
       value: last ? formatRelativeDay(last.date, today) : "None",
-      detail: last
-        ? describeLast(visits, last.date, last.activities)
-        : "Log one to start",
+      detail: last ? describeLast(visits, last.date, last.labels) : "Log one to start",
     },
   };
 };

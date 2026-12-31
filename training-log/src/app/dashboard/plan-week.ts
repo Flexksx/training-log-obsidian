@@ -1,77 +1,46 @@
-import type { Activity } from "../../domains/activity/activities.ts";
-import type { FieldType, PlannedVisit } from "../../domains/activity/schedule.ts";
-import type { Skip, Visit } from "../../domains/activity/visit.ts";
 import type { IsoDate } from "../../domains/shared/iso-date.ts";
-
-type PlanRowBase = {
-  readonly date: IsoDate;
-  readonly activity: Activity;
-};
+import {
+  activityForAttendance,
+  activityKey,
+  type AttendanceChoice,
+  type FutureActivity,
+  type PastActivity,
+  type PlannedActivity,
+  type TodaysActivity,
+} from "../../scheduled-activity/core/index.ts";
+import type { AttendanceNote } from "../../scheduled-activity/obsidian/index.ts";
 
 export type PlanRow =
-  | (PlanRowBase & {
-      readonly state: "done";
-      readonly notePath: string;
-      readonly recorded: string;
-    })
-  | (PlanRowBase & { readonly state: "skipped"; readonly notePath: string })
-  | (PlanRowBase & {
-      readonly state: "due";
-      readonly fields: readonly FieldType[];
-    })
-  | (PlanRowBase & {
-      readonly state: "upcoming";
-      readonly fields: readonly FieldType[];
-    });
-
-const keyOf = (date: IsoDate, activityKey: string): string =>
-  `${date.value}:${activityKey}`;
-
-const unansweredState = (date: IsoDate, today: IsoDate): "due" | "upcoming" =>
-  date.isAfter(today) ? "upcoming" : "due";
+  | (FutureActivity & { readonly state: "upcoming" })
+  | ((PastActivity | TodaysActivity) &
+      (
+        | { readonly state: AttendanceChoice; readonly notePath: string }
+        | { readonly state: "due" }
+      ));
 
 const planRowOf = (
-  entry: PlannedVisit,
-  visit: Visit | undefined,
-  skip: Skip | undefined,
+  planned: PlannedActivity,
+  note: AttendanceNote | undefined,
   today: IsoDate,
 ): PlanRow => {
-  const base = {
-    date: entry.date,
-    activity: entry.activity,
-  };
-  if (visit !== undefined) {
-    return {
-      ...base,
-      state: "done",
-      notePath: visit.notePath,
-      recorded: visit.recordedText(entry.fields),
-    };
+  const activity = note ? { ...note.attendance, name: planned.name } : planned;
+  const current = activityForAttendance(activity, today);
+  if (current.day === "future") {
+    return { ...current, state: "upcoming" };
   }
-  if (skip !== undefined) {
-    return { ...base, state: "skipped", notePath: skip.notePath };
+  if (!note) {
+    return { ...current, state: "due" };
   }
-  return {
-    ...base,
-    state: unansweredState(entry.date, today),
-    fields: entry.fields,
-  };
+  return { ...current, state: note.attendance.status, notePath: note.notePath };
 };
 
 export const planRows = (
-  planned: readonly PlannedVisit[],
-  visits: readonly Visit[],
-  skips: readonly Skip[],
+  planned: readonly PlannedActivity[],
+  notes: readonly AttendanceNote[],
   today: IsoDate,
 ): PlanRow[] => {
-  const visitsByDay = new Map(
-    visits.map(visit => [keyOf(visit.date, visit.activity.key), visit]),
+  const byActivity = new Map(notes.map(note => [activityKey(note.attendance), note]));
+  return planned.map(activity =>
+    planRowOf(activity, byActivity.get(activityKey(activity)), today),
   );
-  const skipsByDay = new Map(
-    skips.map(skip => [keyOf(skip.date, skip.activity.key), skip]),
-  );
-  return planned.map(entry => {
-    const key = keyOf(entry.date, entry.activity.key);
-    return planRowOf(entry, visitsByDay.get(key), skipsByDay.get(key), today);
-  });
 };

@@ -1,6 +1,5 @@
 import { MarkdownView, Notice, type Plugin, type TFile } from "obsidian";
 import { mount, unmount } from "svelte";
-import { GYM } from "../domains/activity/activities.ts";
 import { findNoteDate, frontmatterOf } from "../obsidian/vault-notes.ts";
 import {
   logExercise,
@@ -14,6 +13,7 @@ import {
   readWorkoutSession,
   updateWorkoutSession,
   watchWorkoutNote,
+  WORKOUT_NOTE_TYPE,
 } from "../workout/obsidian/index.ts";
 import { ExerciseLogger, type ExerciseLoggerProps } from "../workout/ui/index.ts";
 import ObsidianIcon from "./ObsidianIcon.svelte";
@@ -103,7 +103,7 @@ export const registerWorkoutNoteLogger = (
         return;
       }
       const file = view.file;
-      if (frontmatterOf(plugin.app, file).type !== GYM.noteType) {
+      if (frontmatterOf(plugin.app, file).type !== WORKOUT_NOTE_TYPE) {
         return;
       }
       workoutViews.add(view);

@@ -24,8 +24,7 @@ The logger appears below the note title automatically. No code block is needed. 
 count toward your dashboard and workout history. To enable the logger in one, change its type to
 `training-log-workout` and remove the old `workout-logger` block.
 
-The dashboard also recognises notes with the `capoeira` type. Add `duration` and `kcal` properties to activity notes
-to include their time and calories in the dashboard.
+Add a `duration` property to workout notes to include their time in the dashboard.
 
 ## Training schedule
 
@@ -36,18 +35,18 @@ To plan a week, add a note anywhere in the activity folder with the `training-sc
 type: training-schedule
 activity: capoeira
 weekdays: Mon, Wed, Fri
-fields: duration, kcal
 ---
 ```
 
-`activity` is `gym` or `capoeira`. `weekdays` takes day names in any case and either a comma separated string or a
-YAML list. `fields` lists the properties a session records: `duration` and `kcal` are supported today.
+`activity` names the activity. `weekdays` accepts day names in any case, as a comma-separated string or a YAML list.
 
-The dashboard then lists this week's planned sessions. **Done** and **Skip** write `status: done` or
-`status: skipped` into that day's note, creating the note first when it does not exist yet, with an empty property for
-each declared field. A skipped day stays out of the charts, and the activity name opens the note to fill in its time
-and calories. A note with no `status` counts as done. Several schedule notes are allowed, one per activity and weekday
-set.
+The dashboard lists this week's planned sessions, with one slot per activity per date. **Attended** and **Skip** write
+`status: attended` or `status: skipped` to an attendance note with type `training-schedule-<activity>`, for example
+`training-schedule-capoeira`. Click the activity name to open the note. Skipped sessions stay out of the charts.
+Workout notes do not mark planned activities as attended.
+
+You can log attendance for today or a past date. Only today's activities can return to planned. Returning to planned
+keeps the note but clears its attendance from the dashboard. Future activities have no attendance actions.
 
 ## Development
 
