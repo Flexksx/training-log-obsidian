@@ -3,9 +3,11 @@
   import Card from "../../../design-system/Card.svelte";
   import CardHeader from "../../../design-system/CardHeader.svelte";
   import Text from "../../../design-system/Text.svelte";
-  import type { RankExerciseMatches } from "../../core/application/ports.ts";
-  import type { SearchEntry } from "../../core/domain/exercise-catalog.ts";
-  import type { ExerciseKey } from "../../core/domain/exercise-key.ts";
+  import type {
+    ExerciseKey,
+    RankExerciseMatches,
+    SearchEntry,
+  } from "../../core/index.ts";
   import { assertNever } from "../assert-never.ts";
   import ExerciseSearchBody from "./ExerciseSearchBody.svelte";
   import type { ExerciseSearchView } from "./search-state.ts";

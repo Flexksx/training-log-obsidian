@@ -1,4 +1,4 @@
-import type { SetTarget } from "../core/application/ports.ts";
+import type { SetTarget } from "../core/index.ts";
 import { seedDraft } from "./exercise-logger/draft-input/draft.ts";
 import type { Draft } from "./exercise-logger/draft-input/types.ts";
 import type { ExerciseFocus } from "./exercise-logger/exercise-panel.ts";

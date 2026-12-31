@@ -1,7 +1,11 @@
 import type { Component } from "svelte";
-import type { RankExerciseMatches, SetTarget } from "../core/application/ports.ts";
-import type { ExerciseKey } from "../core/domain/exercise-key.ts";
-import type { ExerciseSet, WorkoutSession } from "../core/domain/workout.ts";
+import type {
+  ExerciseKey,
+  ExerciseSet,
+  RankExerciseMatches,
+  SetTarget,
+  WorkoutSession,
+} from "../core/index.ts";
 
 export type IconComponent = Component<{ name: string }>;
 

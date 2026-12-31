@@ -1,0 +1,26 @@
+<script lang="ts">
+  import Pips from "../../design-system/Pips.svelte";
+  import StatTile from "../../design-system/StatTile.svelte";
+  import type { IsoDate } from "../../domains/shared/iso-date.ts";
+  import type { ActivityDays } from "../core/index.ts";
+  import type { Visit } from "../core/index.ts";
+  import { summarizeTiles } from "./summary-tiles.ts";
+
+  type Props = {
+    days: ActivityDays;
+    today: IsoDate;
+    visits: readonly Visit[];
+  };
+
+  let { days, today, visits }: Props = $props();
+  const tiles = $derived(summarizeTiles(days, today, visits));
+</script>
+
+<div class="dashboard-summary-tiles">
+  <StatTile {...tiles.week}>
+    <Pips filled={tiles.pips} />
+  </StatTile>
+  <StatTile {...tiles.streak} />
+  <StatTile {...tiles.lookback} />
+  <StatTile {...tiles.lastSession} />
+</div>

@@ -6,7 +6,7 @@
   import CardHeader from "../../../design-system/CardHeader.svelte";
   import SegmentedControl from "../../../design-system/SegmentedControl.svelte";
   import Text from "../../../design-system/Text.svelte";
-  import type { ExerciseLog, ExerciseSetKind } from "../../core/domain/workout.ts";
+  import type { ExerciseLog, ExerciseSetKind } from "../../core/index.ts";
   import { assertNever } from "../assert-never.ts";
   import type { IconComponent } from "../exercise-logger-props.ts";
   import ExerciseDraftInput from "./draft-input/ExerciseDraftInput.svelte";

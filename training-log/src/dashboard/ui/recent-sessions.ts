@@ -1,0 +1,58 @@
+import type { WorkoutSession } from "../../workout/core/index.ts";
+import type { Visit, WorkoutRecord } from "../core/index.ts";
+import { formatCount, pluralize } from "./format.ts";
+
+const RECENT_SESSION_COUNT = 6;
+
+export type SessionRow = { visit: Visit; title: string; numbers: string[] };
+
+const sessionTotals = (session: WorkoutSession) => {
+  const exercises = session.exercises.filter(exercise => exercise.sets.length > 0);
+  const sets = exercises.flatMap(exercise => exercise.sets);
+  return {
+    exerciseNames: exercises.map(exercise => exercise.key.name),
+    setCount: sets.length,
+    volumeKilograms: sets.reduce(
+      (total, set) =>
+        total + (set.kind === "weight" ? set.repCount.value * set.weight.kilograms : 0),
+      0,
+    ),
+  };
+};
+
+const describeVisit = (
+  visit: Visit,
+  workout: WorkoutRecord | undefined,
+): { title: string; numbers: string[] } => {
+  const durationDetails = visit.duration ? [visit.duration.format()] : [];
+  if (!workout) {
+    return { title: visit.activity.label, numbers: durationDetails };
+  }
+  const totals = sessionTotals(workout.session);
+  if (!totals.exerciseNames.length) {
+    return { title: "Gym · no sets logged", numbers: durationDetails };
+  }
+  return {
+    title: totals.exerciseNames.join(", "),
+    numbers: [
+      ...durationDetails,
+      pluralize(totals.exerciseNames.length, "exercise"),
+      `${totals.setCount} sets`,
+      `${formatCount(totals.volumeKilograms)} kg`,
+    ],
+  };
+};
+
+export const recentSessionRows = (
+  visits: readonly Visit[],
+  workouts: readonly WorkoutRecord[],
+): SessionRow[] => {
+  const workoutsByPath = new Map(workouts.map(workout => [workout.notePath, workout]));
+  return visits
+    .toSorted((a, b) => b.date.compare(a.date))
+    .slice(0, RECENT_SESSION_COUNT)
+    .map(visit => ({
+      visit,
+      ...describeVisit(visit, workoutsByPath.get(visit.notePath)),
+    }));
+};

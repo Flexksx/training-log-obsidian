@@ -1,57 +1,17 @@
 import {
-  ItemView,
   Plugin,
   PluginSettingTab,
   Setting,
   type SettingDefinitionItem,
-  type WorkspaceLeaf,
 } from "obsidian";
-import { mount, unmount } from "svelte";
 import "../styles.css";
+import { registerDashboard } from "../dashboard/register.ts";
 import { registerAttendanceNoteLogger } from "../scheduled-activity/note-logger.ts";
-import WorkoutDashboard from "./dashboard/WorkoutDashboard.svelte";
+import { registerWorkoutNoteLogger } from "../workout/note-logger.ts";
 import { type SettingsData, TrainingLogSettings } from "./settings.ts";
-import { registerWorkoutNoteLogger } from "./workout-note-logger.ts";
 
-const DASHBOARD_VIEW_TYPE = "training-log-dashboard";
-const DASHBOARD_TITLE = "Training dashboard";
-const DASHBOARD_ICON = "dumbbell";
-const OPEN_DASHBOARD_LABEL = "Open training dashboard";
 const ACTIVITY_FOLDER_DESCRIPTION =
   "The folder with your activity notes, subfolders included. Leave it empty to read the whole vault.";
-
-class DashboardView extends ItemView {
-  readonly #settings: TrainingLogSettings;
-
-  constructor(leaf: WorkspaceLeaf, settings: TrainingLogSettings) {
-    super(leaf);
-    this.#settings = settings;
-  }
-
-  override getViewType(): string {
-    return DASHBOARD_VIEW_TYPE;
-  }
-
-  override getDisplayText(): string {
-    return DASHBOARD_TITLE;
-  }
-
-  override getIcon(): string {
-    return DASHBOARD_ICON;
-  }
-
-  override onOpen(): Promise<void> {
-    const dashboard = mount(WorkoutDashboard, {
-      target: this.contentEl,
-      props: {
-        app: this.app,
-        settings: this.#settings,
-      },
-    });
-    this.register(() => void unmount(dashboard));
-    return Promise.resolve();
-  }
-}
 
 class TrainingLogSettingTab extends PluginSettingTab {
   readonly #settings: TrainingLogSettings;
@@ -100,29 +60,8 @@ export default class WorkoutTrackerPlugin extends Plugin {
   override async onload(): Promise<void> {
     const settings = new TrainingLogSettings(await this.loadData());
     this.addSettingTab(new TrainingLogSettingTab(this, settings));
-    this.registerView(DASHBOARD_VIEW_TYPE, leaf => new DashboardView(leaf, settings));
-    this.addRibbonIcon(
-      DASHBOARD_ICON,
-      OPEN_DASHBOARD_LABEL,
-      () => void this.#openDashboard(),
-    );
-    this.addCommand({
-      id: "open-dashboard",
-      name: "Open Dashboard",
-      callback: () => this.#openDashboard(),
-    });
+    registerDashboard(this, settings);
     registerWorkoutNoteLogger(this, settings);
     registerAttendanceNoteLogger(this, settings);
-  }
-
-  async #openDashboard(): Promise<void> {
-    const { workspace } = this.app;
-    const [openDashboard] = workspace.getLeavesOfType(DASHBOARD_VIEW_TYPE);
-    if (openDashboard) {
-      return workspace.revealLeaf(openDashboard);
-    }
-    return workspace
-      .getLeaf("tab")
-      .setViewState({ type: DASHBOARD_VIEW_TYPE, active: true });
   }
 }

@@ -1,7 +1,7 @@
 import { RepsCount } from "../../../../domains/shared/reps-count.ts";
 import { TimedSetDuration } from "../../../../domains/shared/timed-set-duration.ts";
 import { Weight } from "../../../../domains/shared/weight.ts";
-import type { ExerciseSet, ExerciseSetKind } from "../../../core/domain/workout.ts";
+import type { ExerciseSet, ExerciseSetKind } from "../../../core/index.ts";
 import type { BodyweightDraft, Draft, TimedDraft, WeightDraft } from "./types.ts";
 
 const DEFAULT_REPS = RepsCount.of(8);

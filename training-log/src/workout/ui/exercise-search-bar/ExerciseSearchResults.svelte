@@ -1,7 +1,6 @@
 <script lang="ts">
   import Text from "../../../design-system/Text.svelte";
-  import type { SearchEntry } from "../../core/domain/exercise-catalog.ts";
-  import type { ExerciseKey } from "../../core/domain/exercise-key.ts";
+  import type { ExerciseKey, SearchEntry } from "../../core/index.ts";
 
   type ExerciseSearchResultsProps = {
     readonly results: readonly SearchEntry[];

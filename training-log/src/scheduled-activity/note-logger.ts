@@ -2,14 +2,14 @@ import type { Plugin } from "obsidian";
 import { mount, unmount } from "svelte";
 import { writable } from "svelte/store";
 import { IsoDate } from "../domains/shared/iso-date.ts";
+import type { ActivityFolder } from "../obsidian/activity-folder.ts";
 import { registerNotePanel } from "../obsidian/note-panels.ts";
 import { frontmatterOf } from "../obsidian/vault-notes.ts";
 import {
   type Activity,
   activityForAttendance,
   type ActivityAttendanceStatus,
-  logAttendance,
-  returnToPlanned,
+  changeAttendance,
 } from "./core/index.ts";
 import {
   activityOfAttendanceType,
@@ -21,11 +21,6 @@ import {
   type AttendanceLoggerView,
   attendanceViewOf,
 } from "./ui/index.ts";
-
-type ActivityFolder = {
-  readonly getSnapshot: () => string;
-  readonly subscribe: (refresh: () => void) => () => void;
-};
 
 export const registerAttendanceNoteLogger = (
   plugin: Plugin,
@@ -65,20 +60,11 @@ export const registerAttendanceNoteLogger = (
       const stopWatchingSettings = folder.subscribe(refresh);
       const save = saveActivityStatusTo(app, file);
       const onSave = async (activity: Activity, status: ActivityAttendanceStatus) => {
-        const session = activityForAttendance(activity, IsoDate.today());
-        if (status === "planned") {
-          if (session.day !== "today") {
-            refresh();
-            throw new Error("Only today's sessions can return to planned.");
-          }
-          await returnToPlanned(session, save);
-          return;
-        }
-        if (session.day === "future") {
+        const result = await changeAttendance(activity, status, save, IsoDate.today());
+        if (result.kind === "rejected") {
           refresh();
-          throw new Error("This session is not due yet.");
+          throw new Error(result.reason);
         }
-        await logAttendance(session, status, save);
       };
       const logger = mount(AttendanceLogger, { target, props: { view, onSave } });
       return {

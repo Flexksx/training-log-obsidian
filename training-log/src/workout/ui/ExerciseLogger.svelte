@@ -2,16 +2,16 @@
   import type { Snippet } from "svelte";
   import Text from "../../design-system/Text.svelte";
   import Theme from "../../design-system/Theme.svelte";
-  import type { SetTarget } from "../core/application/ports.ts";
-  import { BUILT_IN_CATALOG } from "../core/domain/built-in-catalog.ts";
-  import { mergeCatalog } from "../core/domain/exercise-catalog.ts";
-  import type { ExerciseKey } from "../core/domain/exercise-key.ts";
-  import { setsFromLastExerciseLog } from "../core/domain/workout-history.ts";
-  import type {
-    ExerciseLog,
-    ExerciseSet,
-    WorkoutSession,
-  } from "../core/domain/workout.ts";
+  import {
+    BUILT_IN_CATALOG,
+    type ExerciseKey,
+    type ExerciseLog,
+    type ExerciseSet,
+    mergeCatalog,
+    type SetTarget,
+    setsFromLastExerciseLog,
+    type WorkoutSession,
+  } from "../core/index.ts";
   import type { ExerciseLoggerProps } from "./exercise-logger-props.ts";
   import {
     missingInputMessage,

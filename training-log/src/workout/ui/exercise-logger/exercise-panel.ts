@@ -1,5 +1,4 @@
-import type { SetTarget } from "../../core/application/ports.ts";
-import type { ExerciseLog, ExerciseSetKind } from "../../core/domain/workout.ts";
+import type { ExerciseLog, ExerciseSetKind, SetTarget } from "../../core/index.ts";
 import type { Draft } from "./draft-input/types.ts";
 
 type SetEdit = {

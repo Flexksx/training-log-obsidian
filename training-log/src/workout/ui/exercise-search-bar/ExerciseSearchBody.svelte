@@ -1,9 +1,11 @@
 <script lang="ts">
   import CardBody from "../../../design-system/CardBody.svelte";
   import SearchField from "../../../design-system/SearchField.svelte";
-  import type { RankExerciseMatches } from "../../core/application/ports.ts";
-  import type { SearchEntry } from "../../core/domain/exercise-catalog.ts";
-  import type { ExerciseKey } from "../../core/domain/exercise-key.ts";
+  import type {
+    ExerciseKey,
+    RankExerciseMatches,
+    SearchEntry,
+  } from "../../core/index.ts";
   import ExerciseSearchResults from "./ExerciseSearchResults.svelte";
   import { exerciseToAdd, searchResultsOf } from "./search-results.ts";
   import type { OpenExerciseSearchView } from "./search-state.ts";

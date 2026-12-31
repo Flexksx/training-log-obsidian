@@ -1,0 +1,43 @@
+<script lang="ts">
+  import Dot from "../../design-system/Dot.svelte";
+  import ListRow from "../../design-system/ListRow.svelte";
+  import Section from "../../design-system/Section.svelte";
+  import Text from "../../design-system/Text.svelte";
+  import type { Visit, WorkoutRecord } from "../core/index.ts";
+  import { formatShortDate } from "./format.ts";
+  import { interceptLink } from "./open-note.ts";
+  import { recentSessionRows } from "./recent-sessions.ts";
+  import { seriesOfActivity } from "./series.ts";
+
+  type Props = {
+    visits: readonly Visit[];
+    workouts: readonly WorkoutRecord[];
+    onOpen: (notePath: string) => void;
+  };
+
+  let { visits, workouts, onOpen }: Props = $props();
+  const rows = $derived(recentSessionRows(visits, workouts));
+</script>
+
+<Section title="Recent sessions" note={`${visits.length} logged`}>
+  <div>
+    {#each rows as { visit, title, numbers } (visit.notePath)}
+      <ListRow
+        variant="roomy"
+        href={visit.notePath}
+        onClick={event => interceptLink(event, () => onOpen(visit.notePath))}
+      >
+        <div class="dashboard-recent-sessions-session">
+          <span class="dashboard-recent-sessions-date">
+            <Text variant="emphasis">
+              <Dot series={seriesOfActivity(visit.activity.key)} />
+              {formatShortDate(visit.date)}
+            </Text>
+          </span>
+          <Text variant="truncate">{title}</Text>
+          <Text variant="caption">{numbers.join(" · ") || "No details"}</Text>
+        </div>
+      </ListRow>
+    {/each}
+  </div>
+</Section>

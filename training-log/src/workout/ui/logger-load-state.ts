@@ -1,4 +1,4 @@
-import type { WorkoutSession } from "../core/domain/workout.ts";
+import type { WorkoutSession } from "../core/index.ts";
 
 type WorkoutHistory = readonly WorkoutSession[];
 

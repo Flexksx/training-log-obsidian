@@ -1,4 +1,4 @@
-import type { ExerciseKey } from "../../core/domain/exercise-key.ts";
+import type { ExerciseKey } from "../../core/index.ts";
 
 export type CatalogSearch =
   | { readonly kind: "closed" }
