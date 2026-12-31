@@ -1,8 +1,10 @@
 import { type App, Notice, type Plugin, type TFile } from "obsidian";
 import { mount, unmount } from "svelte";
+import type { ActivityFolder } from "../obsidian/activity-folder.ts";
 import { registerNotePanel } from "../obsidian/note-panels.ts";
+import ObsidianIcon from "../obsidian/ObsidianIcon.svelte";
 import { findNoteDate, frontmatterOf } from "../obsidian/vault-notes.ts";
-import { logExercise, logSet, removeSet, replaceSet } from "../workout/core/index.ts";
+import { logExercise, logSet, removeSet, replaceSet } from "./core/index.ts";
 import {
   loadPreviousWorkoutSessions,
   rankExerciseMatches,
@@ -10,16 +12,14 @@ import {
   updateWorkoutSession,
   watchWorkoutNote,
   WORKOUT_NOTE_TYPE,
-} from "../workout/obsidian/index.ts";
-import { ExerciseLogger, type ExerciseLoggerProps } from "../workout/ui/index.ts";
-import ObsidianIcon from "./ObsidianIcon.svelte";
-import type { TrainingLogSettings } from "./settings.ts";
+} from "./obsidian/index.ts";
+import { ExerciseLogger, type ExerciseLoggerProps } from "./ui/index.ts";
 
 const mountLogger = (
   app: App,
   file: TFile,
   panel: HTMLElement,
-  settings: TrainingLogSettings,
+  folder: ActivityFolder,
 ) => {
   const updateSession = updateWorkoutSession(app, file);
   const props: ExerciseLoggerProps = {
@@ -27,7 +27,7 @@ const mountLogger = (
     readSession: () => readWorkoutSession(app, file),
     watchSession: onChange => watchWorkoutNote(app, file, onChange),
     loadWorkoutHistory: () =>
-      loadPreviousWorkoutSessions(app, settings.activityFolder, file),
+      loadPreviousWorkoutSessions(app, folder.getSnapshot(), file),
     rankMatches: rankExerciseMatches,
     onAddExercise: key => logExercise(key, updateSession),
     onLogSet: (key, set) => logSet(key, set, updateSession),
@@ -41,7 +41,7 @@ const mountLogger = (
 
 export const registerWorkoutNoteLogger = (
   plugin: Plugin,
-  settings: TrainingLogSettings,
+  folder: ActivityFolder,
 ): void => {
   const { app } = plugin;
   registerNotePanel(
@@ -50,6 +50,6 @@ export const registerWorkoutNoteLogger = (
       frontmatterOf(app, file).type === WORKOUT_NOTE_TYPE
         ? (findNoteDate(app, file)?.value ?? WORKOUT_NOTE_TYPE)
         : undefined,
-    (file, panel) => mountLogger(app, file, panel, settings),
+    (file, panel) => mountLogger(app, file, panel, folder),
   );
 };

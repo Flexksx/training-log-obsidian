@@ -2,6 +2,7 @@ import type { Plugin } from "obsidian";
 import { mount, unmount } from "svelte";
 import { writable } from "svelte/store";
 import { IsoDate } from "../domains/shared/iso-date.ts";
+import type { ActivityFolder } from "../obsidian/activity-folder.ts";
 import { registerNotePanel } from "../obsidian/note-panels.ts";
 import { frontmatterOf } from "../obsidian/vault-notes.ts";
 import {
@@ -21,11 +22,6 @@ import {
   type AttendanceLoggerView,
   attendanceViewOf,
 } from "./ui/index.ts";
-
-type ActivityFolder = {
-  readonly getSnapshot: () => string;
-  readonly subscribe: (refresh: () => void) => () => void;
-};
 
 export const registerAttendanceNoteLogger = (
   plugin: Plugin,

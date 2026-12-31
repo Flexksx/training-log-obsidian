@@ -19,12 +19,12 @@ const LIBRARIES = `${SOURCE}(scheduled-activity/core|workout/core|design-system)
 const CORE = `${SOURCE}(domains|scheduled-activity/core|workout/core)/`;
 const APP_SOURCE = `${SOURCE}app/`;
 const PLUGIN_ENTRY = `${APP_SOURCE}main\\.ts$`;
-const VAULT_ADAPTERS = `${APP_SOURCE}(main|dashboard/load-dashboard|workout-note-logger)\\.ts$`;
+const VAULT_ADAPTERS = `${APP_SOURCE}(main|dashboard/load-dashboard)\\.ts$`;
 const OBSIDIAN = "(^|node_modules/)obsidian(/|$)";
 const SVELTE = "node_modules/svelte/";
 const CONFIG_FILES = "\\.config\\.(js|mjs|cjs)$";
 const COMPONENTS = "\\.svelte$";
-const VIEW_MOUNTS = `${APP_SOURCE}(main|workout-note-logger)\\.ts$`;
+const VIEW_MOUNTS = `${APP_SOURCE}main\\.ts$`;
 
 const baseRules = base.forbidden.map(rule => {
   if (rule.name === "no-dev-deps-in-production") {

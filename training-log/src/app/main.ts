@@ -9,9 +9,9 @@ import {
 import { mount, unmount } from "svelte";
 import "../styles.css";
 import { registerAttendanceNoteLogger } from "../scheduled-activity/note-logger.ts";
+import { registerWorkoutNoteLogger } from "../workout/note-logger.ts";
 import WorkoutDashboard from "./dashboard/WorkoutDashboard.svelte";
 import { type SettingsData, TrainingLogSettings } from "./settings.ts";
-import { registerWorkoutNoteLogger } from "./workout-note-logger.ts";
 
 const DASHBOARD_VIEW_TYPE = "training-log-dashboard";
 const DASHBOARD_TITLE = "Training dashboard";
