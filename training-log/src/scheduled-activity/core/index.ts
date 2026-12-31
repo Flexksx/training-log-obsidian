@@ -10,6 +10,7 @@ export {
   type FutureActivity,
   type PastActivity,
   type PlannedActivity,
+  type RecordedActivity,
   type TodaysActivity,
 } from "./domain/activity.ts";
-export { plannedActivities } from "./domain/schedule.ts";
+export { plannedActivities, type Schedule } from "./domain/schedule.ts";

@@ -1,4 +1,4 @@
-import type { Dashboard } from "./load-dashboard.ts";
+import type { Dashboard } from "../../dashboard/core/index.ts";
 
 export type DashboardState =
   | { readonly kind: "loading" }

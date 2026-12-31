@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Visit } from "../../dashboard/core/index.ts";
   import Dot from "../../design-system/Dot.svelte";
   import ListRow from "../../design-system/ListRow.svelte";
   import Section from "../../design-system/Section.svelte";
@@ -8,7 +9,6 @@
   import { seriesOfActivity } from "../series.ts";
   import { interceptLink } from "./open-note.ts";
   import { recentSessionRows } from "./recent-sessions.ts";
-  import type { Visit } from "./visit.ts";
 
   type Props = {
     visits: readonly Visit[];

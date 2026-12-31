@@ -1,5 +1,5 @@
-import { Duration } from "../../domains/shared/duration.ts";
-import type { IsoDate } from "../../domains/shared/iso-date.ts";
+import { Duration } from "../../../domains/shared/duration.ts";
+import type { IsoDate } from "../../../domains/shared/iso-date.ts";
 import type { Visit } from "./visit.ts";
 
 export type WeekTrainingTime = {

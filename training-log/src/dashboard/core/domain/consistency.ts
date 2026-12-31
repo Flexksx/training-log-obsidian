@@ -1,4 +1,4 @@
-import { IsoDate } from "../../domains/shared/iso-date.ts";
+import { IsoDate } from "../../../domains/shared/iso-date.ts";
 import type { Visit } from "./visit.ts";
 
 export type ActivityDays = ReadonlyMap<string, ReadonlyMap<string, string>>;

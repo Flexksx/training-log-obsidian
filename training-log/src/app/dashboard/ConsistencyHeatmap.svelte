@@ -1,10 +1,10 @@
 <script lang="ts">
+  import type { ActivityDays } from "../../dashboard/core/index.ts";
   import HeatCell from "../../design-system/HeatCell.svelte";
   import Section from "../../design-system/Section.svelte";
   import Text from "../../design-system/Text.svelte";
   import type { IsoDate } from "../../domains/shared/iso-date.ts";
   import { ACTIVITY_LEGEND } from "../series.ts";
-  import type { ActivityDays } from "./consistency.ts";
   import {
     cellVariant,
     DAY_LABELS,

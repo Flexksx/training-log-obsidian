@@ -1,4 +1,4 @@
-import type { IsoDate } from "../../domains/shared/iso-date.ts";
+import type { IsoDate } from "../../../domains/shared/iso-date.ts";
 import {
   activityForAttendance,
   activityKey,
@@ -7,8 +7,8 @@ import {
   type PastActivity,
   type PlannedActivity,
   type TodaysActivity,
-} from "../../scheduled-activity/core/index.ts";
-import type { AttendanceNote } from "../../scheduled-activity/obsidian/index.ts";
+} from "../../../scheduled-activity/core/index.ts";
+import type { AttendanceRecord } from "./records.ts";
 
 export type PlanRow =
   | (FutureActivity & { readonly state: "upcoming" })
@@ -20,7 +20,7 @@ export type PlanRow =
 
 const planRowOf = (
   planned: PlannedActivity,
-  note: AttendanceNote | undefined,
+  note: AttendanceRecord | undefined,
   today: IsoDate,
 ): PlanRow => {
   const activity = note ? { ...note.attendance, name: planned.name } : planned;
@@ -36,7 +36,7 @@ const planRowOf = (
 
 export const planRows = (
   planned: readonly PlannedActivity[],
-  notes: readonly AttendanceNote[],
+  notes: readonly AttendanceRecord[],
   today: IsoDate,
 ): PlanRow[] => {
   const byActivity = new Map(notes.map(note => [activityKey(note.attendance), note]));

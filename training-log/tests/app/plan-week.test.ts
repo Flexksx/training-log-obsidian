@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { planRows } from "../../src/app/dashboard/plan-week.ts";
+import { planRows } from "../../src/dashboard/core/domain/plan-week.ts";
 import { IsoDate } from "../../src/domains/shared/iso-date.ts";
 import {
   parseActivityName,

@@ -1,8 +1,8 @@
+import type { ActivityDays } from "../../dashboard/core/index.ts";
 import type { SwatchVariant } from "../../design-system/types.ts";
 import { DAYS_PER_WEEK, type IsoDate } from "../../domains/shared/iso-date.ts";
 import { formatDate, formatShortDate } from "../format.ts";
 import { seriesOfActivity } from "../series.ts";
-import type { ActivityDays } from "./consistency.ts";
 
 export const DAY_LABELS = ["Mon", "", "Wed", "", "Fri", "", "Sun"];
 

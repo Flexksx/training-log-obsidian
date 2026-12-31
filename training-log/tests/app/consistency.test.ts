@@ -4,9 +4,9 @@ import {
   buildActivityDays,
   countActivities,
   weekStreaks,
-} from "../../src/app/dashboard/consistency.ts";
-import { weeklyTrainingTime } from "../../src/app/dashboard/training-time.ts";
-import { GYM } from "../../src/app/dashboard/visit.ts";
+} from "../../src/dashboard/core/domain/consistency.ts";
+import { weeklyTrainingTime } from "../../src/dashboard/core/domain/training-time.ts";
+import { GYM } from "../../src/dashboard/core/domain/visit.ts";
 import { Duration } from "../../src/domains/shared/duration.ts";
 import { IsoDate } from "../../src/domains/shared/iso-date.ts";
 

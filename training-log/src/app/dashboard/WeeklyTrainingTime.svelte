@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { totalDuration, weeklyTrainingTime } from "../../dashboard/core/index.ts";
+  import type { Visit } from "../../dashboard/core/index.ts";
   import Section from "../../design-system/Section.svelte";
   import StackedColumn from "../../design-system/StackedColumn.svelte";
   import Text from "../../design-system/Text.svelte";
@@ -6,8 +8,6 @@
   import { formatDayMonth } from "../format.ts";
   import { ACTIVITY_LEGEND } from "../series.ts";
   import Legend from "./Legend.svelte";
-  import { totalDuration, weeklyTrainingTime } from "./training-time.ts";
-  import type { Visit } from "./visit.ts";
   import {
     describeWeek,
     scaleOf,

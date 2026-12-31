@@ -1,6 +1,8 @@
 <script lang="ts">
   import { type App, debounce, Notice, Platform } from "obsidian";
   import type { Snippet } from "svelte";
+  import { type Dashboard, loadDashboard } from "../../dashboard/core/index.ts";
+  import { createDashboardSource } from "../../dashboard/obsidian/index.ts";
   import Button from "../../design-system/Button.svelte";
   import Text from "../../design-system/Text.svelte";
   import Theme from "../../design-system/Theme.svelte";
@@ -17,7 +19,6 @@
   import type { TrainingLogSettings } from "../settings.ts";
   import ConsistencyHeatmap from "./ConsistencyHeatmap.svelte";
   import type { DashboardState } from "./dashboard-state.ts";
-  import { type Dashboard, loadDashboard } from "./load-dashboard.ts";
   import PlanWeek from "./PlanWeek.svelte";
   import RecentSessions from "./RecentSessions.svelte";
   import SummaryTiles from "./SummaryTiles.svelte";
@@ -38,7 +39,10 @@
     let pending: Promise<Dashboard> | undefined;
 
     const refreshDashboard = () => {
-      const request = loadDashboard(source, preferences.getSnapshot());
+      const request = loadDashboard(
+        createDashboardSource(source, preferences.getSnapshot()),
+        IsoDate.today(),
+      );
       pending = request;
       const complete = (result: DashboardState) => {
         if (pending === request) {

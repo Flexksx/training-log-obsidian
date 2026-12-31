@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { PlanRow } from "../../dashboard/core/index.ts";
   import Link from "../../design-system/Link.svelte";
   import ListRow from "../../design-system/ListRow.svelte";
   import Section from "../../design-system/Section.svelte";
@@ -15,7 +16,6 @@
   } from "../../scheduled-activity/ui/index.ts";
   import { formatShortDate } from "../format.ts";
   import { interceptLink } from "./open-note.ts";
-  import type { PlanRow } from "./plan-week.ts";
 
   type Props = {
     rows: readonly PlanRow[];

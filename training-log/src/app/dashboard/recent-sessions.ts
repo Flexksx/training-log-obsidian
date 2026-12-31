@@ -1,7 +1,7 @@
+import type { Visit } from "../../dashboard/core/index.ts";
 import type { WorkoutSession } from "../../workout/core/index.ts";
 import type { WorkoutNote } from "../../workout/obsidian/index.ts";
 import { formatCount, pluralize } from "../format.ts";
-import type { Visit } from "./visit.ts";
 
 const RECENT_SESSION_COUNT = 6;
 
