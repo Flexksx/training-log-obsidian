@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { RepsCount } from "../../src/domains/shared/reps-count.ts";
-import { ExerciseKey } from "../../src/workout/core/domain/exercise-key.ts";
-import type { ExerciseSet } from "../../src/workout/core/domain/workout.ts";
-import { seedDraft } from "../../src/workout/ui/exercise-logger/draft-input/draft.ts";
+import { RepsCount } from "../../../src/domains/shared/reps-count.ts";
+import { ExerciseKey } from "../../../src/workout/core/domain/exercise-key.ts";
+import type { ExerciseSet } from "../../../src/workout/core/domain/workout.ts";
+import { seedDraft } from "../../../src/workout/ui/exercise-logger/draft-input/draft.ts";
 import {
   initialLoggerState,
   updateLoggerState,
-} from "../../src/workout/ui/logger-state.ts";
+} from "../../../src/workout/ui/logger-state.ts";
 
 test("adding an exercise selects it and closes and clears the search", () => {
   const initial = initialLoggerState();

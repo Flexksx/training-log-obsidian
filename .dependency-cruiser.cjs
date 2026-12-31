@@ -82,7 +82,7 @@ module.exports = {
     {
       name: "libs-do-not-import-each-other",
       comment:
-        "The app composes the domain and design-system modules. A module never depends on a sibling module.",
+        "The app and the dashboard compose the feature cores and the design system. A core or the design system never depends on a sibling module.",
       severity: "error",
       from: { path: LIBRARIES },
       to: { path: LIBRARIES, pathNot: "^training-log/src/$1/" },

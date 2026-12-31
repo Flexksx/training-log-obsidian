@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { IsoDate } from "../../src/domains/shared/iso-date.ts";
-import { ExerciseKey } from "../../src/workout/core/domain/exercise-key.ts";
-import type { WorkoutSession } from "../../src/workout/core/domain/workout.ts";
+import { IsoDate } from "../../../src/domains/shared/iso-date.ts";
+import { ExerciseKey } from "../../../src/workout/core/domain/exercise-key.ts";
+import type { WorkoutSession } from "../../../src/workout/core/domain/workout.ts";
 import {
   initialLoggerLoadState,
   loggerLoadViewOf,
   updateLoggerLoadState,
-} from "../../src/workout/ui/logger-load-state.ts";
+} from "../../../src/workout/ui/logger-load-state.ts";
 
 const SESSION: WorkoutSession = {
   kind: "workout",

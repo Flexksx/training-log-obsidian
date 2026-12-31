@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ExerciseKey } from "../../src/workout/core/domain/exercise-key.ts";
+import { ExerciseKey } from "../../../src/workout/core/domain/exercise-key.ts";
 import {
   closedSearch,
   type SearchViewActions,
   searchFor,
   searchViewOf,
-} from "../../src/workout/ui/exercise-search-bar/search-state.ts";
+} from "../../../src/workout/ui/exercise-search-bar/search-state.ts";
 
 const actions = (calls: string[]): SearchViewActions => ({
   changeQuery: query => {

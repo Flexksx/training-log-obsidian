@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { planRows } from "../../src/dashboard/core/domain/plan-week.ts";
-import { IsoDate } from "../../src/domains/shared/iso-date.ts";
+import { planRows } from "../../../../src/dashboard/core/domain/plan-week.ts";
+import type { AttendanceRecord } from "../../../../src/dashboard/core/domain/records.ts";
+import { IsoDate } from "../../../../src/domains/shared/iso-date.ts";
 import {
   parseActivityName,
   planActivity,
-} from "../../src/scheduled-activity/core/domain/activity.ts";
-import type { AttendanceNote } from "../../src/scheduled-activity/obsidian/index.ts";
+} from "../../../../src/scheduled-activity/core/domain/activity.ts";
 
 const TODAY = IsoDate.of("2026-10-22");
 const CAPOEIRA = parseActivityName("Capoeira");
@@ -14,7 +14,7 @@ assert.ok(CAPOEIRA);
 
 const plannedOn = (date: IsoDate) => planActivity(CAPOEIRA, date);
 
-const attended = (date: IsoDate, notePath: string): AttendanceNote => ({
+const attended = (date: IsoDate, notePath: string): AttendanceRecord => ({
   notePath,
   attendance: {
     status: "attended",
@@ -23,7 +23,7 @@ const attended = (date: IsoDate, notePath: string): AttendanceNote => ({
   },
 });
 
-const skipped: AttendanceNote = {
+const skipped: AttendanceRecord = {
   notePath: "skipped.md",
   attendance: {
     status: "skipped",

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { IsoDate } from "../../../src/domains/shared/iso-date.ts";
 import {
   attendanceNoteOf,
+  attendanceNoteText,
   writeAttendanceStatus,
 } from "../../../src/scheduled-activity/obsidian/frontmatter.ts";
 
@@ -72,4 +73,15 @@ test("saving attendance rejects a note whose date changed", () => {
     message: /no longer matches/,
   });
   assert.deepEqual(frontmatter, { type, date: "2026-10-23" });
+});
+
+test("an attendance note serializes its type, date and status", () => {
+  const note = attendanceNoteOf({ type, date: date.value, status: "attended" }, "");
+  assert.ok(note.kind === "attendance");
+  assert.ok(note.activity.status === "attended");
+
+  assert.equal(
+    attendanceNoteText(note.activity),
+    "---\ntype: training-schedule-capoeira\ndate: 2026-10-22\nstatus: attended\n---\n",
+  );
 });

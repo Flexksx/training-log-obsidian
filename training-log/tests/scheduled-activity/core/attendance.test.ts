@@ -16,7 +16,6 @@ import {
   returnToPlanned,
   type TodaysActivity,
 } from "../../../src/scheduled-activity/core/index.ts";
-import { attendanceNoteText } from "../../../src/scheduled-activity/obsidian/frontmatter.ts";
 
 const capoeira = parseActivityName("Capoeira");
 assert.ok(capoeira);
@@ -56,20 +55,16 @@ test("activities fall into past, today, and future relative to the attendance da
   );
 });
 
-test("marking an activity attended writes only its identity and status", async () => {
+test("marking an activity attended saves only its identity and status", async () => {
   const session = activityForAttendance(planActivity(capoeira, today), today);
   assert.equal(session.day, "today");
-  let note: string | undefined;
+  let saved: Activity | undefined;
 
   await logAttendance(session, "attended", async attendance => {
-    assert.ok(attendance.status === "attended");
-    note = attendanceNoteText(attendance);
+    saved = attendance;
   });
 
-  assert.equal(
-    note,
-    "---\ntype: training-schedule-capoeira\ndate: 2026-10-22\nstatus: attended\n---\n",
-  );
+  assert.deepEqual(saved, { name: capoeira, date: today, status: "attended" });
 });
 
 test("a past attended activity can be corrected to skipped", async () => {

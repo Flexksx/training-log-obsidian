@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { RepsCount } from "../../src/domains/shared/reps-count.ts";
-import { TimedSetDuration } from "../../src/domains/shared/timed-set-duration.ts";
-import { Weight } from "../../src/domains/shared/weight.ts";
+import { RepsCount } from "../../../src/domains/shared/reps-count.ts";
+import { TimedSetDuration } from "../../../src/domains/shared/timed-set-duration.ts";
+import { Weight } from "../../../src/domains/shared/weight.ts";
 import {
   missingInputMessage,
   seedAppendDraft,
@@ -13,7 +13,7 @@ import {
   withReps,
   withSeconds,
   withWeight,
-} from "../../src/workout/ui/exercise-logger/draft-input/draft.ts";
+} from "../../../src/workout/ui/exercise-logger/draft-input/draft.ts";
 
 const timedSetDuration = (minutes: number, seconds: number): TimedSetDuration => {
   const duration = TimedSetDuration.of(minutes, seconds);
